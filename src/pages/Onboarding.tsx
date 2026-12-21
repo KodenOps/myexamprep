@@ -14,6 +14,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { AVATARS, OPTIONAL_SUBJECTS, SUBJECTS, SUBJECT_IDS } from '../data/subjects';
+import { QUESTION_BANK } from '../data/questions';
 import { useApp } from '../store/AppStore';
 import type { AvatarId, SubjectId, SubjectSelection } from '../types';
 import { Avatar } from '../components/ui';
@@ -155,7 +156,7 @@ export function Onboarding() {
         </div>
 
         <div className="onboarding-stats">
-          <span><strong>615</strong> practice questions</span>
+          <span><strong>{QUESTION_BANK.length}</strong> practice questions</span>
           <span className="stat-sep" aria-hidden="true">•</span>
           <span><strong>8</strong> JAMB subjects</span>
           <span className="stat-sep" aria-hidden="true">•</span>

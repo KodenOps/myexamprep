@@ -15,7 +15,7 @@
 - **Textbook library** — 8 original study guides (one per subject) with in-app PDF preview and one-tap PDF download.
 - **Progress page** — streak calendar, subject mastery, mock exam history, Daily Spark history and topic-check history.
 - **PWA** — installable, offline-ready service worker, manifest, maskable icons and bundled fonts.
-- **615-question bank** across 8 subjects: English (82), Mathematics (69), Physics (72), Chemistry (77), Biology (80), Economics (77), Government (77), Literature in English (81).
+- **857-question bank** across 8 subjects: English (92), Mathematics (69), Physics (173), Chemistry (133), Biology (155), Economics (77), Government (77), Literature in English (81). English, Biology, Chemistry and Physics follow the 2027 JAMB syllabi; Mathematics, Economics, Government and Literature remain general JAMB practice.
 
 ### The crew
 
@@ -53,7 +53,7 @@ The app works fully **without any backend** — progress is saved in `localStora
 | `npm run dev` | Start the Vite dev server on `127.0.0.1` |
 | `npm run build` | Run `tsc --noEmit` and build the PWA to `dist/` |
 | `npm run preview` | Preview the production build |
-| `npm run check:bank` | Validate the 615-question bank and simulate 25 exams, quizzes and topic checks |
+| `npm run check:bank` | Validate the question bank and simulate 25 exams, quizzes and topic checks |
 | `npm run textbooks` | Rebuild the 8 study-guide PDFs from `src/data/textbooks/*.json` |
 | `npm run assets` | Optimise mascot and icon images into `public/` |
 
