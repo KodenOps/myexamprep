@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, Check, CheckCircle2, ChevronDown, Flame, Pencil, Target } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, ChevronDown, Flame, ListChecks, Pencil, Target } from 'lucide-react';
 import { TopicCheckModal } from '../components/TopicCheckModal';
+import { TopicTestModal } from '../components/TopicTestModal';
 import { EmptyState, SubjectChip } from '../components/ui';
 import { BANK_BY_TOPIC } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
@@ -49,6 +50,7 @@ export function Learn() {
   const [confidence, setConfidence] = useState<LearningLog['confidence']>('okay');
   const [error, setError] = useState('');
   const [activeLog, setActiveLog] = useState<LearningLog | null>(null);
+  const [testTopic, setTestTopic] = useState<string | null>(null);
   const autoOpenedRef = useRef(false);
 
   // If the profile subjects change while this page is open, keep the form valid.
@@ -343,6 +345,44 @@ export function Learn() {
         </aside>
       </div>
 
+      <section className="card topic-tests-card">
+        <div className="section-head">
+          <div>
+            <span className="mini-kicker">
+              <ListChecks size={15} /> Topic tests
+            </span>
+            <h2>{meta.name} topic tests</h2>
+            <p className="topic-tests-intro">
+              Pick a topic and answer up to 10 questions on it. Your score shows as a percentage out of 100%.
+            </p>
+          </div>
+          <span className="how-time">{meta.topics.length} topics</span>
+        </div>
+
+        <div className="topic-test-grid">
+          {meta.topics.map((item) => {
+            const count = BANK_BY_TOPIC.get(`${subject}::${item}`)?.length ?? 0;
+            const size = Math.min(count, 10);
+            return (
+              <div className="topic-test-row" key={item}>
+                <div className="topic-test-text">
+                  <h3>{item}</h3>
+                  <span>{count === 0 ? 'No questions yet' : `${size} question${size === 1 ? '' : 's'}`}</span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={() => setTestTopic(item)}
+                  disabled={count === 0}
+                >
+                  Start test <ArrowRight size={15} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       <section className="card journal-card">
         <div className="section-head">
           <div>
@@ -395,6 +435,7 @@ export function Learn() {
       </section>
 
       <TopicCheckModal log={activeLog} onClose={() => setActiveLog(null)} />
+      <TopicTestModal subject={subject} topic={testTopic} onClose={() => setTestTopic(null)} />
     </div>
   );
 }

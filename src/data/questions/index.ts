@@ -61,6 +61,15 @@ export function pickTopicQuestions(subject: SubjectId, topic: string, count = 5,
   return shuffle([...topicPool, ...sampleQuestions(rest, count - topicPool.length, rng)], rng);
 }
 
+/**
+ * Pick a topic test: up to `count` questions from one topic only.
+ * If the topic has fewer than `count` questions, return all of them.
+ */
+export function pickTopicTest(subject: SubjectId, topic: string, count = 10, rng: () => number = Math.random): Question[] {
+  const topicPool = BANK_BY_TOPIC.get(`${subject}::${topic}`) ?? [];
+  return sampleQuestions(topicPool, count, rng);
+}
+
 /** Build the 10-question daily quiz across the user's four subjects (3 + 3 + 2 + 2). */
 export function pickDailyQuiz(subjects: SubjectSelection, rng: () => number = Math.random): Question[] {
   const pattern = [3, 3, 2, 2];

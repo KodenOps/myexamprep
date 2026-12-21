@@ -12,6 +12,7 @@
 - **Full mock exam** — 4 subjects (Use of English is compulsory), **60 questions per subject = 240 questions**, 120 minutes, question map, flagging, auto-submit when time runs out, and detailed answer review. Each subject is scaled to 100 and added to a **/400 practice estimate**.
 - **Anonymous identity** — no sign-up. Pick a username and avatar. A random device key (localStorage), a SHA-256 browser fingerprint and a SHA-256 hash of the public IP identify the learner; raw values are never stored.
 - **Daily Spark pop-up** — 10 questions across the learner's 4 subjects, shown once per day on Home, with instant feedback and a recorded score.
+- **Topic tests** — a section on Learn lists every topic of the selected subject. Each test asks up to 10 questions from that topic only and ends with a score out of 100%. If a topic has fewer than 10 questions, the test uses all of them.
 - **Guidelines & Syllabus** — the exam rules plus the full 2027 JAMB topic list for Use of English, Biology, Chemistry and Physics, in-app and free. Each subject has a one-tap PDF download.
 - **Progress page** — streak calendar, subject mastery, mock exam history, Daily Spark history and topic-check history.
 - **PWA** — installable, offline-ready service worker, manifest, maskable icons and bundled fonts.
