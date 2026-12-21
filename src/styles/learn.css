@@ -449,6 +449,7 @@
 /* ---------- Topic tests ---------- */
 .topic-tests-card {
   margin-top: 20px;
+  padding: 20px 24px 24px;
 }
 
 .topic-tests-intro {
