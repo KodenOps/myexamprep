@@ -119,7 +119,7 @@ export function Learn() {
       <header className="page-header">
         <div>
           <span className="eyebrow">Daily streak</span>
-          <h1>Learn it. Log it. Lock it in.</h1>
+          <h1>My Learning</h1>
           <p>Write down one thing you learned, then prove it to yourself with a 5-question topic check.</p>
         </div>
       </header>
