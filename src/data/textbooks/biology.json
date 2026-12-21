@@ -1,0 +1,127 @@
+{
+  "id": "biology",
+  "subject": "biology",
+  "title": "Life Lab Field Guide",
+  "subtitle": "Biology from cells to ecosystems",
+  "file": "/textbooks/biology-study-guide.pdf",
+  "accent": "#65d99a",
+  "deep": "#146b40",
+  "soft": "#e9fbf1",
+  "mascot": "bibi",
+  "description": "A lively field guide to cells, genetics, the human body, plants and ecology, with memory hooks and quick checks.",
+  "chapters": [
+    {
+      "title": "Cells and classification",
+      "summary": "Cells are the basic units of life. Once you know what each organelle does, you can compare plant, animal and bacterial cells with confidence.",
+      "keyPoints": [
+        "Cell theory: all living things are made of cells, and new cells come from existing cells.",
+        "Mitochondria release energy through aerobic respiration. Ribosomes make proteins. The nucleus holds most of the DNA.",
+        "Plant cells have a cellulose cell wall, chloroplasts and a large central vacuole. Animal cells do not.",
+        "The cell membrane is selectively permeable. Osmosis is water movement through a semi-permeable membrane down a water potential gradient.",
+        "Active transport moves substances against a concentration gradient and uses ATP.",
+        "Prokaryotes such as bacteria have no membrane-bound nucleus. Viruses are acellular and can reproduce only inside living cells.",
+        "Classification order: Kingdom, Phylum, Class, Order, Family, Genus, Species."
+      ],
+      "example": "A plant cell is placed in pure water. Water enters by osmosis because the water potential outside is higher than inside. The vacuole fills, the cell becomes turgid and the cell wall stops it bursting. An animal cell in the same water would swell and could burst because it has no cell wall.",
+      "examTip": "If a question asks for a difference between plant and animal cells, choose a structure that is clearly present in one and absent in the other, such as chloroplast or cell wall.",
+      "quickCheck": {
+        "question": "Which structure is found in plant cells but not in animal cells?",
+        "options": ["Nucleus", "Mitochondrion", "Chloroplast", "Cell membrane"],
+        "answer": 2,
+        "explanation": "Chloroplasts are present in plant cells for photosynthesis and are absent from animal cells."
+      }
+    },
+    {
+      "title": "Genetics and reproduction",
+      "summary": "Genetics explains how traits pass from parents to offspring. Reproduction connects those ideas to how new organisms begin and grow.",
+      "keyPoints": [
+        "A gene is a segment of DNA that carries information for a trait. Human body cells contain 46 chromosomes (23 pairs).",
+        "In DNA, adenine pairs with thymine and guanine pairs with cytosine.",
+        "A monohybrid cross Tt x Tt gives a 3 : 1 phenotype ratio. Tt x tt gives a 1 : 1 ratio.",
+        "Human males are XY and females are XX. The sperm determines the sex of the child because the egg always carries X.",
+        "Fertilisation happens in the fallopian tube. The embryo implants in the uterus and exchanges materials through the placenta.",
+        "Asexual reproduction produces offspring that are genetically identical to the parent.",
+        "Complete metamorphosis has four stages: egg, larva, pupa and adult, as in a butterfly."
+      ],
+      "example": "Cross two heterozygous tall plants: Tt x Tt. The offspring genotypes are TT, Tt, Tt and tt. Three of the four show the dominant tall trait, and one is short, giving 3 tall : 1 short. In humans, colour blindness is more common in males because the recessive allele is on the X chromosome and males have only one X.",
+      "examTip": "Draw a simple Punnett square for every genetics cross. Label the gametes and write the ratio clearly before choosing an option.",
+      "quickCheck": {
+        "question": "How many chromosomes are in a normal human body cell?",
+        "options": ["23", "44", "46", "48"],
+        "answer": 2,
+        "explanation": "Human body cells have 23 pairs of chromosomes, a total of 46."
+      }
+    },
+    {
+      "title": "The human body",
+      "summary": "Body systems work together to keep conditions stable. Focus on the main organ, its job and one clear adaptation that helps it do that job.",
+      "keyPoints": [
+        "Digestion: salivary amylase begins starch digestion in the mouth. Most digestion and absorption happen in the small intestine through villi.",
+        "The liver makes bile; the pancreas makes insulin, which lowers blood glucose.",
+        "Gas exchange happens in the alveoli. Haemoglobin in red blood cells carries oxygen.",
+        "Arteries carry blood away from the heart. Veins return blood. The pulmonary vein carries oxygenated blood from the lungs to the heart.",
+        "The kidneys filter the blood and form urine. The skin, lungs and kidneys help remove waste.",
+        "The cerebellum coordinates balance and movement. The medulla controls breathing and heart rate.",
+        "White blood cells defend against infection. Platelets help blood clot."
+      ],
+      "example": "During inhalation, the diaphragm contracts and flattens, increasing the volume of the chest. Pressure inside the chest drops below atmospheric pressure, so air flows into the lungs. Oxygen then diffuses across the thin walls of the alveoli into the blood and combines with haemoglobin.",
+      "examTip": "Link structure to function in every answer. 'Thin walls' and 'rich blood supply' are common adaptations of exchange surfaces such as alveoli and villi.",
+      "quickCheck": {
+        "question": "Which organ produces insulin?",
+        "options": ["Liver", "Pancreas", "Kidney", "Thyroid gland"],
+        "answer": 1,
+        "explanation": "The pancreas produces insulin, which lowers blood glucose."
+      }
+    },
+    {
+      "title": "Plants and photosynthesis",
+      "summary": "Plants make their own food and move water, minerals and sugars around their bodies. Learn the transport tissues and the conditions for photosynthesis and germination.",
+      "keyPoints": [
+        "Photosynthesis uses carbon dioxide and water, with light energy trapped by chlorophyll, to produce glucose and oxygen.",
+        "Xylem transports water and mineral salts upward from the roots. Phloem transports sugars from the leaves to the rest of the plant.",
+        "Root hairs absorb water by osmosis. Stomata allow gas exchange and transpiration; guard cells open and close them.",
+        "Transpiration is the loss of water vapour from leaves and creates a pull that draws water up the xylem.",
+        "Seeds need water, oxygen and a suitable temperature for germination. Light is not required by all seeds.",
+        "Magnesium is needed to make chlorophyll. Auxins promote cell elongation and are used in rooting powders.",
+        "Pollination transfers pollen from anther to stigma. Fertilisation joins the male and female gamete nuclei."
+      ],
+      "example": "A plant is kept in the dark for two days, then a leaf is tested with iodine solution. It stays brown because no starch was made without light. In another plant, the lower surface of a leaf is coated with Vaseline to block the stomata. Transpiration slows down because most stomata are on the lower surface.",
+      "examTip": "Remember that xylem carries water UP and phloem carries food AROUND the plant. Use the first letters to avoid mixing them up.",
+      "quickCheck": {
+        "question": "Which tissue transports water and mineral salts up a plant?",
+        "options": ["Phloem", "Xylem", "Cambium", "Epidermis"],
+        "answer": 1,
+        "explanation": "Xylem vessels carry water and dissolved minerals from the roots to the leaves."
+      }
+    },
+    {
+      "title": "Ecology and environment",
+      "summary": "Ecology studies how organisms interact with each other and with their environment. Food chains, cycles and human impact are the most common exam themes.",
+      "keyPoints": [
+        "Producers make their own food by photosynthesis. Consumers eat other organisms. Decomposers break down dead matter and return nutrients to the soil.",
+        "Only about 10% of energy passes from one trophic level to the next. This is why energy pyramids are always upright.",
+        "A food chain shows the direction of energy flow. Arrows point from the organism eaten to the organism that eats it.",
+        "Biotic factors are living (predation, competition, disease). Abiotic factors are non-living (rainfall, temperature, soil).",
+        "Rhizobium bacteria in legume root nodules fix atmospheric nitrogen into compounds plants can use.",
+        "Eutrophication starts with excess nutrients causing an algal bloom. Decomposers then use up oxygen, harming fish.",
+        "Ecological succession is the gradual replacement of one community by another over time."
+      ],
+      "example": "Grass -> grasshopper -> lizard -> hawk. If a disease kills most of the lizards, grasshoppers may increase at first because there are fewer predators. Hawks then have less food and may decline or move away. The ecosystem is always adjusting to change.",
+      "examTip": "In food chain questions, check the arrow direction. Energy flows in the direction of the arrow. A chain always starts with a producer.",
+      "quickCheck": {
+        "question": "In an ecosystem, green plants are called...",
+        "options": ["Producers", "Primary consumers", "Decomposers", "Carnivores"],
+        "answer": 0,
+        "explanation": "Green plants make their own food by photosynthesis and form the base of food chains."
+      }
+    }
+  ],
+  "playbook": [
+    "Use the 'structure to function' idea when explaining organs and adaptations.",
+    "Draw Punnett squares and food chains neatly; a diagram earns clarity.",
+    "Read 'not', 'except' and 'incorrect' carefully in multiple-choice questions.",
+    "Learn one example for each concept: one osmosis example, one food chain, one reflex action.",
+    "Link every ecology answer to energy flow or the effect on populations.",
+    "Review the explanations for questions you miss and write a one-line correction."
+  ]
+}

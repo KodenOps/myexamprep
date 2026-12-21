@@ -1,0 +1,126 @@
+{
+  "id": "literature",
+  "subject": "literature",
+  "title": "Read Between the Lines",
+  "subtitle": "Literature in English, from devices to performance",
+  "file": "/textbooks/literature-in-english-study-guide.pdf",
+  "accent": "#f29bd8",
+  "deep": "#9b2d7a",
+  "soft": "#fff0fb",
+  "mascot": "zuri",
+  "description": "A warm, clear guide to literary devices, drama, poetry, prose and oral literature, with definitions, examples and quick checks.",
+  "chapters": [
+    {
+      "title": "Devices that bring words to life",
+      "summary": "Literary devices are tools writers use to create pictures, feelings and layers of meaning. Learn the definition, spot the clue and link it to the effect.",
+      "keyPoints": [
+        "Simile compares using 'like' or 'as'. Metaphor states one thing is another without 'like' or 'as'.",
+        "Personification gives human qualities to non-human things: 'the wind whispered'.",
+        "Alliteration repeats initial consonant sounds. Onomatopoeia uses words that imitate sounds.",
+        "Hyperbole is deliberate exaggeration. Oxymoron joins contradictory words, such as 'deafening silence'.",
+        "Irony is a contrast between expectation and reality. Paradox seems contradictory but reveals a truth.",
+        "A symbol represents an abstract idea. Imagery appeals to the senses. A motif is a recurring image or idea.",
+        "Foreshadowing hints at later events. A flashback interrupts the present to show an earlier event."
+      ],
+      "example": "'The classroom was a zoo' is a metaphor: it directly calls the classroom a zoo to suggest noise and chaos. 'The classroom was like a zoo' is a simile because it uses 'like'. A dove representing peace is a symbol. 'I have told you a million times' is hyperbole, not a factual claim.",
+      "examTip": "Do not just name a device: be ready to explain its effect. For example, alliteration can create rhythm or draw attention to a phrase.",
+      "quickCheck": {
+        "question": "The repetition of the same initial consonant sound in nearby words is called...",
+        "options": ["Assonance", "Alliteration", "Rhyme", "Onomatopoeia"],
+        "answer": 1,
+        "explanation": "Alliteration repeats initial consonant sounds, as in 'sweet silver songs'."
+      }
+    },
+    {
+      "title": "Drama: text that stands up",
+      "summary": "A play is written to be performed. Its meaning comes from dialogue, action, stage directions and the tension between what characters know and what the audience knows.",
+      "keyPoints": [
+        "Dialogue is conversation between characters. A monologue is a long speech by one character.",
+        "A soliloquy is spoken alone on stage and reveals private thoughts. An aside is meant for the audience and not heard by other characters.",
+        "Stage directions tell actors and directors about setting, movement, expression and technical effects.",
+        "An act is a major division of a play; scenes are smaller sections within an act.",
+        "Tragedy presents a serious downfall, often caused by hamartia, the hero's flaw or error. Catharsis is the audience's emotional release.",
+        "Comedy aims to amuse and usually ends happily. Farce uses exaggerated situations and physical humour.",
+        "The protagonist is the central character. The antagonist opposes the protagonist. The fourth wall separates stage and audience."
+      ],
+      "example": "In a tragedy, a proud king ignores warnings and makes a fatal decision. His hamartia, excessive pride, leads to his downfall. In the final scene, the audience feels pity and fear, then a release of emotion: catharsis. If a character says one thing to another character but turns to the audience and reveals the truth, that is an aside.",
+      "examTip": "For drama questions, picture the scene on stage. Ask who is present, who can hear the speech, and what the audience knows that the characters do not.",
+      "quickCheck": {
+        "question": "The tragic flaw or error of judgement that brings about a hero's downfall is called...",
+        "options": ["Catharsis", "Hamartia", "Denouement", "Hubris"],
+        "answer": 1,
+        "explanation": "Hamartia is the flaw or mistake that leads to tragedy."
+      }
+    },
+    {
+      "title": "Poetry: sound and shape",
+      "summary": "Poetry compresses language. Read a poem once for the story or feeling, then again for the sound patterns, line breaks and images.",
+      "keyPoints": [
+        "A stanza is a group of lines. A couplet is two rhyming lines; a quatrain is four lines.",
+        "Metre is the patterned rhythm. A rhyme scheme is the pattern of end rhymes, such as ABAB.",
+        "Free verse has no regular metre or rhyme. Blank verse is unrhymed iambic pentameter.",
+        "A sonnet has 14 lines. An ode praises or celebrates. An elegy mourns a death.",
+        "A ballad is a song-like narrative poem. An epic is a long narrative poem about a hero's deeds. A lyric expresses personal feeling.",
+        "A refrain is a repeated line or phrase. Enjambment runs a sentence across a line break. A caesura is a pause within a line."
+      ],
+      "example": "Read these lines aloud: 'The road was long, the night was cold.' The repeated 'o' sound is assonance; the pattern of four stresses gives rhythm. If a sentence continues to the next line without punctuation, that is enjambment. If a whole phrase repeats after every stanza, it is a refrain.",
+      "examTip": "Always read the poem's title and the question before the options. The title often points to the central theme or the speaker's attitude.",
+      "quickCheck": {
+        "question": "A poem written to mourn the death of someone is an...",
+        "options": ["Ode", "Epic", "Elegy", "Parody"],
+        "answer": 2,
+        "explanation": "An elegy is a mournful poem, usually written for someone who has died."
+      }
+    },
+    {
+      "title": "Prose: the long and short of it",
+      "summary": "Prose tells a story in sentences and paragraphs. Ask who narrates, what happens, where it happens and how the writer makes us understand the characters.",
+      "keyPoints": [
+        "A novel is a long fictional narrative. A novella is shorter than a novel but longer than a short story.",
+        "Plot is the arranged sequence of events. Setting is the time and place. Theme is the central idea.",
+        "First-person narration uses 'I' and is limited to the narrator's knowledge. An omniscient narrator knows all characters' thoughts.",
+        "Characterisation is how the writer reveals personality. A round character is complex and can change; a flat character is one-dimensional.",
+        "An allegory uses concrete details to represent deeper abstract ideas. Satire uses humour and ridicule to expose folly or vice.",
+        "A fable is a short moral tale, often with animal characters. A parable teaches a moral or spiritual lesson.",
+        "Stream of consciousness presents a character's continuous flow of thoughts. An epistolary novel is told through letters or documents."
+      ],
+      "example": "A story begins, 'I opened the letter and my hands shook.' The pronoun 'I' signals first-person narration. We only know what this narrator sees and feels. If the narrator later describes what every character is secretly thinking, the narration has shifted to omniscient third person.",
+      "examTip": "Distinguish the author from the narrator. The narrator is a created voice, not necessarily the writer's own opinion.",
+      "quickCheck": {
+        "question": "A complex, well-developed character who changes during a story is called a...",
+        "options": ["Flat character", "Stock character", "Round character", "Static character"],
+        "answer": 2,
+        "explanation": "A round character is multi-dimensional and capable of change or growth."
+      }
+    },
+    {
+      "title": "Oral literature and performance",
+      "summary": "Oral literature lives in sound, memory and performance. It includes stories, songs, proverbs, riddles and praise poetry passed down through generations.",
+      "keyPoints": [
+        "Oral literature is composed and transmitted by word of mouth rather than fixed in writing.",
+        "A folktale is a traditional story passed down orally. A myth is a sacred story explaining origins or natural phenomena.",
+        "A legend is a semi-historical story about a hero or place, often enlarged in the telling.",
+        "A proverb is a short wise saying. A riddle is a puzzle with a clever answer.",
+        "A folksong is a traditional song, often with a refrain. A panegyric praises a person or community; a dirge mourns at a funeral.",
+        "A griot is a West African oral historian, storyteller and musician. Call and response is a pattern where a leader and a group answer each other.",
+        "Oral performance often involves repetition, audience participation, gestures, music and changes in voice."
+      ],
+      "example": "At a naming ceremony, a performer begins a praise poem for the family's ancestors. The audience responds with a chorus after each line. This is call and response. The performer may also tell a folktale with a proverb at the end to teach a lesson about honesty.",
+      "examTip": "Link each oral form to its purpose: myth explains, legend remembers a hero, proverb teaches, riddle entertains and tests wit, dirge mourns, panegyric praises.",
+      "quickCheck": {
+        "question": "A short, wise saying that expresses a truth about life is a...",
+        "options": ["Riddle", "Proverb", "Dirge", "Ode"],
+        "answer": 1,
+        "explanation": "Proverbs are concise traditional sayings that carry wisdom or moral lessons."
+      }
+    }
+  ],
+  "playbook": [
+    "Define each device in one sentence and add one example of your own.",
+    "In drama, track who is on stage and who can hear each speech.",
+    "In poetry, read for meaning first, then for sound, rhythm and line breaks.",
+    "In prose, identify the narrator, setting, conflict and central theme before answering.",
+    "For oral literature, link the form to its purpose and performance style.",
+    "Use process of elimination to remove options that define a different device."
+  ]
+}

@@ -1,0 +1,11 @@
+@import './styles/base.css';
+@import './styles/shell.css';
+@import './styles/modals.css';
+@import './styles/onboarding.css';
+@import './styles/home.css';
+@import './styles/learn.css';
+@import './styles/exam.css';
+@import './styles/result.css';
+@import './styles/textbooks.css';
+@import './styles/progress.css';
+@import './styles/responsive.css';

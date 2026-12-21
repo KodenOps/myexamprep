@@ -1,0 +1,120 @@
+{
+  "id": "physics",
+  "subject": "physics",
+  "title": "Newton's Notebook",
+  "subtitle": "Physics ideas, formulas and quick wins",
+  "file": "/textbooks/physics-study-guide.pdf",
+  "accent": "#ffd84e",
+  "deep": "#946600",
+  "soft": "#fff8d9",
+  "mascot": "newton",
+  "description": "A practical physics revision guide covering mechanics, waves, heat, electricity, optics, modern physics and fluids with exam-style checks.",
+  "chapters": [
+    {
+      "title": "Mechanics and motion",
+      "summary": "Mechanics explains why things move, stop or stay still. Most numerical questions come from a small set of motion and energy formulas.",
+      "keyPoints": [
+        "Newton's first law: a body stays at rest or moves with constant velocity unless a net force acts on it.",
+        "Newton's second law: F = ma. Newton's third law: action and reaction are equal, opposite and act on different bodies.",
+        "Equations of motion for constant acceleration: v = u + at, v^2 = u^2 + 2as, s = ut + 1/2 at^2.",
+        "Work = force x distance in the direction of the force. Power = work / time. Efficiency = useful output / input x 100%.",
+        "Kinetic energy = 1/2 mv^2. Potential energy = mgh. Momentum = mass x velocity."
+      ],
+      "example": "A car starts from rest with acceleration 2 m/s^2 and travels 9 m. Use v^2 = u^2 + 2as. Here u = 0, a = 2 and s = 9, so v^2 = 0 + 2(2)(9) = 36. Therefore v = 6 m/s. A machine that gives 300 J of useful work from 500 J of input is 300/500 x 100% = 60% efficient.",
+      "examTip": "Write the units next to every value. Many wrong options come from mixing centimetres with metres or grams with kilograms.",
+      "quickCheck": {
+        "question": "A net force acts on a 5 kg mass and gives it an acceleration of 3 m/s^2. Find the force.",
+        "options": ["8 N", "15 N", "1.67 N", "45 N"],
+        "answer": 1,
+        "explanation": "Use F = ma = 5 x 3 = 15 N."
+      }
+    },
+    {
+      "title": "Waves, sound and optics",
+      "summary": "Waves carry energy without carrying matter along. Sound and light both show reflection and refraction, but sound is mechanical and needs a medium.",
+      "keyPoints": [
+        "Wave speed = frequency x wavelength: v = f x lambda. Period T = 1/f.",
+        "Sound waves in air are longitudinal; light waves are transverse.",
+        "Pitch depends on frequency. Loudness depends on amplitude.",
+        "Reflection follows the law: angle of incidence equals angle of reflection, both measured from the normal.",
+        "Refraction happens because light changes speed when it enters a new medium.",
+        "A convex lens converges light; a concave lens diverges light. Short-sightedness is corrected with a concave lens."
+      ],
+      "example": "A wave has frequency 50 Hz and wavelength 4 m. Its speed is v = f x wavelength = 50 x 4 = 200 m/s. If the frequency is 20 Hz, the period is T = 1/20 = 0.05 s. For a plane mirror, a ray striking at 30 degrees to the normal reflects at 30 degrees to the normal.",
+      "examTip": "Measure angles from the normal, not from the mirror surface. An angle of 60 degrees to the mirror is 30 degrees to the normal.",
+      "quickCheck": {
+        "question": "What is the period of a wave with frequency 20 Hz?",
+        "options": ["0.05 s", "0.2 s", "5 s", "20 s"],
+        "answer": 0,
+        "explanation": "Period T = 1/f = 1/20 = 0.05 s."
+      }
+    },
+    {
+      "title": "Heat and gases",
+      "summary": "Heat is energy in transit; temperature tells you how hot something is. Keep the formulas for specific heat capacity and the gas laws close to your heart.",
+      "keyPoints": [
+        "Heat gained or lost: Q = mc x change in temperature, where c is specific heat capacity.",
+        "Latent heat changes state at constant temperature. Latent heat of fusion melts a solid; latent heat of vaporisation boils a liquid.",
+        "Conduction happens mainly in solids, convection in fluids and radiation through empty space or transparent media.",
+        "Dark, matte surfaces are good absorbers and emitters of radiation; shiny surfaces reflect it well.",
+        "Boyle's law: at constant temperature, pressure x volume is constant. Pressure law: at constant volume, P/T is constant (T in kelvin)."
+      ],
+      "example": "How much heat raises 2 kg of water by 10 degrees Celsius? Take c = 4200 J/kg degrees Celsius. Q = mc x change in temperature = 2 x 4200 x 10 = 84,000 J. If the volume of a fixed mass of gas is halved at constant temperature, its pressure doubles.",
+      "examTip": "Check whether the temperature change is given in kelvin or degrees Celsius. A temperature difference is the same in both scales, but gas-law calculations need kelvin.",
+      "quickCheck": {
+        "question": "A fixed mass of gas is kept at constant temperature. If its volume is halved, its pressure will...",
+        "options": ["Halve", "Stay the same", "Double", "Become zero"],
+        "answer": 2,
+        "explanation": "By Boyle's law, P x V is constant at constant temperature, so halving V doubles P."
+      }
+    },
+    {
+      "title": "Electricity and magnetism",
+      "summary": "Circuit questions become easy when you redraw the circuit neatly and label every resistor. Magnetism connects electricity to motors, transformers and fields.",
+      "keyPoints": [
+        "Current I = charge/time, measured in amperes. Ohm's law: V = IR.",
+        "Resistors in series add directly. For two resistors in parallel, 1/R = 1/R1 + 1/R2.",
+        "Electrical power P = VI = I^2 R = V^2/R. Energy in kWh = power in kW x time in hours.",
+        "The fuse and switch belong in the live wire. The earth wire gives stray current a safe path to the ground.",
+        "A transformer uses mutual induction. A step-up transformer has more turns in the secondary coil and raises voltage.",
+        "The magnetic field around a long straight current-carrying wire forms concentric circles."
+      ],
+      "example": "A 6 V battery is connected across a 3 ohm resistor. I = V/R = 6/3 = 2 A. Now connect 3 ohm and 6 ohm resistors in parallel: 1/R = 1/3 + 1/6 = 3/6 = 1/2, so R = 2 ohm. A 1000 W heater used for 2 hours uses 1 kW x 2 h = 2 kWh.",
+      "examTip": "In parallel, the effective resistance is always smaller than the smallest resistor. Use this to reject impossible options immediately.",
+      "quickCheck": {
+        "question": "Two resistors of 4 ohm and 6 ohm are connected in series. Find their effective resistance.",
+        "options": ["2.4 ohm", "5 ohm", "10 ohm", "24 ohm"],
+        "answer": 2,
+        "explanation": "In series, resistances add: 4 + 6 = 10 ohm."
+      }
+    },
+    {
+      "title": "Modern physics and fluids",
+      "summary": "Modern physics deals with the very small: photons, electrons and nuclei. Fluids questions test pressure, upthrust and how pressure spreads through a liquid.",
+      "keyPoints": [
+        "The photoelectric effect is the emission of electrons from a metal when light above a threshold frequency shines on it.",
+        "Photon energy E = hf, where h is Planck's constant and f is frequency.",
+        "Rutherford's model: a small, dense, positive nucleus surrounded by mostly empty space.",
+        "Isotopes have the same number of protons but different numbers of neutrons.",
+        "After each half-life, the mass of a radioactive sample halves.",
+        "Pressure = force/area. Liquid pressure = density x g x depth. Upthrust equals the weight of fluid displaced."
+      ],
+      "example": "An 80 g sample has a half-life of 3 days. After 9 days, three half-lives have passed: 80 -> 40 -> 20 -> 10 g. An alpha particle is a helium nucleus with 2 protons and 2 neutrons. A hydraulic press works because pressure applied to an enclosed fluid is transmitted equally in all directions.",
+      "examTip": "For half-life questions, count how many half-lives fit into the total time before doing any arithmetic.",
+      "quickCheck": {
+        "question": "An 80 g sample of a radioactive substance has a half-life of 3 days. What mass remains after 9 days?",
+        "options": ["40 g", "20 g", "10 g", "5 g"],
+        "answer": 2,
+        "explanation": "9 days is three half-lives: 80 -> 40 -> 20 -> 10 g."
+      }
+    }
+  ],
+  "playbook": [
+    "List the given quantities with units before choosing a formula.",
+    "Check the unit of the answer options; they can eliminate wrong calculations.",
+    "Sketch circuits, rays and forces. A simple diagram prevents most mistakes.",
+    "Remember that parallel resistance is smaller than the smallest resistor.",
+    "For half-life, count the number of half-lives first.",
+    "Never leave a question blank. Eliminate impossible options and choose the best remaining one."
+  ]
+}

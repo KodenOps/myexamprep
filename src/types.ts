@@ -1,0 +1,97 @@
+export type SubjectId =
+  | 'english'
+  | 'mathematics'
+  | 'physics'
+  | 'chemistry'
+  | 'biology'
+  | 'economics'
+  | 'government'
+  | 'literature';
+
+export type AvatarId = 'koko' | 'numi' | 'newton' | 'kemi' | 'bibi' | 'moni' | 'zuri' | 'tobi';
+
+export type SubjectSelection = [SubjectId, SubjectId, SubjectId, SubjectId];
+
+export interface Profile {
+  username: string;
+  avatar: AvatarId;
+  subjects: SubjectSelection;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LearningLog {
+  id: string;
+  date: string;
+  subject: SubjectId;
+  topic: string;
+  learned: string;
+  confidence: 'shaky' | 'okay' | 'solid';
+  createdAt: string;
+}
+
+export interface TopicAttempt {
+  id: string;
+  logId?: string;
+  date: string;
+  subject: SubjectId;
+  topic: string;
+  score: number;
+  total: number;
+  answers: AnswerRecord[];
+  createdAt: string;
+}
+
+export interface AnswerRecord {
+  questionId: string;
+  selected: number | null;
+  correct: boolean;
+}
+
+export interface SubjectScore {
+  subject: SubjectId;
+  correct: number;
+  total: number;
+  scaled: number;
+}
+
+export interface ExamAttempt {
+  id: string;
+  date: string;
+  subjects: SubjectSelection;
+  answers: AnswerRecord[];
+  rawScore: number;
+  total: number;
+  scaledScore: number;
+  perSubject: SubjectScore[];
+  durationSeconds: number;
+  createdAt: string;
+}
+
+export interface DailyQuizAttempt {
+  id: string;
+  date: string;
+  answers: AnswerRecord[];
+  score: number;
+  total: number;
+  createdAt: string;
+}
+
+export interface DeviceProfile {
+  key: string;
+  fingerprint: string | null;
+  ipHash: string | null;
+  syncState: 'local' | 'syncing' | 'synced' | 'error';
+  lastSyncedAt: string | null;
+}
+
+export interface AppState {
+  version: 1;
+  profile: Profile | null;
+  device: DeviceProfile;
+  learningLogs: LearningLog[];
+  topicAttempts: TopicAttempt[];
+  examAttempts: ExamAttempt[];
+  quizAttempts: DailyQuizAttempt[];
+  quizPromptDate?: string;
+}
