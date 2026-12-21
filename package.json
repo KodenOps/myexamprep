@@ -3,13 +3,13 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "A playful JAMB exam prep PWA with daily streaks, topic checks, mock exams, daily quizzes and downloadable study guides.",
+  "description": "A playful JAMB exam prep PWA with daily streaks, topic checks, mock exams, daily quizzes and the 2027 syllabus.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "assets": "node scripts/optimize-assets.mjs",
-    "textbooks": "node scripts/build-textbooks.mjs",
+    "syllabus": "tsx scripts/build-syllabus.ts",
     "check:bank": "tsx scripts/validate-bank.ts"
   },
   "dependencies": {

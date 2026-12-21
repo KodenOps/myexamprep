@@ -7,7 +7,7 @@ import {
   ChevronRight,
   Flame,
   Home,
-  Library,
+  BookMarked,
   Settings,
   Timer,
   Zap,
@@ -30,7 +30,7 @@ const NAV = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/learn', label: 'Learn', icon: BookOpen },
   { to: '/exam', label: 'Mock Exam', icon: Timer },
-  { to: '/textbooks', label: 'Textbooks', icon: Library },
+  { to: '/guidelines', label: 'Guidelines & Syllabus', icon: BookMarked },
   { to: '/progress', label: 'Progress', icon: BarChart3 },
 ];
 
@@ -165,7 +165,7 @@ export function AppShell() {
             className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
           >
             <item.icon size={21} strokeWidth={2.4} />
-            <span>{item.label === 'Mock Exam' ? 'Exam' : item.label}</span>
+            <span>{item.label === 'Mock Exam' ? 'Exam' : item.label === 'Guidelines & Syllabus' ? 'Syllabus' : item.label}</span>
           </NavLink>
         ))}
       </nav>

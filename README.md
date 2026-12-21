@@ -1,6 +1,6 @@
 # MyExamPrep
 
-**JAMB prep that feels like play.** A playful, installable PWA for Nigerian JAMB candidates: build a daily streak, log what you learn, take topic checks, sit full 240-question mock exams, play a pop-up Daily Spark quiz, and read or download free study guides.
+**JAMB prep that feels like play.** A playful, installable PWA for Nigerian JAMB candidates: build a daily streak, log what you learn, take topic checks, sit full 240-question mock exams, play a pop-up Daily Spark quiz, and check the 2027 JAMB syllabus.
 
 > MyExamPrep is an independent practice tool. It is **not affiliated with JAMB** and does not produce official scores. Always check the current JAMB brochure and reading list.
 
@@ -12,7 +12,7 @@
 - **Full mock exam** — 4 subjects (Use of English is compulsory), **60 questions per subject = 240 questions**, 120 minutes, question map, flagging, auto-submit when time runs out, and detailed answer review. Each subject is scaled to 100 and added to a **/400 practice estimate**.
 - **Anonymous identity** — no sign-up. Pick a username and avatar. A random device key (localStorage), a SHA-256 browser fingerprint and a SHA-256 hash of the public IP identify the learner; raw values are never stored.
 - **Daily Spark pop-up** — 10 questions across the learner's 4 subjects, shown once per day on Home, with instant feedback and a recorded score.
-- **Textbook library** — 8 original study guides (one per subject) with in-app PDF preview and one-tap PDF download.
+- **Guidelines & Syllabus** — the exam rules plus the full 2027 JAMB topic list for Use of English, Biology, Chemistry and Physics, in-app and free. Each subject has a one-tap PDF download.
 - **Progress page** — streak calendar, subject mastery, mock exam history, Daily Spark history and topic-check history.
 - **PWA** — installable, offline-ready service worker, manifest, maskable icons and bundled fonts.
 - **857-question bank** across 8 subjects: English (92), Mathematics (69), Physics (173), Chemistry (133), Biology (155), Economics (77), Government (77), Literature in English (81). English, Biology, Chemistry and Physics follow the 2027 JAMB syllabi; Mathematics, Economics, Government and Literature remain general JAMB practice.
@@ -30,7 +30,7 @@ Koko (English parrot), Numi (Maths robot), Newton (Physics fox), Kemi (Chemistry
 - **lucide-react** icons
 - **@supabase/supabase-js** for optional Postgres sync
 - **vite-plugin-pwa** (Workbox) for the service worker and manifest
-- `pdf-lib` + `sharp` used only by asset/textbook build scripts
+- `pdf-lib` + `sharp` used only by the asset build script
 - Fonts bundled with `@fontsource-variable` (Fredoka and Nunito)
 
 ---
@@ -53,8 +53,8 @@ The app works fully **without any backend** — progress is saved in `localStora
 | `npm run dev` | Start the Vite dev server on `127.0.0.1` |
 | `npm run build` | Run `tsc --noEmit` and build the PWA to `dist/` |
 | `npm run preview` | Preview the production build |
+| `npm run syllabus` | Rebuild the 4 syllabus PDFs from `src/data/syllabus.ts` into `public/syllabus/` |
 | `npm run check:bank` | Validate the question bank and simulate 25 exams, quizzes and topic checks |
-| `npm run textbooks` | Rebuild the 8 study-guide PDFs from `src/data/textbooks/*.json` |
 | `npm run assets` | Optimise mascot and icon images into `public/` |
 
 ---
@@ -65,19 +65,19 @@ The app works fully **without any backend** — progress is saved in `localStora
 public/
   icons/            PWA icons (192, 512, maskable)
   mascots/          Character illustrations (WebP)
-  textbooks/        8 generated PDF study guides
+  syllabus/         4 generated syllabus PDFs
 scripts/
-  build-textbooks.mjs   Generates the PDFs with pdf-lib + sharp
+  build-syllabus.ts     Generates the syllabus PDFs with pdf-lib
   optimize-assets.mjs   Optimises mascots/icons
   validate-bank.ts      Question-bank validation + simulations
 src/
   components/       AppShell, modals, UI primitives
   data/
     questions/      Typed question bank per subject + samplers
-    textbooks/      Study-guide source content (JSON)
+    syllabus.ts     2027 JAMB syllabus topics per subject
     subjects.ts     Subjects, mascots, constants
   lib/              Date/streak, device identity, stats, Supabase, sync
-  pages/            Onboarding, Home, Learn, Exam, ExamResult, Textbooks, Progress
+  pages/            Onboarding, Home, Learn, Exam, ExamResult, Guidelines, Progress
   store/            AppStore (local-first state + cloud sync queue)
   styles/           Design system and page styles
 supabase/
@@ -134,9 +134,9 @@ When configured, `AppStore` pulls the device's cloud snapshot on load, merges re
 
 ---
 
-## Textbooks
+## Guidelines & Syllabus
 
-`src/data/textbooks/*.json` holds the source content for 8 original guides (5 chapters each, worked examples, exam tips and quick checks with answers). `scripts/build-textbooks.mjs` lays them out as A4 PDFs with `pdf-lib` and embeds the character art via `sharp`, writing to `public/textbooks/`. The Textbooks page lets learners filter by subject, preview a PDF in a modal, open it in a new tab, or download it. Every guide carries a "not official JAMB material" disclaimer.
+`src/data/syllabus.ts` holds the exam rules and the 2027 JAMB topics for Use of English, Biology, Chemistry and Physics, taken from the uploaded syllabi. Open a subject to read its sections, topics and notes; Use of English also shows the paper structure and question counts. Each card and each syllabus window has a download link. `scripts/build-syllabus.ts` lays the same content out as an A4 PDF with `pdf-lib` and writes it to `public/syllabus/`. Run `npm run syllabus` after you change the data. Mathematics, Economics, Government and Literature in English have no uploaded syllabus yet, so the page does not list them. The page carries a "check the current JAMB brochure" disclaimer.
 
 ---
 
@@ -144,7 +144,7 @@ When configured, `AppStore` pulls the device's cloud snapshot on load, merges re
 
 - `vite-plugin-pwa` generates `sw.js` and `manifest.webmanifest` at build time with `registerType: 'autoUpdate'`.
 - The manifest sets standalone display, the purple `#6c4cf1` theme colour, cream background and 192/512/maskable icons.
-- Workbox precaches the app shell, fonts, mascots, icons and all 8 PDFs, with SPA navigation fallback to `index.html`.
+- Workbox precaches the app shell, fonts, mascots and icons, with SPA navigation fallback to `index.html`.
 - The sidebar shows an **Install app** button when the browser fires `beforeinstallprompt`.
 - Serve the built `dist/` over HTTPS (or localhost) for installability and service-worker registration. On static hosts, rewrite unknown routes to `/index.html` for deep links such as `/exam/results/:id`.
 

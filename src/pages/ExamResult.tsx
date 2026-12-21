@@ -232,8 +232,8 @@ export function ExamResult() {
         <Link to="/learn" className="btn btn-paper">
           <BookOpen size={17} /> Log what to review
         </Link>
-        <Link to="/textbooks" className="btn btn-paper">
-          <Library size={17} /> Open study guides
+        <Link to="/guidelines" className="btn btn-paper">
+          <Library size={17} /> Guidelines & Syllabus
         </Link>
       </div>
 

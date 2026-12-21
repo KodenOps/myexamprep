@@ -266,10 +266,10 @@ export function HomePage() {
           <div className="quick-art">
             <img src="/mascots/zuri.webp" alt="" loading="lazy" />
           </div>
-          <h3>Study guides</h3>
-          <p>Eight original guides you can read in the app or download as PDFs. Free.</p>
-          <Link to="/textbooks" className="btn btn-ink btn-sm">
-            Browse library <ArrowRight size={16} />
+          <h3>Guidelines &amp; Syllabus</h3>
+          <p>The 2027 JAMB topics for English, Biology, Chemistry and Physics. Free.</p>
+          <Link to="/guidelines" className="btn btn-ink btn-sm">
+            See the topics <ArrowRight size={16} />
           </Link>
         </article>
       </section>

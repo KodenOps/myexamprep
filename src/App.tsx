@@ -7,7 +7,7 @@ import { HomePage } from './pages/Home';
 import { Learn } from './pages/Learn';
 import { Onboarding } from './pages/Onboarding';
 import { Progress } from './pages/Progress';
-import { Textbooks } from './pages/Textbooks';
+import { Guidelines } from './pages/Guidelines';
 
 function AppRoutes() {
   const { state } = useApp();
@@ -23,7 +23,8 @@ function AppRoutes() {
         <Route path="/learn" element={<Learn />} />
         <Route path="/exam" element={<Exam />} />
         <Route path="/exam/results/:attemptId" element={<ExamResult />} />
-        <Route path="/textbooks" element={<Textbooks />} />
+        <Route path="/guidelines" element={<Guidelines />} />
+        <Route path="/textbooks" element={<Navigate to="/guidelines" replace />} />
         <Route path="/progress" element={<Progress />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
