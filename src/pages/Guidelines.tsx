@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, BookMarked, ChevronDown, Download, FileCheck2, Info, Sparkles } from 'lucide-react';
 import { Avatar, Modal, ModalHead } from '../components/ui';
 import { EXAM_DURATION_SECONDS, EXAM_QUESTIONS_PER_SUBJECT, SUBJECTS } from '../data/subjects';
+import { subjectQuestionCount } from '../data/questions';
 import { SYLLABUS, SYLLABUS_TOPIC_COUNT, type Syllabus } from '../data/syllabus';
 import type { SubjectId } from '../types';
 
@@ -112,6 +113,7 @@ export function Guidelines() {
               <div className="syllabus-card-meta">
                 <span>{entry.sections.length} sections</span>
                 <span>{topicCount(entry)} topics</span>
+                <span>{subjectQuestionCount(entry.subject)} questions</span>
               </div>
               <ul className="syllabus-card-list">
                 {entry.sections.map((section) => (

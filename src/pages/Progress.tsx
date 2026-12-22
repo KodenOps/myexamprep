@@ -16,6 +16,7 @@ import {
 import { useShell } from '../components/AppShell';
 import { Avatar, EmptyState, ProgressBar } from '../components/ui';
 import { SUBJECTS } from '../data/subjects';
+import { subjectQuestionCount } from '../data/questions';
 import { dayKey, formatClock, humanDayFull, parseDayKey, shiftDayKey } from '../lib/date';
 import {
   activeDaysFromState,
@@ -197,7 +198,11 @@ export function Progress() {
                       <span>{answered > 0 ? `${item?.accuracy ?? 0}%` : '—'}</span>
                     </div>
                     <ProgressBar value={answered > 0 ? item?.accuracy ?? 0 : 0} color={meta.deep} />
-                    <small>{answered > 0 ? `${item?.correct ?? 0} correct out of ${answered}` : 'No answers yet'}</small>
+                    <small>
+                      {answered > 0
+                        ? `${item?.correct ?? 0} correct out of ${answered} · ${subjectQuestionCount(subjectId)} in bank`
+                        : `No answers yet · ${subjectQuestionCount(subjectId)} in bank`}
+                    </small>
                   </div>
                 </div>
               );

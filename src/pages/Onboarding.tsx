@@ -14,7 +14,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { AVATARS, OPTIONAL_SUBJECTS, SUBJECTS, SUBJECT_IDS } from '../data/subjects';
-import { QUESTION_BANK } from '../data/questions';
+import { QUESTION_BANK, subjectQuestionCount } from '../data/questions';
 import { useApp } from '../store/AppStore';
 import type { AvatarId, SubjectId, SubjectSelection } from '../types';
 import { Avatar } from '../components/ui';
@@ -291,7 +291,7 @@ export function Onboarding() {
                   <h4>
                     Use of English <Lock size={13} />
                   </h4>
-                  <p>Compulsory. Koko has your back.</p>
+                  <p>Compulsory. Koko has your back. · {subjectQuestionCount('english')} questions</p>
                 </div>
                 <span className="pick-check">
                   <Check size={15} strokeWidth={3} />
@@ -313,7 +313,7 @@ export function Onboarding() {
                     <Avatar id={meta.mascot} size={56} />
                     <div className="subject-pick-text">
                       <h4>{meta.name}</h4>
-                      <p>{meta.mascotName}: {meta.tagline}</p>
+                      <p>{meta.mascotName}: {meta.tagline} · {subjectQuestionCount(id)} questions</p>
                     </div>
                     {selected ? (
                       <span className="pick-check">

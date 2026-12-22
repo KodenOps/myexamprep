@@ -17,7 +17,7 @@ import {
 import { useShell } from '../components/AppShell';
 import { QuestionImage } from '../components/QuestionImage';
 import { Avatar, EmptyState, Modal, ModalHead, SubjectChip, lockBodyScroll, unlockBodyScroll } from '../components/ui';
-import { pickExamQuestions, type Question } from '../data/questions';
+import { pickExamQuestions, subjectQuestionCount, type Question } from '../data/questions';
 import { EXAM_DURATION_SECONDS, EXAM_QUESTIONS_PER_SUBJECT, SUBJECTS } from '../data/subjects';
 import { formatClock, formatTimer, humanDayFull } from '../lib/date';
 import { gradeForPercent, overallStats, percent } from '../lib/stats';
@@ -107,7 +107,7 @@ export function Exam() {
                     </h4>
                     <p>{meta.mascotName}: {meta.blurb}</p>
                   </div>
-                  <span className="exam-qcount">{EXAM_QUESTIONS_PER_SUBJECT} Qs</span>
+                  <span className="exam-qcount">{EXAM_QUESTIONS_PER_SUBJECT} Qs · {subjectQuestionCount(subjectId)} in bank</span>
                 </div>
               );
             })}

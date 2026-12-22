@@ -17,6 +17,7 @@ import {
 import { useShell } from '../components/AppShell';
 import { Avatar, ProgressBar } from '../components/ui';
 import { SUBJECTS } from '../data/subjects';
+import { subjectQuestionCount } from '../data/questions';
 import { dayKey, greetingForNow, humanDay, parseDayKey } from '../lib/date';
 import { overallStats, subjectStats, todayMission, weekActivity } from '../lib/stats';
 import { useApp } from '../store/AppStore';
@@ -306,7 +307,9 @@ export function HomePage() {
                 </div>
                 <ProgressBar value={answered > 0 ? item?.accuracy ?? 0 : 0} color={meta.deep} />
                 <div className="subject-foot">
-                  <span>{answered > 0 ? `${answered} answered` : 'Ready when you are'}</span>
+                  <span>
+                    {answered > 0 ? `${answered} answered` : 'Not started'} · {subjectQuestionCount(subjectId)} questions
+                  </span>
                   <Link to={`/learn?subject=${subjectId}`} className="text-link">
                     Learn <ChevronRight size={14} />
                   </Link>

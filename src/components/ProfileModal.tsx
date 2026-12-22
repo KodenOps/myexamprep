@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Cloud, CloudOff, Dices, Lock, RefreshCw } from 'lucide-react';
 import { AVATARS, OPTIONAL_SUBJECTS, SUBJECTS } from '../data/subjects';
+import { subjectQuestionCount } from '../data/questions';
 import { shortDeviceCode } from '../lib/device';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { useApp } from '../store/AppStore';
@@ -145,7 +146,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
                 <h4>
                   English <Lock size={13} />
                 </h4>
-                <p>Compulsory for every JAMB candidate.</p>
+                <p>Compulsory for every JAMB candidate. · {subjectQuestionCount('english')} questions</p>
               </div>
               <span className="pick-check">
                 <Check size={15} strokeWidth={3} />
@@ -166,7 +167,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
                   <Avatar id={meta.mascot} size={52} />
                   <div className="subject-pick-text">
                     <h4>{meta.shortName}</h4>
-                    <p>{meta.mascotName}: {meta.tagline}</p>
+                    <p>{meta.mascotName}: {meta.tagline} · {subjectQuestionCount(id)} questions</p>
                   </div>
                   {selected ? (
                     <span className="pick-check">

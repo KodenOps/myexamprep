@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Clock, Layers, Play, RotateCcw, ShieldAlert, Target, Trophy, X } from 'lucide-react';
 import { FlashcardCard, type FlashcardResult } from '../components/FlashcardCard';
 import { Avatar, Modal, ModalHead, lockBodyScroll, unlockBodyScroll } from '../components/ui';
-import { pickFlashcardQuestion, type Question } from '../data/questions';
+import { pickFlashcardQuestion, subjectQuestionCount, type Question } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
 import { formatClock } from '../lib/date';
 import { playGameOverSound } from '../lib/sound';
@@ -222,7 +222,11 @@ export function Flashcards() {
                   </span>
                   <span className="flashcards-pool-text">
                     <strong>{item.label}</strong>
-                    <small>{single ? `${single.topics.length} topics` : `All ${profile.subjects.length} subjects`}</small>
+                    <small>
+                      {single
+                        ? `${single.topics.length} topics · ${subjectQuestionCount(single.id)} questions`
+                        : `All ${profile.subjects.length} subjects · ${profile.subjects.reduce((sum, id) => sum + subjectQuestionCount(id), 0)} questions`}
+                    </small>
                   </span>
                   <span className="flashcards-pool-go">
                     <Play size={16} fill="currentColor" />

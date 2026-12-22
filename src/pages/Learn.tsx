@@ -15,7 +15,7 @@ import {
 import { TopicCheckModal } from '../components/TopicCheckModal';
 import { TopicTestModal } from '../components/TopicTestModal';
 import { EmptyState, SubjectChip } from '../components/ui';
-import { BANK_BY_TOPIC, TOPIC_TEST_LENGTH } from '../data/questions';
+import { BANK_BY_TOPIC, TOPIC_TEST_LENGTH, subjectQuestionCount } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
 import { getTopicVideo, youtubeEmbedUrl } from '../data/videos';
 import { activeDaysFromState, todayMission, weekActivity } from '../lib/stats';
@@ -177,7 +177,7 @@ export function Learn() {
               Pick a subject, pick a topic, watch the video and take a topic test of up to {TOPIC_TEST_LENGTH} questions.
             </p>
           </div>
-          <span className="how-time">{meta.topics.length} topics</span>
+          <span className="how-time">{meta.topics.length} topics · {subjectQuestionCount(subject)} questions</span>
         </div>
 
         <div className="form-row">
@@ -359,7 +359,7 @@ export function Learn() {
               Pick a topic and answer up to {TOPIC_TEST_LENGTH} questions on it. Your score shows as a percentage out of 100%.
             </p>
           </div>
-          <span className="how-time">{meta.topics.length} topics</span>
+          <span className="how-time">{meta.topics.length} topics · {subjectQuestionCount(subject)} questions</span>
         </div>
 
         <div className="topic-test-grid">
