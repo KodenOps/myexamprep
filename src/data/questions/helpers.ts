@@ -39,6 +39,8 @@ export function makeQuestion(
   correct: string,
   wrong: readonly string[],
   explanation: string,
+  image?: string,
+  imageAlt?: string,
 ): Question {
   const rawOptions = [correct, ...wrong];
   const options = rawOptions.map((option) => option.trim());
@@ -47,7 +49,7 @@ export function makeQuestion(
   if (!correct.trim()) throw new Error(`${id}: empty correct answer`);
 
   const shuffled = seededShuffle(options, hashString(id));
-  return {
+  const question: Question = {
     id,
     subject,
     topic,
@@ -56,11 +58,27 @@ export function makeQuestion(
     answer: shuffled.indexOf(correct.trim()),
     explanation,
   };
+  const imagePath = image?.trim();
+  if (imagePath) {
+    question.image = imagePath;
+    question.imageAlt = imageAlt?.trim() || prompt;
+  }
+  return question;
 }
 
 export function staticBank(subject: SubjectId, prefix: string, rows: StaticRow[]): Question[] {
-  return rows.map(([topic, prompt, correct, wrong1, wrong2, wrong3, explanation], index) =>
-    makeQuestion(subject, `${subject}-${prefix}-${String(index + 1).padStart(2, '0')}`, topic, prompt, correct, [wrong1, wrong2, wrong3], explanation),
+  return rows.map(([topic, prompt, correct, wrong1, wrong2, wrong3, explanation, image, imageAlt], index) =>
+    makeQuestion(
+      subject,
+      `${subject}-${prefix}-${String(index + 1).padStart(2, '0')}`,
+      topic,
+      prompt,
+      correct,
+      [wrong1, wrong2, wrong3],
+      explanation,
+      image,
+      imageAlt,
+    ),
   );
 }
 

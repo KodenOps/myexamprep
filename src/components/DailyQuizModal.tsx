@@ -5,6 +5,7 @@ import { SUBJECTS } from '../data/subjects';
 import { gradeForPercent, percent } from '../lib/stats';
 import { useApp } from '../store/AppStore';
 import type { AnswerRecord, DailyQuizAttempt } from '../types';
+import { QuestionImage } from './QuestionImage';
 import { Avatar, Confetti, Modal, ModalHead, ProgressBar, SubjectChip } from './ui';
 
 interface QuizSession {
@@ -106,6 +107,7 @@ export function DailyQuizModal({ open, onClose }: { open: boolean; onClose: () =
                     <span className="review-row-num">{itemIndex + 1}</span>
                     <div>
                       <p>{item.prompt}</p>
+                      <QuestionImage question={item} compact />
                       <small>
                         Correct: {item.options[item.answer]}
                         {!isCorrect && answer?.selected !== null && answer?.selected !== undefined
@@ -153,6 +155,7 @@ export function DailyQuizModal({ open, onClose }: { open: boolean; onClose: () =
         </div>
 
         <h3 className="question-text">{question.prompt}</h3>
+        <QuestionImage question={question} />
 
         <div className="options-list" role="group" aria-label="Answer options">
           {question.options.map((option, optionIndex) => {

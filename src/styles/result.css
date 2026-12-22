@@ -100,7 +100,7 @@
   padding: 5px 11px;
   border: 2px solid var(--cream);
   border-radius: 999px;
-  background: var(--lime);
+  background: var(--lime-bg);
   color: var(--ink);
   font-family: var(--font-display);
   font-size: 0.82rem;
@@ -216,9 +216,9 @@
 
 .filter-tab {
   padding: 6px 11px;
-  border: 2px solid #d9cfbf;
+  border: 2px solid var(--border-soft);
   border-radius: 999px;
-  background: #fffaf2;
+  background: var(--surface-soft);
   color: var(--ink-soft);
   font-size: 0.8rem;
   font-weight: 800;
@@ -252,7 +252,7 @@
   overflow: hidden;
   border: 2px solid var(--line);
   border-radius: 15px;
-  background: #fffaf2;
+  background: var(--surface-soft);
 }
 
 .review-item summary {
@@ -269,7 +269,7 @@
 }
 
 .review-item summary:hover {
-  background: #fff4e5;
+  background: var(--surface-soft);
 }
 
 .review-badge {
@@ -284,15 +284,15 @@
 }
 
 .review-badge.correct {
-  background: var(--lime);
+  background: var(--lime-bg);
 }
 
 .review-badge.wrong {
-  background: #ffb5ad;
+  background: var(--surface-pink);
 }
 
 .review-badge.skipped {
-  background: #e9dfcf;
+  background: var(--surface-muted);
 }
 
 .review-summary-text {
@@ -362,8 +362,8 @@
 }
 
 .review-option.correct-answer {
-  border-color: #93c980;
-  background: #eafbe4;
+  border-color: var(--border-soft);
+  background: var(--surface-green);
   font-weight: 800;
 }
 
@@ -375,7 +375,7 @@
 
 .review-option.picked-wrong {
   border-color: #e3a09a;
-  background: #ffecea;
+  background: var(--surface-pink);
 }
 
 .review-option.picked-wrong .review-opt-letter {
@@ -414,9 +414,9 @@
   gap: 9px;
   margin-top: 14px;
   padding: 15px;
-  border: 2px dashed #d0c4b1;
+  border: 2px dashed var(--border-muted);
   border-radius: 15px;
-  background: #faf4e9;
+  background: var(--surface-soft);
   color: var(--ink-soft);
   font-size: 0.9rem;
   font-weight: 700;

@@ -52,7 +52,7 @@ const rows: StaticRow[] = [
   ['Sequences & Series', 'The first term of a GP is 2 and the common ratio is 3. Find the 5th term.', '162', '54', '96', '243', 'Tₙ = arⁿ⁻¹, so T₅ = 2 × 3⁴ = 2 × 81 = 162.'],
 
   // Geometry & Mensuration
-  ['Geometry & Mensuration', 'Find the area of a circle with radius 7 cm. (Take π = 22/7)', '154 cm²', '44 cm²', '308 cm²', '49 cm²', 'Area = πr² = 22/7 × 7 × 7 = 154 cm².'],
+  ['Geometry & Mensuration', 'Find the area of a circle with radius 7 cm. (Take π = 22/7)', '154 cm²', '44 cm²', '308 cm²', '49 cm²', 'Area = πr² = 22/7 × 7 × 7 = 154 cm².', '/questions/circle-radius.svg', 'A circle with a radius of 7 cm drawn from the centre to the edge.'],
   ['Geometry & Mensuration', 'Find the perimeter of a rectangle that is 12 cm long and 5 cm wide.', '34 cm', '60 cm', '17 cm', '30 cm', 'Perimeter = 2(l + w) = 2(12 + 5) = 34 cm. (60 cm² is the area.)'],
   ['Geometry & Mensuration', 'Find the volume of a cylinder with radius 7 cm and height 10 cm. (Take π = 22/7)', '1,540 cm³', '440 cm³', '220 cm³', '154 cm³', 'Volume = πr²h = 22/7 × 7 × 7 × 10 = 1,540 cm³.'],
   ['Geometry & Mensuration', 'Two angles of a triangle are 48° and 67°. Find the third angle.', '65°', '55°', '75°', '115°', 'Angles in a triangle add to 180°: 180° − (48° + 67°) = 65°.'],
@@ -94,8 +94,21 @@ const rows: StaticRow[] = [
   ['Probability', 'A fair coin is tossed once. What is the probability of getting a head?', '1/2', '1', '0', '1/4', 'One favourable outcome out of two equally likely outcomes.'],
   ['Probability', 'A bag contains 3 red balls and 5 blue balls. One ball is picked at random. What is the probability that it is red?', '3/8', '5/8', '3/5', '1/3', 'There are 8 balls in total and 3 are red, so the probability is 3/8.'],
   ['Probability', 'A bag contains 4 white balls and 6 black balls. One ball is picked at random. What is the probability that it is black?', '3/5', '2/5', '2/3', '1/2', 'There are 10 balls in total and 6 are black: 6/10 = 3/5.'],
+
+  // Diagram questions. Keep new rows at the end so the IDs of existing questions do not change.
+  ['Trigonometry', 'In the right-angled triangle shown, angle θ is 30° and the hypotenuse is 10 cm. Find the length of the side opposite θ (x).', '5 cm', '5√3 cm', '10√3 cm', '8.66 cm', 'sin θ = opposite / hypotenuse, so sin 30° = x / 10. Then x = 10 × 1/2 = 5 cm.', '/questions/trig-right-triangle.svg', 'A right-angled triangle with angle theta of 30 degrees, a hypotenuse of 10 cm and the side opposite theta marked x.'],
 ];
 
-export const mathematicsQuestions: Question[] = rows.map(([topic, prompt, correct, w1, w2, w3, explanation], index) =>
-  makeQuestion('mathematics', `math-${String(index + 1).padStart(2, '0')}`, topic, prompt, correct, [w1, w2, w3], explanation),
+export const mathematicsQuestions: Question[] = rows.map(([topic, prompt, correct, w1, w2, w3, explanation, image, imageAlt], index) =>
+  makeQuestion(
+    'mathematics',
+    `math-${String(index + 1).padStart(2, '0')}`,
+    topic,
+    prompt,
+    correct,
+    [w1, w2, w3],
+    explanation,
+    image,
+    imageAlt,
+  ),
 );

@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useShell } from '../components/AppShell';
+import { QuestionImage } from '../components/QuestionImage';
 import { Avatar, EmptyState, Modal, ModalHead, SubjectChip, lockBodyScroll, unlockBodyScroll } from '../components/ui';
 import { pickExamQuestions, type Question } from '../data/questions';
 import { EXAM_DURATION_SECONDS, EXAM_QUESTIONS_PER_SUBJECT, SUBJECTS } from '../data/subjects';
@@ -380,6 +381,7 @@ function ExamRunner({
             </div>
 
             <h2 className="exam-question-text">{question.prompt}</h2>
+            <QuestionImage question={question} />
 
             <div className="exam-options" role="group" aria-label="Answer options">
               {question.options.map((option, optionIndex) => (

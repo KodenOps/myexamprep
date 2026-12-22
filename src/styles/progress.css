@@ -26,19 +26,19 @@
 }
 
 .stat-orange {
-  background: #ffd4bc;
+  background: var(--surface-pink);
 }
 
 .stat-lime {
-  background: var(--lime);
+  background: var(--lime-bg);
 }
 
 .stat-purple {
-  background: #d4c4ff;
+  background: var(--surface-purple);
 }
 
 .stat-yellow {
-  background: var(--yellow);
+  background: var(--yellow-bg);
 }
 
 .stat-value {
@@ -119,9 +119,9 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: 1.35 / 1;
-  border: 2px solid #e1d7c6;
+  border: 2px solid var(--border-soft);
   border-radius: 12px;
-  background: #fffaf2;
+  background: var(--surface-soft);
   color: var(--ink-faint);
   font-family: var(--font-display);
   font-size: 0.82rem;
@@ -136,7 +136,7 @@
 
 .heat-cell.active {
   border-color: var(--ink);
-  background: var(--lime);
+  background: var(--lime-bg);
   color: var(--ink);
   box-shadow: 0 2px 0 var(--ink);
 }
@@ -173,14 +173,14 @@
   display: inline-block;
   width: 15px;
   height: 15px;
-  border: 2px solid #d9cfbf;
+  border: 2px solid var(--border-soft);
   border-radius: 5px;
-  background: #fffaf2;
+  background: var(--surface-soft);
 }
 
 .legend-cell.active {
   border-color: var(--ink);
-  background: var(--lime);
+  background: var(--lime-bg);
 }
 
 .legend-cell.today {
@@ -280,7 +280,7 @@
   padding: 11px 13px;
   border: 2px solid var(--line);
   border-radius: 15px;
-  background: #fffaf2;
+  background: var(--surface-soft);
 }
 
 .flash-summary span {
@@ -311,7 +311,7 @@
   padding: 10px 12px 0;
   border: 2px solid var(--line);
   border-radius: 15px;
-  background: #fffaf2;
+  background: var(--surface-soft);
 }
 
 .flash-trend-col {
@@ -376,7 +376,7 @@
   padding: 9px 10px;
   border: 2px solid var(--line);
   border-radius: 15px;
-  background: #fffaf2;
+  background: var(--surface-soft);
 }
 
 .record-icon {

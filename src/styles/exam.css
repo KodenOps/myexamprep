@@ -93,7 +93,7 @@
   padding: 11px 13px;
   border: 2px solid var(--ink);
   border-radius: 15px;
-  background: #fff5dd;
+  background: var(--surface-yellow);
   color: var(--ink-soft);
   font-size: 0.86rem;
   font-weight: 800;
@@ -113,7 +113,7 @@
   padding: 22px 22px 19px;
   border: 2px solid var(--ink);
   border-radius: 26px;
-  background: #fff1cf;
+  background: var(--surface-yellow);
   box-shadow: 0 5px 0 var(--ink);
 }
 
@@ -187,7 +187,7 @@
   padding: 12px 14px;
   border: 2px solid var(--line);
   border-radius: 18px;
-  background: #fffaf2;
+  background: var(--surface-soft);
   color: var(--ink);
   transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
@@ -244,19 +244,19 @@ a.exam-record:hover {
 }
 
 .tone-fire {
-  background: #ffd4bc;
+  background: var(--surface-pink);
 }
 
 .tone-strong {
-  background: var(--lime);
+  background: var(--lime-bg);
 }
 
 .tone-okay {
-  background: var(--yellow);
+  background: var(--yellow-bg);
 }
 
 .tone-grow {
-  background: #e7e1f6;
+  background: var(--surface-purple);
 }
 
 .exam-record-subjects {
@@ -370,13 +370,13 @@ a.exam-record:hover {
 }
 
 .exam-timer.warning {
-  background: #ffe0dc;
+  background: var(--surface-pink);
   color: #a5272d;
   animation: pulseSoft 1.2s ease-in-out infinite;
 }
 
 .flag-toggle.active {
-  background: var(--yellow);
+  background: var(--yellow-bg);
 }
 
 .exam-mobile-map-btn {
@@ -393,7 +393,7 @@ a.exam-record:hover {
   height: 8px;
   overflow: hidden;
   border-bottom: 2px solid var(--ink);
-  background: #eadfce;
+  background: var(--surface-muted);
 }
 
 .exam-progress span {
@@ -479,11 +479,11 @@ a.exam-record:hover {
   gap: 12px;
   width: 100%;
   padding: 13px 14px;
-  border: 2px solid #d9cfbf;
+  border: 2px solid var(--border-soft);
   border-radius: 16px;
-  background: #fffaf2;
+  background: var(--surface-soft);
   color: var(--ink);
-  box-shadow: 0 3px 0 #d9cfbf;
+  box-shadow: 0 3px 0 var(--border-soft);
   font-size: 1.02rem;
   font-weight: 700;
   line-height: 1.35;
@@ -596,20 +596,20 @@ a.exam-record:hover {
   display: inline-block;
   width: 12px;
   height: 12px;
-  border: 1.5px solid #d9cfbf;
+  border: 1.5px solid var(--border-soft);
   border-radius: 4px;
-  background: #fffaf2;
+  background: var(--surface-soft);
 }
 
 .legend-dot.answered {
   border-color: #6ea64f;
-  background: #dff3d2;
+  background: var(--surface-green);
 }
 
 .legend-dot.flagged {
   position: relative;
   border-color: var(--ink);
-  background: #fffaf2;
+  background: var(--surface-soft);
 }
 
 .legend-dot.flagged::after {
@@ -619,7 +619,7 @@ a.exam-record:hover {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--orange-bg);
   content: '';
 }
 
@@ -634,9 +634,9 @@ a.exam-record:hover {
 .exam-section-tab {
   overflow: hidden;
   padding: 6px 7px;
-  border: 2px solid #d9cfbf;
+  border: 2px solid var(--border-soft);
   border-radius: 11px;
-  background: #fffaf2;
+  background: var(--surface-soft);
   color: var(--ink-soft);
   font-family: var(--font-display);
   font-size: 0.79rem;
@@ -691,9 +691,9 @@ a.exam-record:hover {
   justify-content: center;
   aspect-ratio: 1;
   padding: 0;
-  border: 2px solid #d9cfbf;
+  border: 2px solid var(--border-soft);
   border-radius: 10px;
-  background: #fffaf2;
+  background: var(--surface-soft);
   color: var(--ink);
   font-family: var(--font-display);
   font-size: 0.78rem;
@@ -709,7 +709,7 @@ a.exam-record:hover {
 
 .map-btn.answered {
   border-color: #78ab58;
-  background: #e3f6d6;
+  background: var(--surface-green);
 }
 
 .map-btn.flagged::after {
@@ -720,7 +720,7 @@ a.exam-record:hover {
   height: 7px;
   border: 1px solid var(--ink);
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--orange-bg);
   content: '';
 }
 

@@ -3,6 +3,8 @@ import '@fontsource-variable/fredoka';
 import '@fontsource-variable/nunito';
 import './index.css';
 import App from './App';
+import { preloadGameOverSound } from './lib/sound';
+import { initTheme } from './lib/theme';
 
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
@@ -37,6 +39,8 @@ function registerServiceWorker() {
   else window.addEventListener('load', register, { once: true });
 }
 
+initTheme();
+preloadGameOverSound();
 registerServiceWorker();
 
 createRoot(document.getElementById('root')!).render(<App />);

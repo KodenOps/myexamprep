@@ -9,11 +9,14 @@ import {
   Home,
   BookMarked,
   Layers,
+  Moon,
   Settings,
+  Sun,
   Timer,
   Zap,
 } from 'lucide-react';
 import { dayKey } from '../lib/date';
+import { useTheme } from '../lib/theme';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { overallStats } from '../lib/stats';
 import { useApp } from '../store/AppStore';
@@ -41,6 +44,9 @@ export function AppShell() {
   const location = useLocation();
   const [quizOpen, setQuizOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
+  const darkMode = theme === 'dark';
+  const themeLabel = darkMode ? 'Switch to light mode' : 'Switch to dark mode';
 
   const profile = state.profile;
   const stats = useMemo(() => overallStats(state), [state]);
@@ -120,6 +126,11 @@ export function AppShell() {
           )}
         </button>
 
+        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={themeLabel}>
+          {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+          <span>{darkMode ? 'Light mode' : 'Dark mode'}</span>
+        </button>
+
         <InstallButton full />
 
         <div className="side-profile">
@@ -147,6 +158,9 @@ export function AppShell() {
             <Link to="/progress" className="mobile-streak" aria-label={`${stats.streak} day streak`}>
               <Flame size={17} fill="#ff8a4c" /> {stats.streak}
             </Link>
+            <button type="button" className="icon-btn mobile-theme-btn" onClick={toggleTheme} aria-label={themeLabel}>
+              {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
             <InstallButton compact />
             <button type="button" className="avatar-btn" onClick={() => setProfileOpen(true)} aria-label="Edit profile">
               <Avatar id={profile.avatar} size={38} />

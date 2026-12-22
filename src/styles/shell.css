@@ -77,7 +77,7 @@
 }
 
 .nav-link:hover {
-  background: #f4ecdf;
+  background: var(--surface-muted);
   color: var(--ink);
 }
 
@@ -101,7 +101,7 @@
   padding: 2px 7px;
   border: 1.5px solid var(--ink);
   border-radius: 999px;
-  background: var(--lime);
+  background: var(--lime-bg);
   font-family: var(--font-display);
   font-size: 0.67rem;
   font-weight: 600;
@@ -110,7 +110,7 @@
 }
 
 .nav-badge-streak {
-  background: #ffd4bc;
+  background: var(--surface-pink);
 }
 
 .side-spacer {
@@ -126,7 +126,7 @@
   padding: 11px 11px;
   border: 2px solid var(--ink);
   border-radius: 18px;
-  background: #ffe58a;
+  background: var(--surface-yellow);
   box-shadow: 0 4px 0 var(--ink);
   text-align: left;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
@@ -186,7 +186,7 @@
   flex: 0 0 auto;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  background: var(--lime);
+  background: var(--lime-bg);
 }
 
 .install-btn {
@@ -208,7 +208,7 @@
   height: 42px;
   border: 2px solid var(--ink);
   border-radius: 13px;
-  background: var(--lime);
+  background: var(--lime-bg);
   box-shadow: 0 3px 0 var(--ink);
 }
 
@@ -234,7 +234,7 @@
   padding: 11px 12px;
   border: 2px dashed var(--line);
   border-radius: 15px;
-  background: #fffaf2;
+  background: var(--surface-soft);
 }
 
 .install-step-icon {
@@ -248,6 +248,40 @@
   border-radius: 11px;
   background: var(--paper);
   color: var(--purple-dark);
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.theme-toggle:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.mobile-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .side-profile {
@@ -308,7 +342,7 @@
 }
 
 .sync-dot.sync-syncing {
-  background: var(--yellow);
+  background: var(--yellow-bg);
 }
 
 .sync-dot.sync-error {
@@ -352,9 +386,9 @@
   align-items: center;
   gap: 6px;
   padding: 9px 6px 8px;
-  border: 2px solid #d9cfbf;
+  border: 2px solid var(--border-soft);
   border-radius: 18px;
-  background: #fffaf2;
+  background: var(--surface-soft);
   color: var(--ink);
   font-family: var(--font-display);
   font-size: 0.86rem;
@@ -411,9 +445,9 @@
   width: 100%;
   min-width: 0;
   padding: 10px 11px;
-  border: 2px solid #d9cfbf;
+  border: 2px solid var(--border-soft);
   border-radius: 18px;
-  background: #fffaf2;
+  background: var(--surface-soft);
   color: var(--ink);
   text-align: left;
   transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
@@ -466,7 +500,7 @@
   flex: 0 0 auto;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  background: var(--lime);
+  background: var(--lime-bg);
   color: var(--ink);
 }
 
@@ -475,9 +509,9 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 13px;
-  border: 2px dashed #d0c4b1;
+  border: 2px dashed var(--border-muted);
   border-radius: 16px;
-  background: #f9f3e8;
+  background: var(--surface-soft);
   color: var(--ink-soft);
   font-size: 0.84rem;
   line-height: 1.45;
@@ -507,7 +541,7 @@
 
 .profile-device code {
   padding: 1px 5px;
-  border: 1px solid #d0c4b1;
+  border: 1px solid var(--border-muted);
   border-radius: 6px;
   background: var(--paper);
   color: var(--ink);

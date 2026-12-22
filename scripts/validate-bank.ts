@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { QUESTION_BANK, BANK_BY_SUBJECT, BANK_BY_TOPIC } from '../src/data/questions/index';
 import { SUBJECTS, SUBJECT_IDS, SUBJECT_LIST } from '../src/data/subjects';
 import { pickDailyQuiz, pickExamQuestions, pickTopicQuestions } from '../src/data/questions/index';
@@ -18,6 +20,13 @@ for (const q of QUESTION_BANK) {
   if (q.answer < 0 || q.answer > 3) fail(`${q.id} has invalid answer index`);
   if (!SUBJECTS[q.subject].topics.includes(q.topic)) fail(`${q.id} has unknown topic "${q.topic}"`);
   if (!q.explanation.trim()) fail(`${q.id} has no explanation`);
+  if (q.image !== undefined) {
+    if (!q.image.trim()) fail(`${q.id} has an empty image path`);
+    else if (q.image.startsWith('/') && !existsSync(join(process.cwd(), 'public', q.image))) {
+      fail(`${q.id} image file not found: public${q.image}`);
+    }
+    if (!q.imageAlt?.trim()) fail(`${q.id} has an image but no alt text`);
+  }
 }
 
 const prompts = new Set<string>();

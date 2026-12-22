@@ -6,6 +6,7 @@ import { dayKey } from '../lib/date';
 import { gradeForPercent, percent } from '../lib/stats';
 import { useApp } from '../store/AppStore';
 import type { AnswerRecord, LearningLog, TopicAttempt } from '../types';
+import { QuestionImage } from './QuestionImage';
 import { Avatar, Confetti, Modal, ModalHead, ProgressBar, SubjectChip } from './ui';
 
 interface CheckSession {
@@ -118,6 +119,7 @@ export function TopicCheckModal({ log, onClose }: { log: LearningLog | null; onC
                     <span className="review-row-num">{itemIndex + 1}</span>
                     <div>
                       <p>{item.prompt}</p>
+                      <QuestionImage question={item} compact />
                       <small>
                         Correct: {item.options[item.answer]}
                         {!isCorrect && answer?.selected !== null && answer?.selected !== undefined
@@ -164,6 +166,7 @@ export function TopicCheckModal({ log, onClose }: { log: LearningLog | null; onC
         </div>
 
         <h3 className="question-text">{question.prompt}</h3>
+        <QuestionImage question={question} />
 
         <div className="options-list" role="group" aria-label="Answer options">
           {question.options.map((option, optionIndex) => {

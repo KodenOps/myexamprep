@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flashcardSeconds, type Question } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
+import { QuestionImage } from './QuestionImage';
 import { Avatar } from './ui';
 
 export type FlashcardResult = 'correct' | 'wrong' | 'timeout';
@@ -68,6 +69,7 @@ export function FlashcardCard({
         </div>
 
         <h2 className="flashcard-question">{question.prompt}</h2>
+        <QuestionImage question={question} />
 
         <div className="flashcard-options" role="group" aria-label="Flashcard options">
           {question.options.map((option, optionIndex) => {

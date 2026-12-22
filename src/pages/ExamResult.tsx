@@ -13,6 +13,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react';
+import { QuestionImage } from '../components/QuestionImage';
 import { Avatar, Confetti, EmptyState, ProgressBar } from '../components/ui';
 import { QUESTION_MAP } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
@@ -196,6 +197,7 @@ export function ExamResult() {
                     <ChevronDown size={18} className="review-chevron" />
                   </summary>
                   <div className="review-body">
+                    <QuestionImage question={question} compact />
                     {question.options.map((option, optionIndex) => {
                       let className = 'review-option';
                       if (optionIndex === question.answer) className += ' correct-answer';

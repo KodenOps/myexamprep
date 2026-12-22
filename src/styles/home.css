@@ -26,7 +26,7 @@
   left: 0;
   height: 8px;
   border-radius: 999px;
-  background: var(--lime);
+  background: var(--lime-bg);
   content: '';
   opacity: 0.85;
   z-index: -1;
@@ -154,7 +154,7 @@
   height: 62px;
   border: 2px solid var(--ink);
   border-radius: 20px;
-  background: var(--lime);
+  background: var(--lime-bg);
   box-shadow: 0 4px 0 var(--ink);
   transform: rotate(6deg);
   animation: wiggle 3.4s ease-in-out infinite;
@@ -233,7 +233,7 @@
 
 .week-dot.active {
   border-color: var(--ink);
-  background: var(--lime);
+  background: var(--lime-bg);
   color: var(--ink);
 }
 
@@ -284,13 +284,13 @@
   padding: 10px 11px;
   border: 2px solid var(--line);
   border-radius: 17px;
-  background: #fffaf2;
+  background: var(--surface-soft);
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .mission-item.done {
   border-color: var(--ink);
-  background: #f1ffe4;
+  background: var(--surface-green);
 }
 
 .mission-status {
@@ -309,7 +309,7 @@
 }
 
 .mission-item.done .mission-status {
-  background: var(--lime);
+  background: var(--lime-bg);
 }
 
 .mission-info {
@@ -362,7 +362,7 @@
   padding: 8px 11px;
   border: 2px solid var(--ink);
   border-radius: 14px;
-  background: var(--lime);
+  background: var(--lime-bg);
   font-family: var(--font-display);
   font-size: 0.88rem;
   font-weight: 600;
@@ -390,15 +390,15 @@
 }
 
 .quick-card.spark {
-  background: #ffe58a;
+  background: var(--surface-yellow);
 }
 
 .quick-card.exam {
-  background: #ffd0b8;
+  background: var(--surface-pink);
 }
 
 .quick-card.books {
-  background: #ffd2e7;
+  background: var(--surface-pink);
 }
 
 .quick-icon {
@@ -562,7 +562,7 @@
   padding: 9px 11px;
   border: 2px solid var(--line);
   border-radius: 15px;
-  background: #fffaf2;
+  background: var(--surface-soft);
 }
 
 .recent-icon {
@@ -618,9 +618,9 @@
   align-items: flex-start;
   gap: 10px;
   padding: 13px;
-  border: 2px dashed #d6cab7;
+  border: 2px dashed var(--border-soft);
   border-radius: 18px;
-  background: #fffaf2;
+  background: var(--surface-soft);
 }
 
 .how-num {
@@ -632,7 +632,7 @@
   flex: 0 0 auto;
   border: 2px solid var(--ink);
   border-radius: 12px;
-  background: var(--lime);
+  background: var(--lime-bg);
   box-shadow: 0 2px 0 var(--ink);
   font-family: var(--font-display);
   font-size: 1rem;
@@ -640,11 +640,11 @@
 }
 
 .how-num-yellow {
-  background: var(--yellow);
+  background: var(--yellow-bg);
 }
 
 .how-num-orange {
-  background: #ffb38a;
+  background: var(--surface-pink);
 }
 
 .how-step h4 {

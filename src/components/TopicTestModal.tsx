@@ -4,6 +4,7 @@ import { pickTopicTest, TOPIC_TEST_LENGTH, type Question } from '../data/questio
 import { SUBJECTS } from '../data/subjects';
 import { percent } from '../lib/stats';
 import type { AnswerRecord, SubjectId } from '../types';
+import { QuestionImage } from './QuestionImage';
 import { Avatar, Confetti, Modal, ModalHead, ProgressBar } from './ui';
 
 interface TestSession {
@@ -135,6 +136,7 @@ export function TopicTestModal({
                     <span className="review-row-num">{itemIndex + 1}</span>
                     <div>
                       <p>{item.prompt}</p>
+                      <QuestionImage question={item} compact />
                       <small>
                         Correct: {item.options[item.answer]}
                         {!isCorrect && answer?.selected !== null && answer?.selected !== undefined
@@ -187,6 +189,7 @@ export function TopicTestModal({
         </div>
 
         <h3 className="question-text">{question.prompt}</h3>
+        <QuestionImage question={question} />
 
         <div className="options-list" role="group" aria-label="Answer options">
           {question.options.map((option, optionIndex) => {

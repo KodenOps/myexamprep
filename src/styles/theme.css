@@ -1,0 +1,68 @@
+/* Dark theme component overrides. Base colors live in base.css. */
+html[data-theme='dark'] body {
+  background-image: radial-gradient(rgba(232, 237, 246, 0.07) 1.2px, transparent 1.3px);
+}
+
+html[data-theme='dark'] .onboarding {
+  background-image: radial-gradient(rgba(232, 237, 246, 0.08) 1.3px, transparent 1.4px);
+}
+
+html[data-theme='dark'] .exam-runner {
+  background-image: radial-gradient(rgba(232, 237, 246, 0.06) 1.2px, transparent 1.3px);
+}
+
+html[data-theme='dark'] .sidebar {
+  background: linear-gradient(180deg, #171d2a 0%, #1c2434 100%);
+}
+
+html[data-theme='dark'] .flashcards-screen {
+  background:
+    radial-gradient(circle at top left, rgba(105, 84, 220, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at bottom right, rgba(120, 96, 36, 0.28) 0%, transparent 46%),
+    var(--cream);
+}
+
+html[data-theme='dark'] .side-quiz {
+  color: var(--ink);
+}
+
+html[data-theme='dark'] .side-quiz-text small {
+  color: #d8c07a;
+}
+
+html[data-theme='dark'] .side-quiz-icon {
+  color: #ffc56b;
+}
+
+/* Subjects use inline soft colors. Replace them with dark surfaces in dark mode. */
+html[data-theme='dark'] .subject-chip:not(.subject-chip-subtle),
+html[data-theme='dark'] .flashcard-chip {
+  background: var(--surface-soft) !important;
+  color: var(--ink) !important;
+  border-color: var(--border-soft) !important;
+}
+
+html[data-theme='dark'] .flashcards-pool-card,
+html[data-theme='dark'] .subject-thumb,
+html[data-theme='dark'] .syllabus-card {
+  background: var(--surface-soft) !important;
+  border-color: var(--border-soft) !important;
+}
+
+html[data-theme='dark'] .subject-pick.selected,
+html[data-theme='dark'] .subject-tab.selected {
+  background: var(--surface-soft) !important;
+}
+
+/* Diagrams have their own light canvas, so keep the frame white for a clean border. */
+html[data-theme='dark'] .question-figure {
+  background: #fff;
+}
+
+html[data-theme='dark'] .modal-backdrop {
+  background: rgba(4, 7, 12, 0.72);
+}
+
+html[data-theme='dark'] .input::placeholder {
+  color: #7f8a9c;
+}

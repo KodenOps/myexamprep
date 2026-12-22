@@ -141,7 +141,7 @@
     padding: 5px 10px;
     border: 2px solid var(--ink);
     border-radius: 999px;
-    background: #fff1c7;
+    background: var(--surface-yellow);
     color: var(--ink);
     box-shadow: 0 2px 0 var(--ink);
     font-family: var(--font-display);

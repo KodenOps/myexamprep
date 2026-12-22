@@ -20,10 +20,59 @@
   --red-soft: #ffe9e7;
   --blue: #4f8cff;
   --line: #e6dcc9;
+  --surface: #fff;
+  --surface-soft: #fffaf2;
+  --surface-muted: #f4ede1;
+  --surface-yellow: #fff4d6;
+  --surface-green: #eefbe7;
+  --surface-pink: #fff0ed;
+  --surface-purple: #efeaff;
+  --border-soft: #d9cfbf;
+  --border-muted: #d0c4b1;
+  --lime-bg: #c9f26b;
+  --yellow-bg: #ffd34e;
+  --orange-bg: #ff8a4c;
   --shadow: 0 4px 0 var(--ink);
   --shadow-lg: 0 6px 0 var(--ink);
   --font-display: 'Fredoka Variable', 'Fredoka', system-ui, sans-serif;
   --font-body: 'Nunito Variable', 'Nunito', system-ui, sans-serif;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e8edf6;
+  --ink-soft: #b3bece;
+  --ink-faint: #8590a3;
+  --cream: #121722;
+  --paper: #1a2130;
+  --paper-deep: #222b3e;
+  --purple: #7c5eff;
+  --purple-dark: #b3a1ff;
+  --purple-soft: #2a2547;
+  --lime-soft: #24331b;
+  --pink-soft: #3d2432;
+  --red-soft: #3c2124;
+  --green: #45c47e;
+  --green-dark: #7ee0a7;
+  --orange: #ff9a61;
+  --pink: #ff8fbd;
+  --red: #ff6b70;
+  --blue: #74a5ff;
+  --line: #313b4f;
+  --surface: #1b2230;
+  --surface-soft: #202838;
+  --surface-muted: #273145;
+  --surface-yellow: #3a3322;
+  --surface-green: #1f3527;
+  --surface-pink: #3a2427;
+  --surface-purple: #2b2550;
+  --border-soft: #3c4860;
+  --border-muted: #3c4860;
+  --lime-bg: #3a5527;
+  --yellow-bg: #5a4a1d;
+  --orange-bg: #6b3a1b;
+  --shadow: 0 4px 0 #05070c;
+  --shadow-lg: 0 6px 0 #05070c;
 }
 
 *,
@@ -94,8 +143,35 @@ img {
   max-width: 100%;
 }
 
+.question-figure {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0 16px;
+  padding: 10px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.question-figure img {
+  width: auto;
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+}
+
+.question-figure.compact {
+  margin: 8px 0 6px;
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.question-figure.compact img {
+  max-height: 140px;
+}
+
 ::selection {
-  background: var(--lime);
+  background: var(--lime-bg);
   color: var(--ink);
 }
 
@@ -150,12 +226,12 @@ img {
 }
 
 .btn-lime {
-  background: var(--lime);
+  background: var(--lime-bg);
   color: var(--ink);
 }
 
 .btn-yellow {
-  background: var(--yellow);
+  background: var(--yellow-bg);
 }
 
 .btn-paper {
@@ -339,7 +415,7 @@ img {
   padding: 5px 11px;
   border: 1.5px solid var(--line);
   border-radius: 999px;
-  background: #f4ede1;
+  background: var(--surface-muted);
   color: var(--ink-soft);
   font-size: 0.8rem;
   font-weight: 800;
@@ -381,7 +457,7 @@ img {
   padding: 4px 10px;
   border: 1.5px solid var(--line);
   border-radius: 999px;
-  background: #f6efe4;
+  background: var(--surface-muted);
   color: var(--ink-soft);
   font-size: 0.76rem;
   font-weight: 800;
@@ -396,7 +472,7 @@ img {
   padding: 6px 12px;
   border: 2px solid var(--ink);
   border-radius: 999px;
-  background: var(--yellow);
+  background: var(--yellow-bg);
   box-shadow: 0 2px 0 var(--ink);
   font-family: var(--font-display);
   font-size: 0.95rem;
@@ -405,7 +481,7 @@ img {
 }
 
 .progress-pill.is-complete {
-  background: var(--lime);
+  background: var(--lime-bg);
 }
 
 .badge {
@@ -427,7 +503,7 @@ img {
 }
 
 .badge-pending {
-  background: #fff1c7;
+  background: var(--surface-yellow);
   color: #775100;
 }
 
@@ -454,7 +530,7 @@ img {
   overflow: hidden;
   border: 1.5px solid var(--ink);
   border-radius: 999px;
-  background: #fff4e5;
+  background: var(--surface-soft);
 }
 
 .progress-fill {
@@ -501,7 +577,7 @@ img {
   padding: 12px 14px;
   border: 2px solid var(--ink);
   border-radius: 15px;
-  background: #fffdf8;
+  background: var(--surface-soft);
   color: var(--ink);
   font-size: 1rem;
   font-weight: 600;

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220" width="340" height="220" role="img" aria-label="Right triangle with angle 30 degrees, hypotenuse 10 cm and opposite side x">
+  <rect width="340" height="220" fill="#fffdf8"/>
+  <polygon points="55,175 295,175 55,45" fill="#efeaff" stroke="#1f2430" stroke-width="3" stroke-linejoin="round"/>
+  <polyline points="55,157 73,157 73,175" fill="none" stroke="#1f2430" stroke-width="2.5"/>
+  <path d="M 262 175 A 33 33 0 0 0 247 149" fill="none" stroke="#6c4cf1" stroke-width="2.5"/>
+  <text x="200" y="166" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#6c4cf1">30°</text>
+  <text x="40" y="116" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#1f2430" text-anchor="end">x</text>
+  <text x="155" y="98" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#1f2430">10 cm</text>
+</svg>

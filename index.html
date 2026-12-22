@@ -10,6 +10,20 @@
     <meta name="apple-mobile-web-app-title" content="MyExamPrep" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('myexamprep:theme');
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {}
+      })();
+    </script>
     <title>MyExamPrep — JAMB prep that feels like play</title>
   </head>
   <body>

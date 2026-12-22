@@ -6,6 +6,7 @@ import { Avatar, Modal, ModalHead, lockBodyScroll, unlockBodyScroll } from '../c
 import { pickFlashcardQuestion, type Question } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
 import { formatClock } from '../lib/date';
+import { playGameOverSound } from '../lib/sound';
 import { useApp } from '../store/AppStore';
 import type { SubjectId } from '../types';
 
@@ -119,7 +120,10 @@ export function Flashcards() {
         setAnswered(answeredRef.current);
       }
       const ended = saveSession();
-      if (ended) setGameOver(ended);
+      if (ended) {
+        playGameOverSound();
+        setGameOver(ended);
+      }
     },
     [nextCard, saveSession],
   );
