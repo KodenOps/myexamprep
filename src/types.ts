@@ -77,9 +77,21 @@ export interface DailyQuizAttempt {
   createdAt: string;
 }
 
+export interface FlashcardSession {
+  id: string;
+  date: string;
+  subjects: SubjectId[];
+  label: string;
+  score: number;
+  answered: number;
+  durationSeconds: number;
+  createdAt: string;
+}
+
 export interface FlashcardStats {
   answered: number;
   highScore: number;
+  sessions: FlashcardSession[];
 }
 
 export interface DeviceProfile {

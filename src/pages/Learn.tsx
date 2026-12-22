@@ -98,8 +98,7 @@ export function Learn() {
   const meta = SUBJECTS[subject];
   const topicQuestionCount = BANK_BY_TOPIC.get(`${subject}::${topic}`)?.length ?? 0;
   const topicTestSize = Math.min(topicQuestionCount, TOPIC_TEST_LENGTH);
-  const videoUrl = getTopicVideo(subject, topic);
-  const embedUrl = youtubeEmbedUrl(videoUrl);
+  const embedUrl = youtubeEmbedUrl(getTopicVideo(subject, topic));
 
   const attemptForLog = (logId: string) => state.topicAttempts.find((attempt) => attempt.logId === logId);
 
@@ -232,8 +231,8 @@ export function Learn() {
               src={embedUrl}
               title={`${meta.name} tutorial: ${topic}`}
               loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             />
           </div>
         ) : (
@@ -252,11 +251,6 @@ export function Learn() {
                 ? 'No questions yet'
                 : `${topicTestSize} question${topicTestSize === 1 ? '' : 's'} in this test`}
             </span>
-            {videoUrl ? (
-              <a className="text-link tutorial-youtube-link" href={videoUrl} target="_blank" rel="noreferrer">
-                Open tutorial on YouTube
-              </a>
-            ) : null}
           </div>
           <button
             type="button"

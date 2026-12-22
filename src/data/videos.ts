@@ -110,5 +110,7 @@ export function getTopicVideo(subject: SubjectId, topic: string): string | undef
 export function youtubeEmbedUrl(url: string | undefined): string | null {
   if (!url) return null;
   const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
-  return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+  return match
+    ? `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1&playsinline=1`
+    : null;
 }

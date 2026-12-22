@@ -15,6 +15,7 @@ import type {
   DailyQuizAttempt,
   DeviceProfile,
   ExamAttempt,
+  FlashcardSession,
   LearningLog,
   Profile,
   SubjectId,
@@ -54,7 +55,7 @@ function freshState(): AppState {
     topicAttempts: [],
     examAttempts: [],
     quizAttempts: [],
-    flashcards: { answered: 0, highScore: 0 },
+    flashcards: { answered: 0, highScore: 0, sessions: [] },
   };
 }
 
@@ -82,6 +83,13 @@ function readLocalState(): AppState {
       flashcards: {
         answered: Number.isFinite(Number(parsed.flashcards?.answered)) ? Math.max(0, Math.floor(Number(parsed.flashcards?.answered))) : 0,
         highScore: Number.isFinite(Number(parsed.flashcards?.highScore)) ? Math.max(0, Math.floor(Number(parsed.flashcards?.highScore))) : 0,
+        sessions: Array.isArray(parsed.flashcards?.sessions)
+          ? parsed.flashcards.sessions
+              .filter((session): session is FlashcardSession =>
+                Boolean(session && typeof session.id === 'string' && typeof session.createdAt === 'string'),
+              )
+              .slice(-50)
+          : [],
       },
     };
   } catch {
@@ -142,7 +150,13 @@ interface AppContextValue {
   }) => TopicAttempt;
   recordExamAttempt: (subjects: SubjectSelection, answers: AnswerRecord[], durationSeconds: number) => ExamAttempt;
   recordQuizAttempt: (answers: AnswerRecord[]) => DailyQuizAttempt;
-  recordFlashcardAnswer: (input: { sessionScore?: number }) => void;
+  recordFlashcardSession: (input: {
+    subjects: SubjectId[];
+    label: string;
+    score: number;
+    answered: number;
+    durationSeconds: number;
+  }) => FlashcardSession;
   markQuizPrompted: (date: string) => void;
 }
 
@@ -349,18 +363,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
-  const recordFlashcardAnswer = useCallback(
-    (input: { sessionScore?: number }) => {
-      const current = stateRef.current;
-      applyState({
-        ...current,
+  const recordFlashcardSession = useCallback(
+    (input: {
+      subjects: SubjectId[];
+      label: string;
+      score: number;
+      answered: number;
+      durationSeconds: number;
+    }): FlashcardSession => {
+      const session: FlashcardSession = {
+        id: newId(),
+        date: dayKey(),
+        subjects: input.subjects,
+        label: input.label,
+        score: Math.max(0, Math.floor(input.score)),
+        answered: Math.max(0, Math.floor(input.answered)),
+        durationSeconds: Math.max(0, Math.round(input.durationSeconds)),
+        createdAt: new Date().toISOString(),
+      };
+      commit((previous) => ({
+        ...previous,
         flashcards: {
-          answered: current.flashcards.answered + 1,
-          highScore: Math.max(current.flashcards.highScore, input.sessionScore ?? 0),
+          answered: previous.flashcards.answered + session.answered,
+          highScore: Math.max(previous.flashcards.highScore, session.score),
+          sessions: [...previous.flashcards.sessions, session].slice(-50),
         },
-      });
+      }));
+      return session;
     },
-    [applyState],
+    [commit],
   );
 
   const markQuizPrompted = useCallback(
@@ -380,7 +411,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       recordTopicAttempt,
       recordExamAttempt,
       recordQuizAttempt,
-      recordFlashcardAnswer,
+      recordFlashcardSession,
       markQuizPrompted,
     }),
     [
@@ -391,7 +422,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       recordTopicAttempt,
       recordExamAttempt,
       recordQuizAttempt,
-      recordFlashcardAnswer,
+      recordFlashcardSession,
       markQuizPrompted,
     ],
   );

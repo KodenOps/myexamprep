@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Flame,
+  Layers,
   Target,
   Trophy,
   Zap,
@@ -44,6 +45,11 @@ export function Progress() {
   const calendarStart = shiftDayKey(today, -mondayOffset - 28);
   const calendarDays = Array.from({ length: 35 }, (_, index) => shiftDayKey(calendarStart, index));
   const activeInCalendar = calendarDays.filter((date) => activeDays.has(date)).length;
+
+  const flashSessions = state.flashcards.sessions;
+  const flashTrend = flashSessions.slice(-12);
+  const flashTrendMax = Math.max(1, ...flashTrend.map((session) => session.score));
+  const flashRecords = [...flashSessions].reverse().slice(0, 6);
 
   const examRecords = [...state.examAttempts].reverse();
   const quizRecords = [...state.quizAttempts].reverse().slice(0, 12);
@@ -199,6 +205,87 @@ export function Progress() {
           </div>
         </section>
       </div>
+
+      <section className="card records-section flashcards-progress-card">
+        <div className="section-head">
+          <div>
+            <span className="mini-kicker">
+              <Layers size={15} /> Flashcards
+            </span>
+            <h2>Flash score and trend</h2>
+          </div>
+          <span className="how-time">
+            {flashSessions.length} {flashSessions.length === 1 ? 'session' : 'sessions'}
+          </span>
+        </div>
+
+        <div className="flash-summary">
+          <div>
+            <span>Best score</span>
+            <strong>{state.flashcards.highScore}</strong>
+          </div>
+          <div>
+            <span>Cards answered</span>
+            <strong>{state.flashcards.answered}</strong>
+          </div>
+          <div>
+            <span>Sessions played</span>
+            <strong>{flashSessions.length}</strong>
+          </div>
+        </div>
+
+        {flashSessions.length === 0 ? (
+          <EmptyState
+            image="/mascots/zuri.webp"
+            title="No flashcard sessions yet."
+            text="Pick a subject and answer cards against the clock. Your best score and every round will show here."
+            action={
+              <Link to="/flashcards" className="btn btn-primary btn-sm">
+                Play flashcards <ArrowRight size={16} />
+              </Link>
+            }
+          />
+        ) : (
+          <>
+            <div className="flash-trend-wrap">
+              <div className="flash-trend" role="img" aria-label="Flashcard scores over your recent sessions">
+                {flashTrend.map((session) => (
+                  <div
+                    className="flash-trend-col"
+                    key={session.id}
+                    title={`${humanDayFull(session.date, today)} · ${session.label}: ${session.score} correct from ${session.answered} cards`}
+                  >
+                    <span
+                      className="flash-trend-bar"
+                      style={{ height: `${Math.max(8, Math.round((session.score / flashTrendMax) * 100))}%` }}
+                    />
+                    <small>{session.score}</small>
+                  </div>
+                ))}
+              </div>
+              <span className="flash-trend-label">Recent session scores</span>
+            </div>
+
+            <div className="record-list flash-record-list">
+              {flashRecords.map((session) => (
+                <div className="record-row" key={session.id}>
+                  <span className="record-icon" style={{ background: 'var(--purple-soft)' }}>
+                    <Layers size={19} />
+                  </span>
+                  <div className="record-main">
+                    <strong>{session.label}</strong>
+                    <span>
+                      {humanDayFull(session.date, today)} · {formatClock(session.durationSeconds)} · {session.answered}{' '}
+                      {session.answered === 1 ? 'card' : 'cards'}
+                    </span>
+                  </div>
+                  <span className="score-pill">{session.score} correct</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
 
       <section className="card records-section">
         <div className="section-head">

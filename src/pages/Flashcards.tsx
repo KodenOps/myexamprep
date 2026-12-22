@@ -1,21 +1,64 @@
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUp, Layers, Trophy, X } from 'lucide-react';
-import { FlashcardCard } from '../components/FlashcardCard';
-import { lockBodyScroll, unlockBodyScroll } from '../components/ui';
+import { Clock, Layers, Play, RotateCcw, ShieldAlert, Target, Trophy, X } from 'lucide-react';
+import { FlashcardCard, type FlashcardResult } from '../components/FlashcardCard';
+import { Avatar, Modal, ModalHead, lockBodyScroll, unlockBodyScroll } from '../components/ui';
 import { pickFlashcardQuestion, type Question } from '../data/questions';
+import { SUBJECTS } from '../data/subjects';
+import { formatClock } from '../lib/date';
 import { useApp } from '../store/AppStore';
+import type { SubjectId } from '../types';
+
+interface Pool {
+  key: string;
+  ids: SubjectId[];
+  label: string;
+}
+
+interface GameOver {
+  score: number;
+  answered: number;
+  durationSeconds: number;
+}
+
+function gameOverTips(score: number, answered: number, durationSeconds: number): string[] {
+  const tips: string[] = [];
+  const average = answered > 0 ? Math.round(durationSeconds / answered) : 0;
+  if (answered === 0) {
+    tips.push('Start with the subject you know best. A quick first answer helps your rhythm.');
+  } else if (average > 15) {
+    tips.push(
+      `You used about ${average} seconds for each card. Read the question once, then pick your best answer in 10 seconds or less.`,
+    );
+  } else {
+    tips.push(`Your pace was about ${average} seconds for each card. Keep that speed and read each option once.`);
+  }
+  tips.push('Find the key word in the question first. It often removes two wrong options at once.');
+  tips.push('Do not stay on one hard card. Move on and save your time for cards you know well.');
+  if (score < answered) {
+    tips.push('Play the subject again. The ideas you missed will come back in new cards.');
+  }
+  return tips.slice(0, 3);
+}
 
 export function Flashcards() {
-  const { state, recordFlashcardAnswer } = useApp();
+  const { state, recordFlashcardSession } = useApp();
   const profile = state.profile!;
   const navigate = useNavigate();
 
-  const [question, setQuestion] = useState<Question>(() => pickFlashcardQuestion(profile.subjects));
+  const [pool, setPool] = useState<Pool | null>(null);
+  const [question, setQuestion] = useState<Question | null>(null);
   const [round, setRound] = useState(0);
-  const [answered, setAnswered] = useState(false);
-  const [sessionScore, setSessionScore] = useState(0);
-  const sessionScoreRef = useRef(0);
+  const [awaitingSwipe, setAwaitingSwipe] = useState(false);
+  const [score, setScore] = useState(0);
+  const [answered, setAnswered] = useState(0);
+  const [gameOver, setGameOver] = useState<GameOver | null>(null);
+
+  const poolRef = useRef<Pool | null>(null);
+  const scoreRef = useRef(0);
+  const answeredRef = useRef(0);
+  const startedAtRef = useRef(0);
+  const recordedRef = useRef(false);
   const touchStartY = useRef<number | null>(null);
 
   useEffect(() => {
@@ -23,35 +66,103 @@ export function Flashcards() {
     return () => unlockBodyScroll();
   }, []);
 
-  const handleResult = useCallback(
-    (correct: boolean) => {
-      setAnswered(true);
-      const next = sessionScoreRef.current + (correct ? 1 : 0);
-      sessionScoreRef.current = next;
-      setSessionScore(next);
-      recordFlashcardAnswer({ sessionScore: next });
-    },
-    [recordFlashcardAnswer],
-  );
+  const startPool = useCallback((next: Pool) => {
+    poolRef.current = next;
+    scoreRef.current = 0;
+    answeredRef.current = 0;
+    startedAtRef.current = Date.now();
+    recordedRef.current = false;
+    setPool(next);
+    setScore(0);
+    setAnswered(0);
+    setAwaitingSwipe(false);
+    setGameOver(null);
+    setQuestion(pickFlashcardQuestion(next.ids));
+    setRound((value) => value + 1);
+  }, []);
 
   const nextCard = useCallback(() => {
-    setAnswered(false);
-    setQuestion((previous) => pickFlashcardQuestion(profile.subjects, previous.id));
+    const currentPool = poolRef.current;
+    if (!currentPool) return;
+    setAwaitingSwipe(false);
+    setQuestion((previous) => pickFlashcardQuestion(currentPool.ids, previous?.id));
     setRound((value) => value + 1);
-  }, [profile.subjects]);
+  }, []);
+
+  const saveSession = useCallback((): GameOver | null => {
+    const currentPool = poolRef.current;
+    if (!currentPool || recordedRef.current) return null;
+    recordedRef.current = true;
+    const result: GameOver = {
+      score: scoreRef.current,
+      answered: answeredRef.current,
+      durationSeconds: Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000)),
+    };
+    recordFlashcardSession({
+      subjects: currentPool.ids,
+      label: currentPool.label,
+      score: result.score,
+      answered: result.answered,
+      durationSeconds: result.durationSeconds,
+    });
+    return result;
+  }, [recordFlashcardSession]);
+
+  const handleResult = useCallback(
+    (result: FlashcardResult) => {
+      if (result === 'correct') {
+        answeredRef.current += 1;
+        scoreRef.current += 1;
+        setAnswered(answeredRef.current);
+        setScore(scoreRef.current);
+        nextCard();
+        return;
+      }
+      if (result === 'wrong') {
+        answeredRef.current += 1;
+        setAnswered(answeredRef.current);
+        setAwaitingSwipe(true);
+        return;
+      }
+      const ended = saveSession();
+      if (ended) {
+        setAwaitingSwipe(false);
+        setGameOver(ended);
+      }
+    },
+    [nextCard, saveSession],
+  );
 
   const goNext = useCallback(() => {
-    if (answered) nextCard();
-  }, [answered, nextCard]);
+    if (awaitingSwipe) nextCard();
+  }, [awaitingSwipe, nextCard]);
+
+  const closePage = useCallback(() => {
+    if (poolRef.current && !recordedRef.current && answeredRef.current > 0) {
+      saveSession();
+    }
+    navigate('/');
+  }, [navigate, saveSession]);
+
+  const backToPicker = useCallback(() => {
+    poolRef.current = null;
+    setPool(null);
+    setQuestion(null);
+    setGameOver(null);
+    setAwaitingSwipe(false);
+  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') navigate('/');
+      if (event.key === 'Escape') {
+        if (gameOver) backToPicker();
+        else closePage();
+      }
       if (event.key === 'ArrowUp') goNext();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goNext, navigate]);
+  }, [backToPicker, closePage, gameOver, goNext]);
 
   const onTouchStart = (event: TouchEvent) => {
     touchStartY.current = event.touches[0].clientY;
@@ -61,47 +172,184 @@ export function Flashcards() {
     if (touchStartY.current === null) return;
     const delta = event.changedTouches[0].clientY - touchStartY.current;
     touchStartY.current = null;
-    if (delta < -55 && answered) nextCard();
+    if (delta < -55 && awaitingSwipe) nextCard();
   };
+
+  const pools: Pool[] = [
+    {
+      key: 'mixed',
+      ids: [...profile.subjects],
+      label: 'Mixed subjects',
+    },
+    ...profile.subjects.map((id) => ({
+      key: id,
+      ids: [id],
+      label: SUBJECTS[id].name,
+    })),
+  ];
+
+  const bestScore = Math.max(state.flashcards.highScore, score);
+  const meta = question ? SUBJECTS[question.subject] : null;
 
   return (
     <div className="flashcards-screen" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <header className="flashcards-topbar">
-        <button type="button" className="icon-btn flashcards-close" onClick={() => navigate('/')} aria-label="Close flashcards">
+        <button type="button" className="icon-btn flashcards-close" onClick={closePage} aria-label="Close flashcards">
           <X size={20} />
         </button>
         <div className="flashcards-title">
           <Layers size={18} /> Flashcards
         </div>
-        <div className="flashcards-stats" aria-label="Flashcard records">
-          <span className="flashcard-stat">
-            <strong>{sessionScore}</strong> score
-          </span>
-          <span className="flashcard-stat">
-            <strong>{state.flashcards.answered}</strong> answered
-          </span>
-          <span className="flashcard-stat">
-            <Trophy size={14} /> <strong>{state.flashcards.highScore}</strong> best
-          </span>
-        </div>
+        {pool ? (
+          <div className="flashcards-stats" aria-label="Flashcard session">
+            <span className="flashcard-stat">
+              <strong>{score}</strong> score
+            </span>
+            <span className="flashcard-stat">
+              <strong>{answered}</strong> answered
+            </span>
+            <span className="flashcard-stat">
+              <Trophy size={14} /> <strong>{bestScore}</strong> best
+            </span>
+          </div>
+        ) : (
+          <div className="flashcards-stats" aria-label="Flashcard records">
+            <span className="flashcard-stat">
+              <strong>{state.flashcards.answered}</strong> answered
+            </span>
+            <span className="flashcard-stat">
+              <Trophy size={14} /> <strong>{state.flashcards.highScore}</strong> best
+            </span>
+          </div>
+        )}
       </header>
 
-      <div className="flashcards-stage">
-        <div className="flashcards-card-wrap">
-          <FlashcardCard key={`${question.id}-${round}`} question={question} onResult={handleResult} />
-          <div className="flashcards-actions">
-            {answered ? (
-              <button type="button" className="btn btn-primary btn-lg flashcards-next" onClick={nextCard}>
-                Next card <ArrowUp size={18} />
-              </button>
-            ) : (
-              <span className="flashcards-swipe-hint">Answer the card, then swipe up for the next one.</span>
-            )}
+      {!pool ? (
+        <div className="flashcards-picker">
+          <div className="flashcards-picker-head">
+            <span className="mini-kicker">
+              <Target size={15} /> Pick a pool
+            </span>
+            <h2>What do you want to practice?</h2>
+            <p>Pick one subject, or mix all four subjects. Maths cards give 40 seconds. Other cards give 20 seconds.</p>
+          </div>
+
+          <div className="flashcards-pool-grid">
+            {pools.map((item) => {
+              const single = item.ids.length === 1 ? SUBJECTS[item.ids[0]] : null;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={`flashcards-pool-card ${single ? '' : 'mixed'}`}
+                  style={
+                    single
+                      ? { background: single.soft, borderColor: single.deep }
+                      : { background: 'var(--purple-soft)', borderColor: 'var(--purple)' }
+                  }
+                  onClick={() => startPool(item)}
+                >
+                  <span className="flashcards-pool-icon">
+                    {single ? <Avatar id={single.mascot} size={46} /> : <Layers size={26} />}
+                  </span>
+                  <span className="flashcards-pool-text">
+                    <strong>{item.label}</strong>
+                    <small>{single ? `${single.topics.length} topics` : `All ${profile.subjects.length} subjects`}</small>
+                  </span>
+                  <span className="flashcards-pool-go">
+                    <Play size={16} fill="currentColor" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="flashcards-picker-note">
+            Answer a card correctly and the next card comes at once. If time runs out, the round ends with your score and
+            time tips.
+          </p>
+        </div>
+      ) : question && meta ? (
+        <div className="flashcards-stage">
+          <div className="flashcards-card-wrap">
+            <div className="flashcards-pool-tag">
+              <span className="topic-chip">{pool.label}</span>
+              <span className="flashcards-pool-hint">
+                {awaitingSwipe ? 'Swipe up for the next card.' : 'A correct answer moves to the next card at once.'}
+              </span>
+            </div>
+            <FlashcardCard key={`${question.id}-${round}`} question={question} onResult={handleResult} />
           </div>
         </div>
+      ) : null}
+
+      <div className="flashcards-endless-note">
+        {pool ? `${pool.label} · correct answers move you on` : 'Endless flashcards'}
       </div>
 
-      <div className="flashcards-endless-note">Endless mode · swipe up for the next card</div>
+      <Modal
+        open={gameOver !== null}
+        onClose={backToPicker}
+        size="md"
+        label="Flashcard game over"
+      >
+        {gameOver ? (
+          <>
+            <ModalHead
+              title="Game over"
+              subtitle="Time ran out. Here is how this round went."
+              onClose={backToPicker}
+              leading={
+                <span className="flashcard-over-badge">
+                  <ShieldAlert size={22} />
+                </span>
+              }
+            />
+            <div className="modal-body flashcard-over-body">
+              <div className="flashcard-over-score">
+                <span>Your score</span>
+                <strong>{gameOver.score}</strong>
+                <small>{gameOver.score === 1 ? 'correct card' : 'correct cards'}</small>
+              </div>
+
+              <div className="flashcard-over-stats">
+                <div>
+                  <Target size={17} />
+                  <span>Questions answered</span>
+                  <strong>{gameOver.answered}</strong>
+                </div>
+                <div>
+                  <Clock size={17} />
+                  <span>Time played</span>
+                  <strong>{formatClock(gameOver.durationSeconds)}</strong>
+                </div>
+                <div>
+                  <Trophy size={17} />
+                  <span>Best score</span>
+                  <strong>{Math.max(state.flashcards.highScore, gameOver.score)}</strong>
+                </div>
+              </div>
+
+              <div className="flashcard-tips">
+                <strong>Time management tips</strong>
+                <ul>
+                  {gameOverTips(gameOver.score, gameOver.answered, gameOver.durationSeconds).map((tip, index) => (
+                    <li key={index}>{tip}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="modal-foot flashcard-over-foot">
+              <button type="button" className="btn btn-primary" onClick={() => poolRef.current && startPool(poolRef.current)}>
+                <RotateCcw size={16} /> Play again
+              </button>
+              <button type="button" className="btn btn-paper" onClick={backToPicker}>
+                Change subject
+              </button>
+            </div>
+          </>
+        ) : null}
+      </Modal>
     </div>
   );
 }

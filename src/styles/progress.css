@@ -266,6 +266,91 @@
   padding: 20px 22px 22px;
 }
 
+.flash-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.flash-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 13px;
+  border: 2px solid var(--line);
+  border-radius: 15px;
+  background: #fffaf2;
+}
+
+.flash-summary span {
+  color: var(--ink-faint);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.flash-summary strong {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.flash-trend-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.flash-trend {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 120px;
+  padding: 10px 12px 0;
+  border: 2px solid var(--line);
+  border-radius: 15px;
+  background: #fffaf2;
+}
+
+.flash-trend-col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+  min-width: 0;
+}
+
+.flash-trend-bar {
+  width: min(100%, 26px);
+  min-height: 6px;
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--purple);
+}
+
+.flash-trend-col small {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.flash-trend-label {
+  color: var(--ink-faint);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.flash-record-list {
+  margin-top: 4px;
+}
+
 .records-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

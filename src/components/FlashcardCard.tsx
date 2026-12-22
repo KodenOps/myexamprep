@@ -3,7 +3,15 @@ import { flashcardSeconds, type Question } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
 import { Avatar } from './ui';
 
-export function FlashcardCard({ question, onResult }: { question: Question; onResult: (correct: boolean) => void }) {
+export type FlashcardResult = 'correct' | 'wrong' | 'timeout';
+
+export function FlashcardCard({
+  question,
+  onResult,
+}: {
+  question: Question;
+  onResult: (result: FlashcardResult) => void;
+}) {
   const meta = SUBJECTS[question.subject];
   const totalSeconds = flashcardSeconds(question.subject);
   const [selected, setSelected] = useState<number | null>(null);
@@ -20,25 +28,29 @@ export function FlashcardCard({ question, onResult }: { question: Question; onRe
     setRemaining(1);
     const startedAt = Date.now();
     const timer = window.setInterval(() => {
+      if (resolvedRef.current) return;
       const fraction = Math.max(0, 1 - (Date.now() - startedAt) / (totalSeconds * 1000));
       setRemaining(fraction);
-      if (fraction <= 0 && !resolvedRef.current) {
+      if (fraction <= 0) {
         resolvedRef.current = true;
         setTimedOut(true);
-        onResultRef.current(false);
+        onResultRef.current('timeout');
       }
     }, 50);
     return () => window.clearInterval(timer);
   }, [question.id, totalSeconds]);
 
   const resolved = selected !== null || timedOut;
-  const isCorrect = selected !== null && selected === question.answer;
 
   const choose = (optionIndex: number) => {
     if (resolvedRef.current) return;
     resolvedRef.current = true;
+    if (optionIndex === question.answer) {
+      onResultRef.current('correct');
+      return;
+    }
     setSelected(optionIndex);
-    onResultRef.current(optionIndex === question.answer);
+    onResultRef.current('wrong');
   };
 
   return (
@@ -82,8 +94,8 @@ export function FlashcardCard({ question, onResult }: { question: Question; onRe
         </div>
 
         {resolved ? (
-          <div className={`flashcard-feedback ${isCorrect ? 'good' : 'bad'}`} role="status">
-            <strong>{timedOut ? "Time's up!" : isCorrect ? 'Correct!' : 'Not quite.'}</strong>
+          <div className="flashcard-feedback bad" role="status">
+            <strong>{timedOut ? "Time's up!" : 'Not quite. Read the tip, then swipe up.'}</strong>
             <p>{question.explanation}</p>
           </div>
         ) : (

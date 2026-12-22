@@ -18,7 +18,6 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import { overallStats } from '../lib/stats';
 import { useApp } from '../store/AppStore';
 import { DailyQuizModal } from './DailyQuizModal';
-import { FlashcardPopup } from './FlashcardPopup';
 import { InstallButton, InstallPrompt } from './InstallButton';
 import { ProfileModal } from './ProfileModal';
 import { Avatar } from './ui';
@@ -184,7 +183,6 @@ export function AppShell() {
 
       <DailyQuizModal open={quizOpen} onClose={() => setQuizOpen(false)} />
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
-      <FlashcardPopup />
       <InstallPrompt />
     </div>
   );
