@@ -32,6 +32,7 @@
   --lime-bg: #c9f26b;
   --yellow-bg: #ffd34e;
   --orange-bg: #ff8a4c;
+  --mobile-bar: rgba(255, 251, 243, 0.95);
   --shadow: 0 4px 0 var(--ink);
   --shadow-lg: 0 6px 0 var(--ink);
   --font-display: 'Fredoka Variable', 'Fredoka', system-ui, sans-serif;
@@ -71,6 +72,7 @@ html[data-theme='dark'] {
   --lime-bg: #3a5527;
   --yellow-bg: #5a4a1d;
   --orange-bg: #6b3a1b;
+  --mobile-bar: rgba(18, 23, 34, 0.95);
   --shadow: 0 4px 0 #05070c;
   --shadow-lg: 0 6px 0 #05070c;
 }

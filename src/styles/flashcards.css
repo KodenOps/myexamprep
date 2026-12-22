@@ -187,7 +187,7 @@
 
 .flashcard-option.correct .option-letter {
   border-color: #176a3f;
-  background: #2fb673;
+  background: #176a3f;
   color: #fff;
 }
 
@@ -199,7 +199,7 @@
 
 .flashcard-option.wrong .option-letter {
   border-color: #a5272d;
-  background: #e5484d;
+  background: #a5272d;
   color: #fff;
 }
 

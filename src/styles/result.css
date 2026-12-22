@@ -28,9 +28,9 @@
   overflow: hidden;
   border: 2px solid var(--ink);
   border-radius: 28px;
-  background: var(--ink);
+  background: #1f2430;
   box-shadow: 0 6px 0 #b9ae9c;
-  color: var(--cream);
+  color: #fff8ed;
 }
 
 .result-hero::after {
@@ -70,7 +70,7 @@
 }
 
 .result-score span {
-  color: var(--cream);
+  color: #fff8ed;
   font-size: 1.55rem;
   font-weight: 600;
   letter-spacing: 0;
@@ -98,7 +98,7 @@
   display: inline-flex;
   align-items: center;
   padding: 5px 11px;
-  border: 2px solid var(--cream);
+  border: 2px solid #fff8ed;
   border-radius: 999px;
   background: var(--lime-bg);
   color: var(--ink);
@@ -109,7 +109,7 @@
 
 .result-badge.ghost {
   background: transparent;
-  color: var(--cream);
+  color: #fff8ed;
 }
 
 .result-copy.light {
@@ -127,8 +127,8 @@
 }
 
 .result-hero-art .avatar {
-  border: 3px solid var(--cream);
-  background: var(--cream);
+  border: 3px solid #fff8ed;
+  background: #fff8ed;
   box-shadow: 0 6px 0 var(--lime);
   transform: rotate(4deg);
 }
@@ -369,7 +369,7 @@
 
 .review-option.correct-answer .review-opt-letter {
   border-color: var(--green-dark);
-  background: #2fb673;
+  background: #176a3f;
   color: #fff;
 }
 
@@ -380,7 +380,7 @@
 
 .review-option.picked-wrong .review-opt-letter {
   border-color: #a5272d;
-  background: #e5484d;
+  background: #a5272d;
   color: #fff;
 }
 

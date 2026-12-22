@@ -36,6 +36,7 @@ html[data-theme='dark'] .side-quiz-icon {
 
 /* Subjects use inline soft colors. Replace them with dark surfaces in dark mode. */
 html[data-theme='dark'] .subject-chip:not(.subject-chip-subtle),
+html[data-theme='dark'] .subject-chip-subtle,
 html[data-theme='dark'] .flashcard-chip {
   background: var(--surface-soft) !important;
   color: var(--ink) !important;
@@ -65,4 +66,25 @@ html[data-theme='dark'] .modal-backdrop {
 
 html[data-theme='dark'] .input::placeholder {
   color: #7f8a9c;
+}
+
+html[data-theme='dark'] .subject-acc {
+  color: var(--ink) !important;
+}
+
+html[data-theme='dark'] .syllabus-card-list li {
+  color: var(--ink) !important;
+}
+
+html[data-theme='dark'] .confidence-btn.selected {
+  color: #1f2430 !important;
+}
+
+html[data-theme='dark'] .badge-pending {
+  color: var(--ink);
+}
+
+html[data-theme='dark'] .form-error,
+html[data-theme='dark'] .review-skipped-note {
+  color: #ff9b9f;
 }
