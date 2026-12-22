@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Clock, Layers, Play, RotateCcw, ShieldAlert, Target, Trophy, X } from 'lucide-react';
 import { FlashcardCard, type FlashcardResult } from '../components/FlashcardCard';
@@ -49,7 +49,6 @@ export function Flashcards() {
   const [pool, setPool] = useState<Pool | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
   const [round, setRound] = useState(0);
-  const [awaitingSwipe, setAwaitingSwipe] = useState(false);
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(0);
   const [gameOver, setGameOver] = useState<GameOver | null>(null);
@@ -59,7 +58,6 @@ export function Flashcards() {
   const answeredRef = useRef(0);
   const startedAtRef = useRef(0);
   const recordedRef = useRef(false);
-  const touchStartY = useRef<number | null>(null);
 
   useEffect(() => {
     lockBodyScroll();
@@ -75,7 +73,6 @@ export function Flashcards() {
     setPool(next);
     setScore(0);
     setAnswered(0);
-    setAwaitingSwipe(false);
     setGameOver(null);
     setQuestion(pickFlashcardQuestion(next.ids));
     setRound((value) => value + 1);
@@ -84,7 +81,6 @@ export function Flashcards() {
   const nextCard = useCallback(() => {
     const currentPool = poolRef.current;
     if (!currentPool) return;
-    setAwaitingSwipe(false);
     setQuestion((previous) => pickFlashcardQuestion(currentPool.ids, previous?.id));
     setRound((value) => value + 1);
   }, []);
@@ -121,21 +117,12 @@ export function Flashcards() {
       if (result === 'wrong') {
         answeredRef.current += 1;
         setAnswered(answeredRef.current);
-        setAwaitingSwipe(true);
-        return;
       }
       const ended = saveSession();
-      if (ended) {
-        setAwaitingSwipe(false);
-        setGameOver(ended);
-      }
+      if (ended) setGameOver(ended);
     },
     [nextCard, saveSession],
   );
-
-  const goNext = useCallback(() => {
-    if (awaitingSwipe) nextCard();
-  }, [awaitingSwipe, nextCard]);
 
   const closePage = useCallback(() => {
     if (poolRef.current && !recordedRef.current && answeredRef.current > 0) {
@@ -144,36 +131,13 @@ export function Flashcards() {
     navigate('/');
   }, [navigate, saveSession]);
 
-  const backToPicker = useCallback(() => {
-    poolRef.current = null;
-    setPool(null);
-    setQuestion(null);
-    setGameOver(null);
-    setAwaitingSwipe(false);
-  }, []);
-
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (gameOver) backToPicker();
-        else closePage();
-      }
-      if (event.key === 'ArrowUp') goNext();
+      if (event.key === 'Escape') closePage();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [backToPicker, closePage, gameOver, goNext]);
-
-  const onTouchStart = (event: TouchEvent) => {
-    touchStartY.current = event.touches[0].clientY;
-  };
-
-  const onTouchEnd = (event: TouchEvent) => {
-    if (touchStartY.current === null) return;
-    const delta = event.changedTouches[0].clientY - touchStartY.current;
-    touchStartY.current = null;
-    if (delta < -55 && awaitingSwipe) nextCard();
-  };
+  }, [closePage]);
 
   const pools: Pool[] = [
     {
@@ -192,7 +156,7 @@ export function Flashcards() {
   const meta = question ? SUBJECTS[question.subject] : null;
 
   return (
-    <div className="flashcards-screen" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div className="flashcards-screen">
       <header className="flashcards-topbar">
         <button type="button" className="icon-btn flashcards-close" onClick={closePage} aria-label="Close flashcards">
           <X size={20} />
@@ -265,8 +229,8 @@ export function Flashcards() {
           </div>
 
           <p className="flashcards-picker-note">
-            Answer a card correctly and the next card comes at once. If time runs out, the round ends with your score and
-            time tips.
+            Answer a card correctly and the next card comes at once. If time runs out or you miss a card, the round ends
+            with your score and time tips.
           </p>
         </div>
       ) : question && meta ? (
@@ -274,9 +238,7 @@ export function Flashcards() {
           <div className="flashcards-card-wrap">
             <div className="flashcards-pool-tag">
               <span className="topic-chip">{pool.label}</span>
-              <span className="flashcards-pool-hint">
-                {awaitingSwipe ? 'Swipe up for the next card.' : 'A correct answer moves to the next card at once.'}
-              </span>
+              <span className="flashcards-pool-hint">A correct answer moves to the next card at once.</span>
             </div>
             <FlashcardCard key={`${question.id}-${round}`} question={question} onResult={handleResult} />
           </div>
@@ -289,7 +251,7 @@ export function Flashcards() {
 
       <Modal
         open={gameOver !== null}
-        onClose={backToPicker}
+        onClose={closePage}
         size="md"
         label="Flashcard game over"
       >
@@ -297,8 +259,8 @@ export function Flashcards() {
           <>
             <ModalHead
               title="Game over"
-              subtitle="Time ran out. Here is how this round went."
-              onClose={backToPicker}
+              subtitle="Here is how this round went."
+              onClose={closePage}
               leading={
                 <span className="flashcard-over-badge">
                   <ShieldAlert size={22} />
@@ -343,8 +305,8 @@ export function Flashcards() {
               <button type="button" className="btn btn-primary" onClick={() => poolRef.current && startPool(poolRef.current)}>
                 <RotateCcw size={16} /> Play again
               </button>
-              <button type="button" className="btn btn-paper" onClick={backToPicker}>
-                Change subject
+              <button type="button" className="btn btn-paper" onClick={closePage}>
+                Go home
               </button>
             </div>
           </>

@@ -95,7 +95,7 @@ export function FlashcardCard({
 
         {resolved ? (
           <div className="flashcard-feedback bad" role="status">
-            <strong>{timedOut ? "Time's up!" : 'Not quite. Read the tip, then swipe up.'}</strong>
+            <strong>{timedOut ? "Time's up!" : 'Not quite. Read the tip.'}</strong>
             <p>{question.explanation}</p>
           </div>
         ) : (
