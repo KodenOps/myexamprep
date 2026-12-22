@@ -601,7 +601,7 @@ const antonymRows: StaticRow[] = [
   ["Antonyms", "The testimony of the witness was vague.", "clear", "disturbing", "true", "ambiguous", "The JAMB 2014 answer key identifies \"clear\" as the correct answer."],
   ["Antonyms", "As a student, Isa tried communal living for a few years", "private.", "collective", "general", "shared", "The JAMB 2014 answer key identifies \"private.\" as the correct answer."],
   ["Antonyms", "I am happy to inform you that your boys are conscientious", "carefree", "industrious", "careful", "corrupt", "The JAMB 2018 answer key identifies \"carefree\" as the correct answer."],
-  ["Antonyms", "My father is a very prosperous businessman.", "perplexed", "energetic", "athletic", "stiff", "The JAMB 2018 answer key identifies \"perplexed\" as the correct answer."],
+  ["Antonyms", "My father is a very PROSPEROUS businessman.", "unsuccessful", "ungrateful", "unscrupulous", "unskillful", "Prosperous means successful, especially in making money. The opposite is unsuccessful."],
   ["Antonyms", "Ayo takes his studies rather lightly", "seriously", "humorously", "tediously", "carefully", "The JAMB 2018 answer key identifies \"seriously\" as the correct answer."],
   ["Antonyms", "The doctor was very gentle with his patients in the examining room", "harsh", "rude", "rough", "unkind", "The JAMB 2018 answer key identifies \"harsh\" as the correct answer."],
   ["Antonyms", "The man who had been seriously ill was convalescing at a seaside resort", "deteriorating in health", "regaining health", "recuperating", "relaxing", "The JAMB 2018 answer key identifies \"deteriorating in health\" as the correct answer."],

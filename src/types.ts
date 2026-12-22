@@ -77,6 +77,11 @@ export interface DailyQuizAttempt {
   createdAt: string;
 }
 
+export interface FlashcardStats {
+  answered: number;
+  highScore: number;
+}
+
 export interface DeviceProfile {
   key: string;
   fingerprint: string | null;
@@ -94,4 +99,5 @@ export interface AppState {
   examAttempts: ExamAttempt[];
   quizAttempts: DailyQuizAttempt[];
   quizPromptDate?: string;
+  flashcards: FlashcardStats;
 }

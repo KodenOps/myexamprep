@@ -1,11 +1,23 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, Check, CheckCircle2, ChevronDown, Flame, ListChecks, Pencil, Target } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Flame,
+  ListChecks,
+  MessageCircle,
+  Pencil,
+  PlayCircle,
+  Target,
+} from 'lucide-react';
 import { TopicCheckModal } from '../components/TopicCheckModal';
 import { TopicTestModal } from '../components/TopicTestModal';
 import { EmptyState, SubjectChip } from '../components/ui';
-import { BANK_BY_TOPIC } from '../data/questions';
+import { BANK_BY_TOPIC, TOPIC_TEST_LENGTH } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
+import { getTopicVideo, youtubeEmbedUrl } from '../data/videos';
 import { activeDaysFromState, todayMission, weekActivity } from '../lib/stats';
 import { calcStreak, dayKey, humanDay, parseDayKey } from '../lib/date';
 import { useApp } from '../store/AppStore';
@@ -83,8 +95,11 @@ export function Learn() {
 
   const logsToday = [...state.learningLogs].filter((log) => log.date === today).reverse();
   const journal = [...state.learningLogs].reverse().slice(0, 16);
-  const topicQuestionCount = BANK_BY_TOPIC.get(`${subject}::${topic}`)?.length ?? 0;
   const meta = SUBJECTS[subject];
+  const topicQuestionCount = BANK_BY_TOPIC.get(`${subject}::${topic}`)?.length ?? 0;
+  const topicTestSize = Math.min(topicQuestionCount, TOPIC_TEST_LENGTH);
+  const videoUrl = getTopicVideo(subject, topic);
+  const embedUrl = youtubeEmbedUrl(videoUrl);
 
   const attemptForLog = (logId: string) => state.topicAttempts.find((attempt) => attempt.logId === logId);
 
@@ -92,6 +107,11 @@ export function Learn() {
     setSubject(id);
     setTopic(SUBJECTS[id].topics[0]);
     setError('');
+  };
+
+  const scrollToTutorial = () => {
+    document.getElementById('learn-tutorial')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => document.getElementById('learn-topic')?.focus(), 350);
   };
 
   const handleSubmit = (event: FormEvent) => {
@@ -120,7 +140,7 @@ export function Learn() {
         <div>
           <span className="eyebrow">Daily streak</span>
           <h1>My Learning</h1>
-          <p>Write down one thing you learned, then prove it to yourself with a 5-question topic check.</p>
+          <p>Watch a tutorial, test yourself, then explain what you learned to Mimi in your own words.</p>
         </div>
       </header>
 
@@ -147,202 +167,191 @@ export function Learn() {
         <span className={`progress-pill ${missionDone === 2 ? 'is-complete' : ''}`}>{missionDone}/2</span>
       </div>
 
-      <div className="learn-grid">
-        <section className="card log-card">
-          <div className="card-heading">
+      <section className="card learn-tutorial-card" id="learn-tutorial">
+        <div className="section-head">
+          <div>
             <span className="mini-kicker">
-              <Pencil size={15} /> Daily log
+              <PlayCircle size={15} /> Learn a topic
             </span>
-            <h2>What did you learn today?</h2>
-            <p>Explain it in your own words. If you can say it simply, you understand it.</p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="log-form" noValidate>
-            <div className="form-row">
-              <div className="label-row">
-                <span className="field-label">Subject</span>
-                <span className="field-hint">From your combo</span>
-              </div>
-              <div className="subject-tabs" role="group" aria-label="Subject">
-                {profile.subjects.map((id) => {
-                  const item = SUBJECTS[id];
-                  const selected = subject === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      className={`subject-tab ${selected ? 'selected' : ''}`}
-                      style={selected ? { background: item.soft } : undefined}
-                      onClick={() => chooseSubject(id)}
-                      aria-pressed={selected}
-                    >
-                      <img src={`/mascots/${item.mascot}.webp`} alt="" loading="lazy" />
-                      <span>{item.shortName}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="form-row">
-              <label htmlFor="learn-topic" className="field-label">
-                Topic
-              </label>
-              <div className="select-wrap">
-                <select
-                  id="learn-topic"
-                  className="input select-input"
-                  value={topic}
-                  onChange={(event) => setTopic(event.target.value)}
-                >
-                  {meta.topics.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={18} aria-hidden="true" />
-              </div>
-              <span className="field-hint">
-                {topicQuestionCount} practice questions on this topic in the bank.
-              </span>
-            </div>
-
-            <div className="form-row">
-              <div className="label-row">
-                <label htmlFor="learn-note" className="field-label">
-                  What did you learn?
-                </label>
-                <span className="field-hint">{learned.trim().length}/500</span>
-              </div>
-              <textarea
-                id="learn-note"
-                className="input textarea"
-                placeholder={`e.g. ${PLACEHOLDERS[subject]}`}
-                value={learned}
-                onChange={(event) => {
-                  setLearned(event.target.value);
-                  if (error) setError('');
-                }}
-                maxLength={500}
-                rows={5}
-              />
-            </div>
-
-            <div className="form-row">
-              <span className="field-label">How confident do you feel?</span>
-              <div className="confidence-row" role="group" aria-label="Confidence">
-                {CONFIDENCE.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`confidence-btn ${confidence === item.id ? 'selected' : ''}`}
-                    style={confidence === item.id ? { background: item.color } : undefined}
-                    onClick={() => setConfidence(item.id)}
-                    aria-pressed={confidence === item.id}
-                  >
-                    <span className="confidence-dot" style={{ background: item.color }} />
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {error ? <p className="form-error" role="alert">{error}</p> : null}
-
-            <button type="submit" className="btn btn-primary btn-lg btn-block">
-              Save &amp; take topic check <ArrowRight size={20} />
-            </button>
-            <p className="form-note">
-              <Flame size={15} /> One log + one topic check = today counts toward your streak.
+            <h2>Watch a tutorial, then test yourself</h2>
+            <p className="topic-tests-intro">
+              Pick a subject, pick a topic, watch the video and take a topic test of up to {TOPIC_TEST_LENGTH} questions.
             </p>
-          </form>
+          </div>
+          <span className="how-time">{meta.topics.length} topics</span>
+        </div>
+
+        <div className="form-row">
+          <span className="field-label">Subject</span>
+          <div className="subject-tabs" role="group" aria-label="Subject">
+            {profile.subjects.map((id) => {
+              const item = SUBJECTS[id];
+              const selected = subject === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`subject-tab ${selected ? 'selected' : ''}`}
+                  style={selected ? { background: item.soft } : undefined}
+                  onClick={() => chooseSubject(id)}
+                  aria-pressed={selected}
+                >
+                  <img src={`/mascots/${item.mascot}.webp`} alt="" loading="lazy" />
+                  <span>{item.shortName}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="form-row tutorial-topic-row">
+          <label htmlFor="learn-topic" className="field-label">
+            Topic
+          </label>
+          <div className="select-wrap">
+            <select
+              id="learn-topic"
+              className="input select-input"
+              value={topic}
+              onChange={(event) => setTopic(event.target.value)}
+            >
+              {meta.topics.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={18} aria-hidden="true" />
+          </div>
+          <span className="field-hint">{topicQuestionCount} practice questions on this topic in the bank.</span>
+        </div>
+
+        {embedUrl ? (
+          <div className="video-frame">
+            <iframe
+              src={embedUrl}
+              title={`${meta.name} tutorial: ${topic}`}
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        ) : (
+          <div className="video-empty">
+            <PlayCircle size={30} />
+            <strong>No tutorial video for this topic yet.</strong>
+            <span>Pick another topic while we add more videos.</span>
+          </div>
+        )}
+
+        <div className="tutorial-actions">
+          <div className="tutorial-actions-text">
+            <strong>{topic}</strong>
+            <span>
+              {topicQuestionCount === 0
+                ? 'No questions yet'
+                : `${topicTestSize} question${topicTestSize === 1 ? '' : 's'} in this test`}
+            </span>
+            {videoUrl ? (
+              <a className="text-link tutorial-youtube-link" href={videoUrl} target="_blank" rel="noreferrer">
+                Open tutorial on YouTube
+              </a>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setTestTopic(topic)}
+            disabled={topicQuestionCount === 0}
+          >
+            Take topic test <ArrowRight size={17} />
+          </button>
+        </div>
+      </section>
+
+      <div className="learn-overview">
+        <section className="card streak-mini-card">
+          <div className="streak-mini-head">
+            <div>
+              <span className="mini-kicker">
+                <Flame size={15} /> Current streak
+              </span>
+              <div className="streak-mini-number">
+                {streak.current} <span>{streak.current === 1 ? 'day' : 'days'}</span>
+              </div>
+            </div>
+            <span className="streak-mini-flame">
+              <Flame size={27} fill="#ff8a4c" />
+            </span>
+          </div>
+          <div className="week-dots on-paper" aria-label="Last seven days">
+            {week.map((day) => (
+              <div className="week-day" key={day.date}>
+                <span
+                  className={`week-dot ${day.active ? 'active' : ''} ${day.date === today ? 'today' : ''}`}
+                  title={humanDay(day.date)}
+                >
+                  {day.active ? <Check size={16} strokeWidth={3} /> : parseDayKey(day.date).getDate()}
+                </span>
+                <span className="week-name">
+                  {parseDayKey(day.date).toLocaleDateString('en-NG', { weekday: 'narrow' })}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="streak-mini-foot">
+            <span>Longest streak</span>
+            <strong>
+              {streak.longest} {streak.longest === 1 ? 'day' : 'days'}
+            </strong>
+          </div>
         </section>
 
-        <aside className="learn-side">
-          <section className="card streak-mini-card">
-            <div className="streak-mini-head">
-              <div>
-                <span className="mini-kicker">
-                  <Flame size={15} /> Current streak
-                </span>
-                <div className="streak-mini-number">
-                  {streak.current} <span>{streak.current === 1 ? 'day' : 'days'}</span>
-                </div>
-              </div>
-              <span className="streak-mini-flame">
-                <Flame size={27} fill="#ff8a4c" />
-              </span>
+        <section className="card today-card">
+          <div className="side-card-head">
+            <div>
+              <span className="mini-kicker">Today&apos;s log</span>
+              <h3>{logsToday.length === 0 ? 'Nothing yet' : `${logsToday.length} note${logsToday.length === 1 ? '' : 's'} saved`}</h3>
             </div>
-            <div className="week-dots on-paper" aria-label="Last seven days">
-              {week.map((day) => (
-                <div className="week-day" key={day.date}>
-                  <span
-                    className={`week-dot ${day.active ? 'active' : ''} ${day.date === today ? 'today' : ''}`}
-                    title={humanDay(day.date)}
-                  >
-                    {day.active ? <Check size={16} strokeWidth={3} /> : parseDayKey(day.date).getDate()}
-                  </span>
-                  <span className="week-name">
-                    {parseDayKey(day.date).toLocaleDateString('en-NG', { weekday: 'narrow' })}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="streak-mini-foot">
-              <span>Longest streak</span>
-              <strong>
-                {streak.longest} {streak.longest === 1 ? 'day' : 'days'}
-              </strong>
-            </div>
-          </section>
+            <span className="count-badge">{logsToday.length}</span>
+          </div>
 
-          <section className="card today-card">
-            <div className="side-card-head">
-              <div>
-                <span className="mini-kicker">Today&apos;s log</span>
-                <h3>{logsToday.length === 0 ? 'Nothing yet' : `${logsToday.length} note${logsToday.length === 1 ? '' : 's'} saved`}</h3>
-              </div>
-              <span className="count-badge">{logsToday.length}</span>
+          {logsToday.length === 0 ? (
+            <div className="side-empty">
+              <img src="/mascots/numi.webp" alt="" loading="lazy" />
+              <p>Your first note today unlocks a topic check. Write a few lines and see what you remember.</p>
             </div>
-
-            {logsToday.length === 0 ? (
-              <div className="side-empty">
-                <img src="/mascots/numi.webp" alt="" loading="lazy" />
-                <p>Your first note today unlocks a topic check. Numi is waiting to quiz you.</p>
-              </div>
-            ) : (
-              <div className="today-list">
-                {logsToday.map((log) => {
-                  const attempt = attemptForLog(log.id);
-                  return (
-                    <div className={`log-entry ${attempt ? 'checked' : ''}`} key={log.id}>
-                      <div className="log-entry-head">
-                        <SubjectChip subject={log.subject} />
-                        <span className={`badge ${attempt ? 'badge-checked' : 'badge-pending'}`}>
-                          {attempt ? (
-                            <>
-                              <CheckCircle2 size={13} /> Checked {attempt.score}/{attempt.total}
-                            </>
-                          ) : (
-                            'Check pending'
-                          )}
-                        </span>
-                      </div>
-                      <h4>{log.topic}</h4>
-                      <p>{log.learned}</p>
-                      {!attempt ? (
-                        <button type="button" className="btn btn-sm btn-primary btn-block" onClick={() => setActiveLog(log)}>
-                          Take topic check <ArrowRight size={16} />
-                        </button>
-                      ) : null}
+          ) : (
+            <div className="today-list">
+              {logsToday.map((log) => {
+                const attempt = attemptForLog(log.id);
+                return (
+                  <div className={`log-entry ${attempt ? 'checked' : ''}`} key={log.id}>
+                    <div className="log-entry-head">
+                      <SubjectChip subject={log.subject} />
+                      <span className={`badge ${attempt ? 'badge-checked' : 'badge-pending'}`}>
+                        {attempt ? (
+                          <>
+                            <CheckCircle2 size={13} /> Checked {attempt.score}/{attempt.total}
+                          </>
+                        ) : (
+                          'Check pending'
+                        )}
+                      </span>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </aside>
+                    <h4>{log.topic}</h4>
+                    <p>{log.learned}</p>
+                    {!attempt ? (
+                      <button type="button" className="btn btn-sm btn-primary btn-block" onClick={() => setActiveLog(log)}>
+                        Take topic check <ArrowRight size={16} />
+                      </button>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
 
       <section className="card topic-tests-card">
@@ -353,7 +362,7 @@ export function Learn() {
             </span>
             <h2>{meta.name} topic tests</h2>
             <p className="topic-tests-intro">
-              Pick a topic and answer up to 10 questions on it. Your score shows as a percentage out of 100%.
+              Pick a topic and answer up to {TOPIC_TEST_LENGTH} questions on it. Your score shows as a percentage out of 100%.
             </p>
           </div>
           <span className="how-time">{meta.topics.length} topics</span>
@@ -362,7 +371,7 @@ export function Learn() {
         <div className="topic-test-grid">
           {meta.topics.map((item) => {
             const count = BANK_BY_TOPIC.get(`${subject}::${item}`)?.length ?? 0;
-            const size = Math.min(count, 10);
+            const size = Math.min(count, TOPIC_TEST_LENGTH);
             return (
               <div className="topic-test-row" key={item}>
                 <div className="topic-test-text">
@@ -398,7 +407,7 @@ export function Learn() {
           <EmptyState
             image="/mascots/koko.webp"
             title="Your journal is waiting for its first entry."
-            text="Log one small idea above. Koko will help you turn it into a topic check and lock in your streak."
+            text="Log one small idea below. Koko will help you turn it into a topic check and lock in your streak."
           />
         ) : (
           <div className="journal-list">
@@ -432,6 +441,85 @@ export function Learn() {
             })}
           </div>
         )}
+      </section>
+
+      <section className="card log-card daily-log-card" id="daily-log">
+        <div className="card-heading mimi-heading">
+          <span className="mini-kicker">
+            <Pencil size={15} /> Daily log
+          </span>
+          <div className="mimi-title-row">
+            <span className="mimi-badge" aria-hidden="true">
+              <MessageCircle size={24} />
+            </span>
+            <div>
+              <h2>Explain what you learned to Mimi in your own words</h2>
+              <p>Mimi is listening. If you can say it simply, you understand it.</p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="log-form" noValidate>
+          <div className="log-context">
+            <span className="field-label">Logging about</span>
+            <div className="log-context-chips">
+              <SubjectChip subject={subject} />
+              <span className="topic-chip">{topic}</span>
+              <button type="button" className="text-link as-button" onClick={scrollToTutorial}>
+                Change
+              </button>
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="label-row">
+              <label htmlFor="learn-note" className="field-label">
+                What did you learn?
+              </label>
+              <span className="field-hint">{learned.trim().length}/500</span>
+            </div>
+            <textarea
+              id="learn-note"
+              className="input textarea"
+              placeholder={`e.g. ${PLACEHOLDERS[subject]}`}
+              value={learned}
+              onChange={(event) => {
+                setLearned(event.target.value);
+                if (error) setError('');
+              }}
+              maxLength={500}
+              rows={5}
+            />
+          </div>
+
+          <div className="form-row">
+            <span className="field-label">How confident do you feel?</span>
+            <div className="confidence-row" role="group" aria-label="Confidence">
+              {CONFIDENCE.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`confidence-btn ${confidence === item.id ? 'selected' : ''}`}
+                  style={confidence === item.id ? { background: item.color } : undefined}
+                  onClick={() => setConfidence(item.id)}
+                  aria-pressed={confidence === item.id}
+                >
+                  <span className="confidence-dot" style={{ background: item.color }} />
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {error ? <p className="form-error" role="alert">{error}</p> : null}
+
+          <button type="submit" className="btn btn-primary btn-lg btn-block">
+            Save &amp; take topic check <ArrowRight size={20} />
+          </button>
+          <p className="form-note">
+            <Flame size={15} /> One log + one topic check = today counts toward your streak.
+          </p>
+        </form>
       </section>
 
       <TopicCheckModal log={activeLog} onClose={() => setActiveLog(null)} />

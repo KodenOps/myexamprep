@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, ChevronRight, RotateCcw, Target } from 'lucide-react';
-import { pickTopicTest, type Question } from '../data/questions';
+import { pickTopicTest, TOPIC_TEST_LENGTH, type Question } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
 import { percent } from '../lib/stats';
 import type { AnswerRecord, SubjectId } from '../types';
@@ -13,8 +13,6 @@ interface TestSession {
   answers: AnswerRecord[];
   phase: 'playing' | 'result';
 }
-
-const TEST_LENGTH = 10;
 
 export function TopicTestModal({
   subject,
@@ -33,7 +31,7 @@ export function TopicTestModal({
       return;
     }
     setSession({
-      questions: pickTopicTest(subject, topic, TEST_LENGTH),
+      questions: pickTopicTest(subject, topic, TOPIC_TEST_LENGTH),
       index: 0,
       selected: null,
       answers: [],
@@ -91,7 +89,7 @@ export function TopicTestModal({
 
   const restart = () => {
     setSession({
-      questions: pickTopicTest(subject, topic, TEST_LENGTH),
+      questions: pickTopicTest(subject, topic, TOPIC_TEST_LENGTH),
       index: 0,
       selected: null,
       answers: [],

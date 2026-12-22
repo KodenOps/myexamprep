@@ -61,13 +61,33 @@ export function pickTopicQuestions(subject: SubjectId, topic: string, count = 5,
   return shuffle([...topicPool, ...sampleQuestions(rest, count - topicPool.length, rng)], rng);
 }
 
+export const TOPIC_TEST_LENGTH = 20;
+
+export const FLASHCARD_SECONDS = { mathematics: 40, other: 20 } as const;
+
 /**
  * Pick a topic test: up to `count` questions from one topic only.
  * If the topic has fewer than `count` questions, return all of them.
  */
-export function pickTopicTest(subject: SubjectId, topic: string, count = 10, rng: () => number = Math.random): Question[] {
+export function pickTopicTest(subject: SubjectId, topic: string, count = TOPIC_TEST_LENGTH, rng: () => number = Math.random): Question[] {
   const topicPool = BANK_BY_TOPIC.get(`${subject}::${topic}`) ?? [];
   return sampleQuestions(topicPool, count, rng);
+}
+
+/** Pick one random question for a flashcard. Never repeats the current card if another exists. */
+export function pickFlashcardQuestion(
+  subjects: readonly SubjectId[],
+  excludeId?: string,
+  rng: () => number = Math.random,
+): Question {
+  const pool = QUESTION_BANK.filter((question) => subjects.includes(question.subject) && question.id !== excludeId);
+  const source = pool.length > 0 ? pool : QUESTION_BANK;
+  return source[Math.floor(rng() * source.length)];
+}
+
+/** Seconds allowed for a flashcard: 40 for Mathematics, 20 for other subjects. */
+export function flashcardSeconds(subject: SubjectId): number {
+  return subject === 'mathematics' ? FLASHCARD_SECONDS.mathematics : FLASHCARD_SECONDS.other;
 }
 
 /** Build the 10-question daily quiz across the user's four subjects (3 + 3 + 2 + 2). */

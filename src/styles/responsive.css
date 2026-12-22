@@ -44,6 +44,10 @@
     align-items: start;
   }
 
+  .learn-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .exam-side {
     position: fixed;
     top: 0;
@@ -165,8 +169,8 @@
     left: 10px;
     z-index: 45;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
     padding: 7px;
     border: 2px solid var(--ink);
     border-radius: 23px;
@@ -404,8 +408,39 @@
   .calendar-card,
   .mastery-card,
   .log-card,
-  .journal-card {
+  .journal-card,
+  .learn-tutorial-card,
+  .topic-tests-card {
     padding: 17px 15px;
+  }
+
+  .learn-overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    width: 100%;
+  }
+
+  .learn-overview > * {
+    width: 100%;
+  }
+
+  .learn-page,
+  .learn-page .card {
+    width: 100%;
+    max-width: none;
+  }
+
+  .tutorial-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tutorial-actions .btn {
+    width: 100%;
+  }
+
+  .video-frame {
+    border-radius: 16px;
   }
 
   .recent-date {
@@ -429,6 +464,13 @@
 
   .learn-side {
     display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .learn-side > * {
+    width: 100%;
   }
 
   .subject-tabs {

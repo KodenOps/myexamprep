@@ -54,6 +54,7 @@ function freshState(): AppState {
     topicAttempts: [],
     examAttempts: [],
     quizAttempts: [],
+    flashcards: { answered: 0, highScore: 0 },
   };
 }
 
@@ -78,6 +79,10 @@ function readLocalState(): AppState {
       examAttempts: Array.isArray(parsed.examAttempts) ? parsed.examAttempts : [],
       quizAttempts: Array.isArray(parsed.quizAttempts) ? parsed.quizAttempts : [],
       quizPromptDate: typeof parsed.quizPromptDate === 'string' ? parsed.quizPromptDate : undefined,
+      flashcards: {
+        answered: Number.isFinite(Number(parsed.flashcards?.answered)) ? Math.max(0, Math.floor(Number(parsed.flashcards?.answered))) : 0,
+        highScore: Number.isFinite(Number(parsed.flashcards?.highScore)) ? Math.max(0, Math.floor(Number(parsed.flashcards?.highScore))) : 0,
+      },
     };
   } catch {
     return base;
@@ -137,6 +142,7 @@ interface AppContextValue {
   }) => TopicAttempt;
   recordExamAttempt: (subjects: SubjectSelection, answers: AnswerRecord[], durationSeconds: number) => ExamAttempt;
   recordQuizAttempt: (answers: AnswerRecord[]) => DailyQuizAttempt;
+  recordFlashcardAnswer: (input: { sessionScore?: number }) => void;
   markQuizPrompted: (date: string) => void;
 }
 
@@ -343,6 +349,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
+  const recordFlashcardAnswer = useCallback(
+    (input: { sessionScore?: number }) => {
+      const current = stateRef.current;
+      applyState({
+        ...current,
+        flashcards: {
+          answered: current.flashcards.answered + 1,
+          highScore: Math.max(current.flashcards.highScore, input.sessionScore ?? 0),
+        },
+      });
+    },
+    [applyState],
+  );
+
   const markQuizPrompted = useCallback(
     (date: string) => {
       if (stateRef.current.quizPromptDate === date) return;
@@ -360,6 +380,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       recordTopicAttempt,
       recordExamAttempt,
       recordQuizAttempt,
+      recordFlashcardAnswer,
       markQuizPrompted,
     }),
     [
@@ -370,6 +391,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       recordTopicAttempt,
       recordExamAttempt,
       recordQuizAttempt,
+      recordFlashcardAnswer,
       markQuizPrompted,
     ],
   );

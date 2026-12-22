@@ -8,6 +8,7 @@ import { Learn } from './pages/Learn';
 import { Onboarding } from './pages/Onboarding';
 import { Progress } from './pages/Progress';
 import { Guidelines } from './pages/Guidelines';
+import { Flashcards } from './pages/Flashcards';
 
 function AppRoutes() {
   const { state } = useApp();
@@ -21,6 +22,7 @@ function AppRoutes() {
       <Route element={<AppShell />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/learn" element={<Learn />} />
+        <Route path="/flashcards" element={<Flashcards />} />
         <Route path="/exam" element={<Exam />} />
         <Route path="/exam/results/:attemptId" element={<ExamResult />} />
         <Route path="/guidelines" element={<Guidelines />} />

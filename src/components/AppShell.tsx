@@ -8,6 +8,7 @@ import {
   Flame,
   Home,
   BookMarked,
+  Layers,
   Settings,
   Timer,
   Zap,
@@ -17,7 +18,8 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import { overallStats } from '../lib/stats';
 import { useApp } from '../store/AppStore';
 import { DailyQuizModal } from './DailyQuizModal';
-import { InstallButton } from './InstallButton';
+import { FlashcardPopup } from './FlashcardPopup';
+import { InstallButton, InstallPrompt } from './InstallButton';
 import { ProfileModal } from './ProfileModal';
 import { Avatar } from './ui';
 
@@ -29,6 +31,7 @@ export interface ShellContext {
 const NAV = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/learn', label: 'Learn', icon: BookOpen },
+  { to: '/flashcards', label: 'Flashcards', icon: Layers },
   { to: '/exam', label: 'Mock Exam', icon: Timer },
   { to: '/guidelines', label: 'Guidelines & Syllabus', icon: BookMarked },
   { to: '/progress', label: 'Progress', icon: BarChart3 },
@@ -145,6 +148,7 @@ export function AppShell() {
             <Link to="/progress" className="mobile-streak" aria-label={`${stats.streak} day streak`}>
               <Flame size={17} fill="#ff8a4c" /> {stats.streak}
             </Link>
+            <InstallButton compact />
             <button type="button" className="avatar-btn" onClick={() => setProfileOpen(true)} aria-label="Edit profile">
               <Avatar id={profile.avatar} size={38} />
             </button>
@@ -165,13 +169,23 @@ export function AppShell() {
             className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
           >
             <item.icon size={21} strokeWidth={2.4} />
-            <span>{item.label === 'Mock Exam' ? 'Exam' : item.label === 'Guidelines & Syllabus' ? 'Syllabus' : item.label}</span>
+            <span>
+              {item.label === 'Mock Exam'
+                ? 'Exam'
+                : item.label === 'Guidelines & Syllabus'
+                  ? 'Syllabus'
+                  : item.label === 'Flashcards'
+                    ? 'Cards'
+                    : item.label}
+            </span>
           </NavLink>
         ))}
       </nav>
 
       <DailyQuizModal open={quizOpen} onClose={() => setQuizOpen(false)} />
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <FlashcardPopup />
+      <InstallPrompt />
     </div>
   );
 }
