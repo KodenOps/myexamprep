@@ -121,14 +121,8 @@ export function preloadGameOverSounds() {
   events.forEach((event) => window.addEventListener(event, unlockReady, { capture: true, passive: true }));
 }
 
-/** Play a random game over sound. Call this in the same action that opens the popup. */
-export function playGameOverSound() {
-  if (!tracks) preloadGameOverSounds();
-  if (!tracks || tracks.length === 0) return;
-
-  const track = tracks[nextTrackIndex()];
+function playTrack(track: Track | undefined) {
   if (!track || !track.ready) return;
-
   stopAll();
   try {
     track.audio.muted = false;
@@ -138,4 +132,17 @@ export function playGameOverSound() {
   } catch {
     // Sound is a nice extra. The game still works when audio is blocked.
   }
+}
+
+/** Play a random game over sound. Call this in the same action that opens the popup. */
+export function playGameOverSound() {
+  if (!tracks) preloadGameOverSounds();
+  if (!tracks || tracks.length === 0) return;
+  playTrack(tracks[nextTrackIndex()]);
+}
+
+/** Play the Eweeh sound from local data. Used for each miss in a topic test. */
+export function playEweehSound() {
+  if (!tracks) preloadGameOverSounds();
+  playTrack(tracks?.[0]);
 }

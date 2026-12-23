@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, ChevronRight, RotateCcw, Target } from 'lucide-react';
 import { pickTopicTest, TOPIC_TEST_LENGTH, type Question } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
+import { playEweehSound } from '../lib/sound';
 import { percent } from '../lib/stats';
 import type { AnswerRecord, SubjectId } from '../types';
 import { QuestionImage } from './QuestionImage';
@@ -72,10 +73,12 @@ export function TopicTestModal({
 
   const selectOption = (optionIndex: number) => {
     if (phase !== 'playing' || selected !== null) return;
+    const correct = optionIndex === question.answer;
+    if (!correct) playEweehSound();
     setSession({
       ...session,
       selected: optionIndex,
-      answers: [...answers, { questionId: question.id, selected: optionIndex, correct: optionIndex === question.answer }],
+      answers: [...answers, { questionId: question.id, selected: optionIndex, correct }],
     });
   };
 
