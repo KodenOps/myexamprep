@@ -1,5 +1,6 @@
 import type { Question, StaticRow } from './types';
 import { makeQuestion } from './helpers';
+import { jambMathematicsRows } from './mathematics-jamb';
 
 const rows: StaticRow[] = [
   // Number & Numeration
@@ -97,6 +98,9 @@ const rows: StaticRow[] = [
 
   // Diagram questions. Keep new rows at the end so the IDs of existing questions do not change.
   ['Trigonometry', 'In the right-angled triangle shown, angle θ is 30° and the hypotenuse is 10 cm. Find the length of the side opposite θ (x).', '5 cm', '5√3 cm', '10√3 cm', '8.66 cm', 'sin θ = opposite / hypotenuse, so sin 30° = x / 10. Then x = 10 × 1/2 = 5 cm.', '/questions/trig-right-triangle.svg', 'A right-angled triangle with angle theta of 30 degrees, a hypotenuse of 10 cm and the side opposite theta marked x.'],
+
+  // JAMB past-paper rows. Keep these last so earlier question IDs do not change.
+  ...jambMathematicsRows,
 ];
 
 export const mathematicsQuestions: Question[] = rows.map(([topic, prompt, correct, w1, w2, w3, explanation, image, imageAlt], index) =>
