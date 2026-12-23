@@ -35,6 +35,8 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
+        // index.html is not cached, so do not bind a navigation fallback to it.
+        navigateFallback: null,
       },
     }),
   ],
