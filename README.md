@@ -10,12 +10,12 @@
 
 - **Daily streaks** — a day counts only when you log something you learned **and** finish its 5-question topic check on the same day. Home shows today's two-step mission, a 7-day strip and a 5-week calendar.
 - **Full mock exam** — 4 subjects (Use of English is compulsory), **60 questions per subject = 240 questions**, 120 minutes, question map, flagging, auto-submit when time runs out, and detailed answer review. Each subject is scaled to 100 and added to a **/400 practice estimate**.
-- **Anonymous identity** — no sign-up. Pick a username and avatar. A random device key (localStorage), a SHA-256 browser fingerprint and a SHA-256 hash of the public IP identify the learner; raw values are never stored.
+- **Anonymous identity** — no sign-up. Pick a username and avatar. A random device key (localStorage), a SHA-256 browser fingerprint and a SHA-256 hash of the public IP link the learner to their Supabase data; raw values are never stored.
 - **Daily Spark pop-up** — 10 questions across the learner's 4 subjects, shown once per day on Home, with instant feedback and a recorded score.
 - **Topic tests** — a section on Learn lists every topic of the selected subject. Each test asks up to 10 questions from that topic only and ends with a score out of 100%. If a topic has fewer than 10 questions, the test uses all of them.
 - **Guidelines & Syllabus** — the exam rules plus the full 2027 JAMB topic list for Use of English, Biology, Chemistry and Physics, in-app and free. Each subject has a one-tap PDF download.
 - **Progress page** — streak calendar, subject mastery, mock exam history, Daily Spark history and topic-check history.
-- **PWA** — installable, offline-ready service worker, manifest, maskable icons and bundled fonts.
+- **PWA** — installable service worker that caches only stable assets, manifest, maskable icons and bundled fonts.
 - **857-question bank** across 8 subjects: English (92), Mathematics (69), Physics (173), Chemistry (133), Biology (155), Economics (77), Government (77), Literature in English (81). English, Biology, Chemistry and Physics follow the 2027 JAMB syllabi; Mathematics, Economics, Government and Literature remain general JAMB practice.
 
 ### The crew
@@ -29,7 +29,7 @@ Koko (English parrot), Numi (Maths robot), Newton (Physics fox), Kemi (Chemistry
 - **Vite 8** + **React 19** + **TypeScript**
 - **React Router** for pages
 - **lucide-react** icons
-- **@supabase/supabase-js** for optional Postgres sync
+- **@supabase/supabase-js** for all user data in Supabase Postgres
 - **vite-plugin-pwa** (Workbox) for the service worker and manifest
 - `pdf-lib` + `sharp` used only by the asset build script
 - Fonts bundled with `@fontsource-variable` (Fredoka and Nunito)
@@ -45,7 +45,7 @@ npm run build     # typecheck + production build to dist/
 npm run preview   # serve the production build on http://127.0.0.1:4173
 ```
 
-The app works fully **without any backend** — progress is saved in `localStorage` under `myexamprep:state:v1`.
+The app stores all user data in Supabase Postgres. Run [`supabase/schema.sql`](supabase/schema.sql), add the two Supabase values below to `.env`, then start the app:
 
 ### Scripts
 
@@ -79,7 +79,7 @@ src/
     subjects.ts     Subjects, mascots, constants
   lib/              Date/streak, device identity, stats, Supabase, sync
   pages/            Onboarding, Home, Learn, Exam, ExamResult, Guidelines, Progress
-  store/            AppStore (local-first state + cloud sync queue)
+  store/            AppStore (loads and saves all user data through Supabase)
   styles/           Design system and page styles
 supabase/
   schema.sql        Tables, RLS policies and grants for device-scoped sync
@@ -104,20 +104,20 @@ supabase/
 
 ---
 
-## Anonymous identity and optional Supabase sync
+## Anonymous identity and Supabase data
 
 ### On-device identity
 
-1. **Device key** — `crypto.randomUUID()` stored in localStorage (`myexamprep:device-key:v1`) and sent as the `x-device-key` header.
+1. **Device key** — `crypto.randomUUID()` stored in localStorage (`myexamprep:device-key:v1`) and sent as the `x-device-key` header. This is the only value kept in browser storage.
 2. **Browser fingerprint** — SHA-256 of non-identifying browser traits (user agent, language, platform, CPU/memory hints, screen, time zone). Only the hash is kept.
-3. **IP hash** — the public IP is read from `https://api.ipify.org` and immediately hashed with SHA-256. The raw IP is never stored. If the lookup fails or times out (4.5 s), sync still works with the device key and fingerprint.
+3. **IP hash** — the public IP is read from `https://api.ipify.org` and immediately hashed with SHA-256. The raw IP is never stored. If the lookup fails or times out (4.5 s), the app still works with the device key and fingerprint.
 
-### Enabling Postgres (Supabase)
+### Setting up Postgres (Supabase)
 
-Sync is optional. To turn it on:
+Supabase is required. All user data lives in the database: profile, theme choice, install prompt choice, quiz prompt date, learning logs, topic checks, mock exams, Daily Sparks and flashcard sessions.
 
 1. Create a free Supabase project.
-2. Open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql). It creates `profiles`, `learning_logs`, `topic_attempts`, `exam_attempts`, `daily_quiz_attempts`, plus row-level security so a device can only read and write rows where `device_key` matches its `x-device-key` header.
+2. Open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql). It creates `profiles`, `learning_logs`, `topic_attempts`, `exam_attempts`, `daily_quiz_attempts`, and `flashcard_sessions`, plus row-level security so a device can only read and write rows where `device_key` matches its `x-device-key` header. Run the script again after schema updates.
 3. Copy `.env.example` to `.env` and fill in:
 
 ```bash
@@ -125,11 +125,9 @@ VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
 
-4. Restart the dev server or rebuild.
+4. Restart the dev server or rebuild. Add the same two values to the deployment environment (for example, Vercel project settings).
 
-When configured, `AppStore` pulls the device's cloud snapshot on load, merges records by `id`, and pushes changes with debounced idempotent upserts. If the cloud request fails, progress stays safe locally and the sidebar shows "Saved locally".
-
-> Without the two env values, the app runs **local-only**. Cloud sync code and schema are included, but a live Supabase project was not connected in this build, so sync has not been tested against a real database.
+On load, `AppStore` reads the profile and records for this device from Supabase. Each change writes to the database before the screen shows it as saved. If a request fails, the screen shows an error and lets the user try again. No user data is stored in localStorage or the service worker cache.
 
 > The schema uses the public anon key with device-scoped RLS. It is meant for low-stakes learning records, not for sensitive data or real authentication.
 
@@ -145,17 +143,18 @@ When configured, `AppStore` pulls the device's cloud snapshot on load, merges re
 
 - `vite-plugin-pwa` generates `sw.js` and `manifest.webmanifest` at build time with `registerType: 'autoUpdate'`.
 - The manifest sets standalone display, the purple `#6c4cf1` theme colour, cream background and 192/512/maskable icons.
-- Workbox precaches the app shell, fonts, mascots and icons, with SPA navigation fallback to `index.html`.
+- Workbox precaches only stable assets: icons, mascots, sounds and fonts. App HTML, JavaScript and CSS (including the question bank), syllabus PDFs and user data are not cached, so new deployments load from the network.
+- `vercel.json` rewrites app routes to `/index.html` for deep links such as `/exam/results/:id`.
 - The sidebar shows an **Install app** button when the browser fires `beforeinstallprompt`.
-- Serve the built `dist/` over HTTPS (or localhost) for installability and service-worker registration. On static hosts, rewrite unknown routes to `/index.html` for deep links such as `/exam/results/:id`.
+- Serve the built `dist/` over HTTPS (or localhost) for installability and service-worker registration.
 
 ---
 
 ## Notes
 
 - The target audience is not labelled anywhere inside the app. The tone, illustrations and interactions are designed to feel friendly and game-like for secondary-school and university-entry learners.
-- Daily quiz pop-up logic: a fresh 10-question Spark opens on Home once per local day until it has been completed or dismissed; it can be replayed any time from the sidebar, Home or Progress.
-- Records are capped locally (250 learning logs, 200 topic checks, 30 mock exams, 120 quizzes) to keep storage small.
+- Daily quiz pop-up logic: a fresh 10-question Spark opens on Home once per local day until it has been completed or dismissed; the prompt date is stored in the profile. It can be replayed any time from the sidebar, Home or Progress.
+- The database keeps all records. The app loads the latest 250 learning logs, 200 topic checks, 30 mock exams, 120 quizzes and 50 flashcard sessions into view.
 
 ---
 

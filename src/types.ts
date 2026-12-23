@@ -10,12 +10,16 @@ export type SubjectId =
 
 export type AvatarId = 'koko' | 'numi' | 'newton' | 'kemi' | 'bibi' | 'moni' | 'zuri' | 'tobi';
 
+export type Theme = 'light' | 'dark';
+
 export type SubjectSelection = [SubjectId, SubjectId, SubjectId, SubjectId];
 
 export interface Profile {
   username: string;
   avatar: AvatarId;
   subjects: SubjectSelection;
+  theme: Theme | null;
+  installPromptDismissed: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -98,7 +102,7 @@ export interface DeviceProfile {
   key: string;
   fingerprint: string | null;
   ipHash: string | null;
-  syncState: 'local' | 'syncing' | 'synced' | 'error';
+  syncState: 'syncing' | 'synced' | 'error';
   lastSyncedAt: string | null;
 }
 

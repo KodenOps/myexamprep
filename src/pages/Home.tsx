@@ -50,7 +50,7 @@ export function HomePage() {
     if (todayQuizAttempts.length > 0) return;
     if (state.quizPromptDate === today) return;
     const timer = window.setTimeout(() => {
-      markQuizPrompted(today);
+      void markQuizPrompted(today).catch((error) => console.warn('Could not save quiz prompt state.', error));
       openQuiz();
     }, 950);
     return () => window.clearTimeout(timer);

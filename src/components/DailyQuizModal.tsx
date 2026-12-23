@@ -22,9 +22,13 @@ export function DailyQuizModal({ open, onClose }: { open: boolean; onClose: () =
   const profile = state.profile;
   const [session, setSession] = useState<QuizSession | null>(null);
   const finishingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     finishingRef.current = false;
+    setSaving(false);
+    setError('');
     if (!open || !profile) {
       setSession(null);
       return;
@@ -57,13 +61,22 @@ export function DailyQuizModal({ open, onClose }: { open: boolean; onClose: () =
     });
   };
 
-  const next = () => {
-    if (selected === null) return;
+  const next = async () => {
+    if (selected === null || saving) return;
     if (index >= questions.length - 1) {
       if (finishingRef.current) return;
       finishingRef.current = true;
-      const attempt = recordQuizAttempt(answers);
-      setSession({ ...session, phase: 'result', result: attempt });
+      setSaving(true);
+      setError('');
+      try {
+        const attempt = await recordQuizAttempt(answers);
+        setSession({ ...session, phase: 'result', result: attempt });
+      } catch (saveError) {
+        finishingRef.current = false;
+        setError(saveError instanceof Error ? saveError.message : 'Could not save your Daily Spark. Try again.');
+      } finally {
+        setSaving(false);
+      }
       return;
     }
     setSession({ ...session, index: index + 1, selected: null });
@@ -192,6 +205,7 @@ export function DailyQuizModal({ open, onClose }: { open: boolean; onClose: () =
             </div>
           </div>
         ) : null}
+        {error ? <p className="form-error" role="alert">{error}</p> : null}
       </div>
       <div className="modal-foot">
         <span className="foot-hint">
@@ -199,9 +213,8 @@ export function DailyQuizModal({ open, onClose }: { open: boolean; onClose: () =
             ? 'Pick the option that fits best.'
             : 'Read the explanation. It will help it stick.'}
         </span>
-        <button type="button" className="btn btn-primary" onClick={next} disabled={selected === null}>
-          {index === questions.length - 1 ? 'See my Spark score' : 'Next question'}
-          {index === questions.length - 1 ? <Zap size={17} /> : <ChevronRight size={18} />}
+        <button type="button" className="btn btn-primary" onClick={() => void next()} disabled={selected === null || saving}>
+          {saving ? 'Saving…' : <>{index === questions.length - 1 ? 'See my Spark score' : 'Next question'}{index === questions.length - 1 ? <Zap size={17} /> : <ChevronRight size={18} />}</>}
         </button>
       </div>
     </Modal>

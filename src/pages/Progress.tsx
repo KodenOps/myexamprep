@@ -62,7 +62,7 @@ export function Progress() {
         <div>
           <span className="eyebrow">Your progress</span>
           <h1>Look how far you&apos;ve come.</h1>
-          <p>Every streak, topic check, Daily Spark and mock exam is saved here, on this device.</p>
+          <p>Every streak, topic check, Daily Spark and mock exam is saved to your profile.</p>
         </div>
       </header>
 

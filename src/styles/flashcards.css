@@ -77,6 +77,30 @@
   width: min(100%, 680px);
 }
 
+.flashcards-save-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.flashcards-save-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--red);
+  border-radius: 16px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .flashcard-card {
   position: relative;
   overflow: hidden;

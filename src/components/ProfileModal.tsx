@@ -18,6 +18,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
   const [avatar, setAvatar] = useState<AvatarId>('koko');
   const [picked, setPicked] = useState<SubjectId[]>([]);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open || !profile) return;
@@ -25,6 +26,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
     setAvatar(profile.avatar);
     setPicked(profile.subjects.filter((subject) => subject !== 'english'));
     setError('');
+    setSaving(false);
   }, [open, profile]);
 
   if (!profile) return null;
@@ -41,7 +43,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
     });
   };
 
-  const save = () => {
+  const save = async () => {
     const cleanName = username.trim();
     if (!NAME_RE.test(cleanName)) {
       setError('Use 3 to 18 letters, numbers or underscores for your username.');
@@ -51,23 +53,29 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
       setError('Pick exactly 3 subjects. English is always included.');
       return;
     }
-    updateProfile({
-      username: cleanName,
-      avatar,
-      subjects: ['english', ...picked] as SubjectSelection,
-    });
-    onClose();
+    setSaving(true);
+    setError('');
+    try {
+      await updateProfile({
+        username: cleanName,
+        avatar,
+        subjects: ['english', ...picked] as SubjectSelection,
+      });
+      onClose();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Could not save your profile. Try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const syncLabel = !isSupabaseConfigured
-    ? 'Saved on this device'
+    ? 'Database not set up'
     : state.device.syncState === 'synced'
       ? 'Synced to cloud'
       : state.device.syncState === 'syncing'
-        ? 'Syncing…'
-        : state.device.syncState === 'error'
-          ? 'Cloud sync issue — saved locally'
-          : 'Cloud sync ready';
+        ? 'Saving…'
+        : 'Save failed — try again';
 
   return (
     <Modal open={open} onClose={onClose} size="lg" label="Edit your profile">
@@ -189,19 +197,19 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
           <div>
             <strong>{syncLabel}</strong>
             <p>
-              Device ID: <code>{shortDeviceCode(state.device.key)}</code>. Your progress follows this device and browser.
-              Logging in is not needed.
+              Device ID: <code>{shortDeviceCode(state.device.key)}</code>. Your progress is stored in the cloud and linked
+              to this device and browser. Logging in is not needed.
             </p>
             {state.device.syncState === 'syncing' ? <RefreshCw size={14} className="spin" aria-hidden="true" /> : null}
           </div>
         </div>
       </div>
       <div className="modal-foot">
-        <button type="button" className="btn btn-paper" onClick={onClose}>
+        <button type="button" className="btn btn-paper" onClick={onClose} disabled={saving}>
           Cancel
         </button>
-        <button type="button" className="btn btn-primary" onClick={save}>
-          Save profile
+        <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={saving}>
+          {saving ? 'Saving…' : 'Save profile'}
         </button>
       </div>
     </Modal>

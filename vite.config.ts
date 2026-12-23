@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: null,
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icons/*.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'MyExamPrep — JAMB Prep That Feels Like Play',
         short_name: 'MyExamPrep',
@@ -28,9 +28,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,jpg,jpeg,wav,mp3,pdf,woff2}'],
+        // Only cache stable assets that rarely change between deployments.
+        // App code, HTML, question data, syllabus PDFs and user data are not cached.
+        globPatterns: ['icons/**/*.png', 'mascots/**/*.webp', 'sounds/**/*.wav', 'assets/*.woff2'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-        navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,

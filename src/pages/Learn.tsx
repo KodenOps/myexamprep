@@ -61,6 +61,7 @@ export function Learn() {
   const [learned, setLearned] = useState('');
   const [confidence, setConfidence] = useState<LearningLog['confidence']>('okay');
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [activeLog, setActiveLog] = useState<LearningLog | null>(null);
   const [testTopic, setTestTopic] = useState<string | null>(null);
   const autoOpenedRef = useRef(false);
@@ -113,7 +114,7 @@ export function Learn() {
     window.setTimeout(() => document.getElementById('learn-topic')?.focus(), 350);
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const text = learned.trim();
     if (text.length < 10) {
@@ -124,11 +125,18 @@ export function Learn() {
       setError('Choose a topic from the list.');
       return;
     }
-    const log = addLearningLog({ subject, topic, learned: text, confidence });
-    setLearned('');
+    setSaving(true);
     setError('');
-    setConfidence('okay');
-    setActiveLog(log);
+    try {
+      const log = await addLearningLog({ subject, topic, learned: text, confidence });
+      setLearned('');
+      setConfidence('okay');
+      setActiveLog(log);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Could not save your note. Try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const missionDone = (mission.logDone ? 1 : 0) + (mission.checkDone ? 1 : 0);
@@ -453,7 +461,7 @@ export function Learn() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="log-form" noValidate>
+        <form onSubmit={(event) => void handleSubmit(event)} className="log-form" noValidate>
           <div className="log-context">
             <span className="field-label">Logging about</span>
             <div className="log-context-chips">
@@ -507,8 +515,8 @@ export function Learn() {
 
           {error ? <p className="form-error" role="alert">{error}</p> : null}
 
-          <button type="submit" className="btn btn-primary btn-lg btn-block">
-            Save &amp; take topic check <ArrowRight size={20} />
+          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={saving}>
+            {saving ? 'Saving…' : <>Save &amp; take topic check <ArrowRight size={20} /></>}
           </button>
           <p className="form-note">
             <Flame size={15} /> One log + one topic check = today counts toward your streak.

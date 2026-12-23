@@ -22,10 +22,14 @@ export function TopicCheckModal({ log, onClose }: { log: LearningLog | null; onC
   const { recordTopicAttempt } = useApp();
   const [session, setSession] = useState<CheckSession | null>(null);
   const finishingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
   const logId = log?.id;
 
   useEffect(() => {
     finishingRef.current = false;
+    setSaving(false);
+    setError('');
     if (!log) {
       setSession(null);
       return;
@@ -59,20 +63,29 @@ export function TopicCheckModal({ log, onClose }: { log: LearningLog | null; onC
     });
   };
 
-  const next = () => {
-    if (selected === null) return;
+  const next = async () => {
+    if (selected === null || saving) return;
     if (index >= questions.length - 1) {
       if (finishingRef.current) return;
       finishingRef.current = true;
+      setSaving(true);
+      setError('');
       const score = answers.filter((answer) => answer.correct).length;
-      const attempt = recordTopicAttempt({
-        logId: log.id,
-        subject: log.subject,
-        topic: log.topic,
-        answers,
-        score,
-      });
-      setSession({ ...session, phase: 'result', result: attempt });
+      try {
+        const attempt = await recordTopicAttempt({
+          logId: log.id,
+          subject: log.subject,
+          topic: log.topic,
+          answers,
+          score,
+        });
+        setSession({ ...session, phase: 'result', result: attempt });
+      } catch (saveError) {
+        finishingRef.current = false;
+        setError(saveError instanceof Error ? saveError.message : 'Could not save your topic check. Try again.');
+      } finally {
+        setSaving(false);
+      }
       return;
     }
     setSession({ ...session, index: index + 1, selected: null });
@@ -203,6 +216,7 @@ export function TopicCheckModal({ log, onClose }: { log: LearningLog | null; onC
             </div>
           </div>
         ) : null}
+        {error ? <p className="form-error" role="alert">{error}</p> : null}
       </div>
       <div className="modal-foot">
         <span className="foot-hint">
@@ -210,9 +224,8 @@ export function TopicCheckModal({ log, onClose }: { log: LearningLog | null; onC
             ? `Show ${meta.mascotName} what you remember about ${log.topic}.`
             : 'The check is saved when you finish all 5 questions.'}
         </span>
-        <button type="button" className="btn btn-primary" onClick={next} disabled={selected === null}>
-          {index === questions.length - 1 ? 'Finish check' : 'Next question'}
-          {index === questions.length - 1 ? <CheckCircle2 size={17} /> : <ChevronRight size={18} />}
+        <button type="button" className="btn btn-primary" onClick={() => void next()} disabled={selected === null || saving}>
+          {saving ? 'Saving…' : <>{index === questions.length - 1 ? 'Finish check' : 'Next question'}{index === questions.length - 1 ? <CheckCircle2 size={17} /> : <ChevronRight size={18} />}</>}
         </button>
       </div>
     </Modal>

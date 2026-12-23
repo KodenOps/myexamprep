@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, Share } from 'lucide-react';
+import { useApp } from '../store/AppStore';
 import { Modal, ModalHead } from './ui';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -108,7 +109,7 @@ function InstallHelp({ open, onClose, isIOS }: { open: boolean; onClose: () => v
         )}
       </div>
       <div className="modal-foot">
-        <span className="foot-hint">Works offline too.</span>
+        <span className="foot-hint">Opens from your home screen.</span>
         <button type="button" className="btn btn-primary" onClick={onClose}>
           Got it
         </button>
@@ -163,35 +164,26 @@ export function InstallButton({ full = false, compact = false }: { full?: boolea
   );
 }
 
-const INSTALL_PROMPT_KEY = 'myexamprep:install-prompt-dismissed';
-
 export function InstallPrompt() {
+  const { state, dismissInstallPrompt } = useApp();
   const { canInstall, installed, isIOS, promptInstall } = usePwaInstall();
   const [open, setOpen] = useState(false);
+  const dismissed = Boolean(state.profile?.installPromptDismissed);
 
   useEffect(() => {
-    if (installed || (!canInstall && !isIOS) || typeof window === 'undefined') return;
-    try {
-      if (window.localStorage.getItem(INSTALL_PROMPT_KEY)) return;
-    } catch {
-      // Ignore blocked storage.
-    }
+    if (installed || dismissed || (!canInstall && !isIOS) || typeof window === 'undefined') return;
     const timer = window.setTimeout(() => {
       if (document.querySelector('.modal-backdrop')) return;
       setOpen(true);
     }, 7000);
     return () => window.clearTimeout(timer);
-  }, [canInstall, installed, isIOS]);
+  }, [canInstall, dismissed, installed, isIOS]);
 
   if (!open) return null;
 
   const dismiss = () => {
-    try {
-      window.localStorage.setItem(INSTALL_PROMPT_KEY, '1');
-    } catch {
-      // Ignore blocked storage.
-    }
     setOpen(false);
+    void dismissInstallPrompt().catch((error) => console.warn('Could not save install prompt choice.', error));
   };
 
   const install = async () => {
@@ -213,7 +205,7 @@ export function InstallPrompt() {
       />
       <div className="modal-body install-prompt-body">
         <p>
-          Install the app to open it from your home screen, keep your progress close and use it offline.
+          Install the app to open it from your home screen and keep it one tap away.
         </p>
         {isIOS && !canInstall ? (
           <div className="install-steps">
@@ -232,7 +224,7 @@ export function InstallPrompt() {
         ) : null}
       </div>
       <div className="modal-foot">
-        <span className="foot-hint">Works offline too.</span>
+        <span className="foot-hint">Opens from your home screen.</span>
         {canInstall ? (
           <button type="button" className="btn btn-primary" onClick={() => void install()}>
             <Download size={16} /> Install app

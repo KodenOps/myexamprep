@@ -37,6 +37,7 @@ export function Onboarding() {
   const [avatar, setAvatar] = useState<AvatarId>('koko');
   const [picked, setPicked] = useState<SubjectId[]>([]);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -66,17 +67,25 @@ export function Onboarding() {
     });
   };
 
-  const finish = () => {
+  const finish = async () => {
     if (picked.length !== 3) {
       setError('Pick exactly 3 subjects besides English.');
       return;
     }
-    createProfile({
-      username,
-      avatar,
-      subjects: ['english', ...picked] as SubjectSelection,
-    });
-    navigate('/');
+    setSaving(true);
+    setError('');
+    try {
+      await createProfile({
+        username,
+        avatar,
+        subjects: ['english', ...picked] as SubjectSelection,
+      });
+      navigate('/');
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Could not save your profile. Try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const brand = (
@@ -129,7 +138,7 @@ export function Onboarding() {
               <span className="hero-cta-note">
                 No password. No sign-up.
                 <br />
-                Your prep lives on this device.
+                Your progress is saved to your profile.
               </span>
             </div>
           </div>
@@ -345,8 +354,8 @@ export function Onboarding() {
               <button type="button" className="btn btn-paper" onClick={() => { setStep(1); setError(''); }}>
                 <ArrowLeft size={18} /> Back
               </button>
-              <button type="button" className="btn btn-primary btn-lg" onClick={finish} disabled={picked.length !== 3}>
-                Enter my prep pad <Sparkles size={19} />
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => void finish()} disabled={picked.length !== 3 || saving}>
+                {saving ? 'Saving…' : <>Enter my prep pad <Sparkles size={19} /></>}
               </button>
             </div>
           </div>

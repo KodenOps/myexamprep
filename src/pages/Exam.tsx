@@ -45,9 +45,9 @@ export function Exam() {
   };
 
   const finishExam = useCallback(
-    (answers: AnswerRecord[], durationSeconds: number) => {
+    async (answers: AnswerRecord[], durationSeconds: number) => {
       if (!session) return;
-      const attempt = recordExamAttempt(session.subjects, answers, durationSeconds);
+      const attempt = await recordExamAttempt(session.subjects, answers, durationSeconds);
       navigate(`/exam/results/${attempt.id}`);
     },
     [navigate, recordExamAttempt, session],
@@ -207,7 +207,7 @@ function ExamRunner({
 }: {
   questions: Question[];
   subjects: SubjectSelection;
-  onSubmit: (answers: AnswerRecord[], durationSeconds: number) => void;
+  onSubmit: (answers: AnswerRecord[], durationSeconds: number) => Promise<void>;
   onExit: () => void;
 }) {
   const total = questions.length;
@@ -216,6 +216,8 @@ function ExamRunner({
   const [index, setIndex] = useState(0);
   const [navOpen, setNavOpen] = useState(false);
   const [confirm, setConfirm] = useState<'submit' | 'exit' | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(EXAM_DURATION_SECONDS);
 
   const startedAtRef = useRef(Date.now());
@@ -231,9 +233,11 @@ function ExamRunner({
   const unansweredCount = total - answeredCount;
   const flaggedCurrent = flags.has(index);
 
-  const submitExam = useCallback(() => {
+  const submitExam = useCallback(async () => {
     if (submittedRef.current) return;
     submittedRef.current = true;
+    setSubmitting(true);
+    setSubmitError('');
     const records: AnswerRecord[] = questions.map((item, questionIndex) => {
       const selected = answersRef.current[questionIndex];
       return {
@@ -243,12 +247,21 @@ function ExamRunner({
       };
     });
     const elapsed = Math.min(EXAM_DURATION_SECONDS, Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000)));
-    onSubmit(records, elapsed);
+    try {
+      await onSubmit(records, elapsed);
+    } catch (error) {
+      submittedRef.current = false;
+      setSubmitting(false);
+      setSubmitError(error instanceof Error ? error.message : 'Could not save your exam. Try again.');
+      setConfirm('submit');
+    }
   }, [onSubmit, questions]);
 
-  const submitRef = useRef(submitExam);
+  const submitRef = useRef<() => void>(() => {});
   useEffect(() => {
-    submitRef.current = submitExam;
+    submitRef.current = () => {
+      void submitExam();
+    };
   }, [submitExam]);
 
   // Countdown. Auto-submits when time runs out.
@@ -519,13 +532,14 @@ function ExamRunner({
           ) : (
             <p className="confirm-note good">All 240 questions answered. Beautiful work.</p>
           )}
+          {submitError ? <p className="form-error" role="alert">{submitError}</p> : null}
         </div>
         <div className="modal-foot">
-          <button type="button" className="btn btn-paper" onClick={() => setConfirm(null)}>
+          <button type="button" className="btn btn-paper" onClick={() => setConfirm(null)} disabled={submitting}>
             Keep writing
           </button>
-          <button type="button" className="btn btn-primary" onClick={submitExam}>
-            Submit exam <CheckCircle2 size={18} />
+          <button type="button" className="btn btn-primary" onClick={() => void submitExam()} disabled={submitting}>
+            {submitting ? 'Saving…' : <>Submit exam <CheckCircle2 size={18} /></>}
           </button>
         </div>
       </Modal>

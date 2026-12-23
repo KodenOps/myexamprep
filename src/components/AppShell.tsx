@@ -40,11 +40,11 @@ const NAV = [
 ];
 
 export function AppShell() {
-  const { state } = useApp();
+  const { state, updateTheme } = useApp();
   const location = useLocation();
   const [quizOpen, setQuizOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme(state.profile?.theme ?? null, updateTheme);
   const darkMode = theme === 'dark';
   const themeLabel = darkMode ? 'Switch to light mode' : 'Switch to dark mode';
 
@@ -67,14 +67,12 @@ export function AppShell() {
   );
 
   const syncText = !isSupabaseConfigured
-    ? 'On this device'
+    ? 'Database not set up'
     : state.device.syncState === 'synced'
       ? 'Synced'
       : state.device.syncState === 'syncing'
-        ? 'Syncing…'
-        : state.device.syncState === 'error'
-          ? 'Saved locally'
-          : 'Cloud ready';
+        ? 'Saving…'
+        : 'Save failed';
 
   return (
     <div className="app-shell">

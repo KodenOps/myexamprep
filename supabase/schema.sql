@@ -1,5 +1,6 @@
 -- MyExamPrep · Supabase / Postgres schema
 -- Run this once in Supabase Dashboard → SQL Editor → New query → Run.
+-- Run it again after schema updates. The alter statements are safe to repeat.
 -- The app uses the anon key with row-level security. Each browser has an anonymous
 -- device key stored locally and sent as the x-device-key header. Only rows that
 -- match that header can be read or written by that device.
@@ -14,9 +15,21 @@ create table if not exists public.profiles (
   username text not null check (char_length(username) between 3 and 18),
   avatar text not null,
   subjects text[] not null check (array_length(subjects, 1) = 4),
+  theme text check (theme in ('light', 'dark')),
+  install_prompt_dismissed boolean not null default false,
+  quiz_prompt_date date,
+  flashcards_answered integer not null default 0 check (flashcards_answered >= 0),
+  flashcards_high_score integer not null default 0 check (flashcards_high_score >= 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Add columns for projects created with an earlier schema.
+alter table public.profiles add column if not exists theme text check (theme in ('light', 'dark'));
+alter table public.profiles add column if not exists install_prompt_dismissed boolean not null default false;
+alter table public.profiles add column if not exists quiz_prompt_date date;
+alter table public.profiles add column if not exists flashcards_answered integer not null default 0 check (flashcards_answered >= 0);
+alter table public.profiles add column if not exists flashcards_high_score integer not null default 0 check (flashcards_high_score >= 0);
 
 create table if not exists public.learning_logs (
   id uuid primary key,
@@ -66,10 +79,23 @@ create table if not exists public.daily_quiz_attempts (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.flashcard_sessions (
+  id uuid primary key,
+  device_key text not null references public.profiles(device_key) on delete cascade,
+  session_date date not null,
+  subjects text[] not null check (array_length(subjects, 1) >= 1),
+  label text not null,
+  score integer not null check (score >= 0),
+  answered integer not null check (answered >= 0),
+  duration_seconds integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
 create index if not exists learning_logs_device_idx on public.learning_logs (device_key, created_at);
 create index if not exists topic_attempts_device_idx on public.topic_attempts (device_key, created_at);
 create index if not exists exam_attempts_device_idx on public.exam_attempts (device_key, created_at);
 create index if not exists daily_quiz_attempts_device_idx on public.daily_quiz_attempts (device_key, created_at);
+create index if not exists flashcard_sessions_device_idx on public.flashcard_sessions (device_key, created_at);
 
 -- ---------- Helpers ----------
 -- Reads the anonymous device key that the app sends with every request.
@@ -89,6 +115,7 @@ alter table public.learning_logs enable row level security;
 alter table public.topic_attempts enable row level security;
 alter table public.exam_attempts enable row level security;
 alter table public.daily_quiz_attempts enable row level security;
+alter table public.flashcard_sessions enable row level security;
 
 drop policy if exists "device owns profile" on public.profiles;
 create policy "device owns profile" on public.profiles
@@ -120,6 +147,12 @@ create policy "device owns daily quiz attempts" on public.daily_quiz_attempts
   using (device_key = public.request_device_key())
   with check (device_key = public.request_device_key());
 
+drop policy if exists "device owns flashcard sessions" on public.flashcard_sessions;
+create policy "device owns flashcard sessions" on public.flashcard_sessions
+  for all to anon, authenticated
+  using (device_key = public.request_device_key())
+  with check (device_key = public.request_device_key());
+
 -- ---------- API grants ----------
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on public.profiles to anon, authenticated;
@@ -127,6 +160,7 @@ grant select, insert, update, delete on public.learning_logs to anon, authentica
 grant select, insert, update, delete on public.topic_attempts to anon, authenticated;
 grant select, insert, update, delete on public.exam_attempts to anon, authenticated;
 grant select, insert, update, delete on public.daily_quiz_attempts to anon, authenticated;
+grant select, insert, update, delete on public.flashcard_sessions to anon, authenticated;
 grant execute on function public.request_device_key() to anon, authenticated;
 
 -- Note: this is anonymous, device-scoped storage for low-stakes learning records.

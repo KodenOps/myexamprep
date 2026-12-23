@@ -53,6 +53,8 @@ export function Flashcards() {
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(0);
   const [gameOver, setGameOver] = useState<GameOver | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   const poolRef = useRef<Pool | null>(null);
   const scoreRef = useRef(0);
@@ -75,6 +77,7 @@ export function Flashcards() {
     setScore(0);
     setAnswered(0);
     setGameOver(null);
+    setSaveError('');
     setQuestion(pickFlashcardQuestion(next.ids));
     setRound((value) => value + 1);
   }, []);
@@ -86,24 +89,42 @@ export function Flashcards() {
     setRound((value) => value + 1);
   }, []);
 
-  const saveSession = useCallback((): GameOver | null => {
+  const saveSession = useCallback(async (): Promise<GameOver | null> => {
     const currentPool = poolRef.current;
     if (!currentPool || recordedRef.current) return null;
     recordedRef.current = true;
+    setSaving(true);
+    setSaveError('');
     const result: GameOver = {
       score: scoreRef.current,
       answered: answeredRef.current,
       durationSeconds: Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000)),
     };
-    recordFlashcardSession({
-      subjects: currentPool.ids,
-      label: currentPool.label,
-      score: result.score,
-      answered: result.answered,
-      durationSeconds: result.durationSeconds,
-    });
-    return result;
+    try {
+      await recordFlashcardSession({
+        subjects: currentPool.ids,
+        label: currentPool.label,
+        score: result.score,
+        answered: result.answered,
+        durationSeconds: result.durationSeconds,
+      });
+      return result;
+    } catch (error) {
+      recordedRef.current = false;
+      setSaveError(error instanceof Error ? error.message : 'Could not save this round. Try again.');
+      return null;
+    } finally {
+      setSaving(false);
+    }
   }, [recordFlashcardSession]);
+
+  const finishRound = useCallback(async () => {
+    const ended = await saveSession();
+    if (ended) {
+      playGameOverSound();
+      setGameOver(ended);
+    }
+  }, [saveSession]);
 
   const handleResult = useCallback(
     (result: FlashcardResult) => {
@@ -119,29 +140,27 @@ export function Flashcards() {
         answeredRef.current += 1;
         setAnswered(answeredRef.current);
       }
-      const ended = saveSession();
-      if (ended) {
-        playGameOverSound();
-        setGameOver(ended);
-      }
+      void finishRound();
     },
-    [nextCard, saveSession],
+    [finishRound, nextCard],
   );
 
-  const closePage = useCallback(() => {
+  const closePage = useCallback(async () => {
+    if (saving) return;
     if (poolRef.current && !recordedRef.current && answeredRef.current > 0) {
-      saveSession();
+      const ended = await saveSession();
+      if (!ended) return;
     }
     navigate('/');
-  }, [navigate, saveSession]);
+  }, [navigate, saveSession, saving]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closePage();
+      if (event.key === 'Escape' && !saving) void closePage();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [closePage]);
+  }, [closePage, saving]);
 
   const pools: Pool[] = [
     {
@@ -162,7 +181,7 @@ export function Flashcards() {
   return (
     <div className="flashcards-screen">
       <header className="flashcards-topbar">
-        <button type="button" className="icon-btn flashcards-close" onClick={closePage} aria-label="Close flashcards">
+        <button type="button" className="icon-btn flashcards-close" onClick={() => void closePage()} aria-label="Close flashcards" disabled={saving}>
           <X size={20} />
         </button>
         <div className="flashcards-title">
@@ -249,6 +268,15 @@ export function Flashcards() {
               <span className="flashcards-pool-hint">A correct answer moves to the next card at once.</span>
             </div>
             <FlashcardCard key={`${question.id}-${round}`} question={question} onResult={handleResult} />
+            {saving ? <p className="flashcards-save-note" role="status">Saving your round…</p> : null}
+            {saveError ? (
+              <div className="flashcards-save-error" role="alert">
+                <span>{saveError}</span>
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => void finishRound()} disabled={saving}>
+                  Try again
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -259,7 +287,7 @@ export function Flashcards() {
 
       <Modal
         open={gameOver !== null}
-        onClose={closePage}
+        onClose={() => void closePage()}
         size="md"
         label="Flashcard game over"
       >
@@ -268,7 +296,7 @@ export function Flashcards() {
             <ModalHead
               title="Game over"
               subtitle="Here is how this round went."
-              onClose={closePage}
+              onClose={() => void closePage()}
               leading={
                 <span className="flashcard-over-badge">
                   <ShieldAlert size={22} />
@@ -313,7 +341,7 @@ export function Flashcards() {
               <button type="button" className="btn btn-primary" onClick={() => poolRef.current && startPool(poolRef.current)}>
                 <RotateCcw size={16} /> Play again
               </button>
-              <button type="button" className="btn btn-paper" onClick={closePage}>
+              <button type="button" className="btn btn-paper" onClick={() => void closePage()}>
                 Go home
               </button>
             </div>

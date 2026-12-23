@@ -16,20 +16,32 @@ import type {
   DeviceProfile,
   ExamAttempt,
   FlashcardSession,
+  FlashcardStats,
   LearningLog,
   Profile,
   SubjectId,
   SubjectScore,
   SubjectSelection,
+  Theme,
   TopicAttempt,
 } from '../types';
 import { QUESTION_MAP } from '../data/questions';
 import { dayKey } from '../lib/date';
 import { computeFingerprint, computeHashedIp, getOrCreateDeviceKey } from '../lib/device';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { pullStateFromCloud, pushStateToCloud, type CloudSnapshot } from '../lib/sync';
-
-const STORAGE_KEY = 'myexamprep:state:v1';
+import {
+  createCloudProfile,
+  insertExamAttempt,
+  insertFlashcardSession,
+  insertLearningLog,
+  insertQuizAttempt,
+  insertTopicAttempt,
+  pullStateFromCloud,
+  saveInstallPromptDismissed,
+  saveProfileTheme,
+  saveQuizPromptDate,
+  updateCloudProfile,
+} from '../lib/sync';
 
 function newId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
@@ -41,7 +53,7 @@ function freshDevice(): DeviceProfile {
     key: getOrCreateDeviceKey(),
     fingerprint: null,
     ipHash: null,
-    syncState: 'local',
+    syncState: 'syncing',
     lastSyncedAt: null,
   };
 }
@@ -59,70 +71,6 @@ function freshState(): AppState {
   };
 }
 
-function readLocalState(): AppState {
-  const base = freshState();
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return base;
-    const parsed = JSON.parse(raw) as Partial<AppState>;
-    return {
-      version: 1,
-      profile: parsed.profile && typeof parsed.profile.username === 'string' ? (parsed.profile as Profile) : null,
-      device: {
-        ...base.device,
-        fingerprint: typeof parsed.device?.fingerprint === 'string' ? parsed.device.fingerprint : null,
-        ipHash: typeof parsed.device?.ipHash === 'string' ? parsed.device.ipHash : null,
-        syncState: 'local',
-        lastSyncedAt: typeof parsed.device?.lastSyncedAt === 'string' ? parsed.device.lastSyncedAt : null,
-      },
-      learningLogs: Array.isArray(parsed.learningLogs) ? parsed.learningLogs : [],
-      topicAttempts: Array.isArray(parsed.topicAttempts) ? parsed.topicAttempts : [],
-      examAttempts: Array.isArray(parsed.examAttempts) ? parsed.examAttempts : [],
-      quizAttempts: Array.isArray(parsed.quizAttempts) ? parsed.quizAttempts : [],
-      quizPromptDate: typeof parsed.quizPromptDate === 'string' ? parsed.quizPromptDate : undefined,
-      flashcards: {
-        answered: Number.isFinite(Number(parsed.flashcards?.answered)) ? Math.max(0, Math.floor(Number(parsed.flashcards?.answered))) : 0,
-        highScore: Number.isFinite(Number(parsed.flashcards?.highScore)) ? Math.max(0, Math.floor(Number(parsed.flashcards?.highScore))) : 0,
-        sessions: Array.isArray(parsed.flashcards?.sessions)
-          ? parsed.flashcards.sessions
-              .filter((session): session is FlashcardSession =>
-                Boolean(session && typeof session.id === 'string' && typeof session.createdAt === 'string'),
-              )
-              .slice(-50)
-          : [],
-      },
-    };
-  } catch {
-    return base;
-  }
-}
-
-function persist(state: AppState): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (error) {
-    console.warn('Could not save local progress. Storage may be full.', error);
-  }
-}
-
-function mergeById<T extends { id: string; createdAt: string }>(local: T[], remote: T[]): T[] {
-  const map = new Map<string, T>();
-  for (const item of remote) map.set(item.id, item);
-  for (const item of local) map.set(item.id, item);
-  return [...map.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-}
-
-function mergeCloud(local: AppState, cloud: CloudSnapshot): AppState {
-  return {
-    ...local,
-    profile: local.profile ?? cloud.profile,
-    learningLogs: mergeById(local.learningLogs, cloud.learningLogs).slice(-250),
-    topicAttempts: mergeById(local.topicAttempts, cloud.topicAttempts).slice(-200),
-    examAttempts: mergeById(local.examAttempts, cloud.examAttempts).slice(-30),
-    quizAttempts: mergeById(local.quizAttempts, cloud.quizAttempts).slice(-120),
-  };
-}
-
 export interface ProfileInput {
   username: string;
   avatar: AvatarId;
@@ -136,44 +84,53 @@ export interface LearningLogInput {
   confidence: LearningLog['confidence'];
 }
 
+type AppStatus = 'loading' | 'ready' | 'error';
+
 interface AppContextValue {
   state: AppState;
-  createProfile: (input: ProfileInput) => void;
-  updateProfile: (input: ProfileInput) => void;
-  addLearningLog: (input: LearningLogInput) => LearningLog;
+  status: AppStatus;
+  loadError: string | null;
+  reload: () => void;
+  createProfile: (input: ProfileInput) => Promise<void>;
+  updateProfile: (input: ProfileInput) => Promise<void>;
+  updateTheme: (theme: Theme) => Promise<void>;
+  dismissInstallPrompt: () => Promise<void>;
+  addLearningLog: (input: LearningLogInput) => Promise<LearningLog>;
   recordTopicAttempt: (input: {
     logId: string;
     subject: SubjectId;
     topic: string;
     answers: AnswerRecord[];
     score: number;
-  }) => TopicAttempt;
-  recordExamAttempt: (subjects: SubjectSelection, answers: AnswerRecord[], durationSeconds: number) => ExamAttempt;
-  recordQuizAttempt: (answers: AnswerRecord[]) => DailyQuizAttempt;
+  }) => Promise<TopicAttempt>;
+  recordExamAttempt: (subjects: SubjectSelection, answers: AnswerRecord[], durationSeconds: number) => Promise<ExamAttempt>;
+  recordQuizAttempt: (answers: AnswerRecord[]) => Promise<DailyQuizAttempt>;
   recordFlashcardSession: (input: {
     subjects: SubjectId[];
     label: string;
     score: number;
     answered: number;
     durationSeconds: number;
-  }) => FlashcardSession;
-  markQuizPrompted: (date: string) => void;
+  }) => Promise<FlashcardSession>;
+  markQuizPrompted: (date: string) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+const WRITE_ERROR = 'Could not save to the database. Check your connection and try again.';
+
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AppState>(() => readLocalState());
+  const [state, setState] = useState<AppState>(() => freshState());
   const stateRef = useRef(state);
-  const syncTimer = useRef<number | null>(null);
+  const [status, setStatus] = useState<AppStatus>('loading');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const applyState = useCallback((next: AppState) => {
     stateRef.current = next;
     setState(next);
-    persist(next);
   }, []);
 
-  const updateDevice = useCallback(
+  const setDevice = useCallback(
     (patch: Partial<DeviceProfile>) => {
       const current = stateRef.current;
       applyState({ ...current, device: { ...current.device, ...patch } });
@@ -181,99 +138,136 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [applyState],
   );
 
-  const scheduleSync = useCallback(() => {
-    if (!isSupabaseConfigured) return;
-    updateDevice({ syncState: 'syncing' });
-    if (syncTimer.current) window.clearTimeout(syncTimer.current);
-    syncTimer.current = window.setTimeout(async () => {
+  const runWrite = useCallback(
+    async <T,>(write: () => Promise<T>): Promise<T> => {
+      setDevice({ syncState: 'syncing' });
       try {
-        await pushStateToCloud(stateRef.current);
-        updateDevice({ syncState: 'synced', lastSyncedAt: new Date().toISOString() });
+        const result = await write();
+        setDevice({ syncState: 'synced', lastSyncedAt: new Date().toISOString() });
+        return result;
       } catch (error) {
-        console.warn('Cloud sync failed. Progress is still safe on this device.', error);
-        updateDevice({ syncState: 'error' });
+        setDevice({ syncState: 'error' });
+        console.warn('Database write failed.', error);
+        throw new Error(WRITE_ERROR);
       }
-    }, 600);
-  }, [updateDevice]);
-
-  const commit = useCallback(
-    (updater: (previous: AppState) => AppState) => {
-      applyState(updater(stateRef.current));
-      scheduleSync();
     },
-    [applyState, scheduleSync],
+    [setDevice],
   );
 
-  // Fingerprint, hashed IP and optional cloud restore.
-  useEffect(() => {
-    let cancelled = false;
-    const hydrate = async () => {
-      const [fingerprint, ipHash] = await Promise.all([computeFingerprint(), computeHashedIp()]);
-      if (cancelled) return;
-      updateDevice({ fingerprint, ipHash: ipHash ?? stateRef.current.device.ipHash });
+  const load = useCallback(async () => {
+    setStatus('loading');
+    setLoadError(null);
 
-      if (!isSupabaseConfigured) return;
-      try {
-        const cloud = await pullStateFromCloud(stateRef.current.device.key);
-        if (cancelled) return;
-        if (cloud) {
-          const merged = mergeCloud(stateRef.current, cloud);
-          applyState(merged);
-          updateDevice({ syncState: 'synced', lastSyncedAt: new Date().toISOString() });
-          scheduleSync();
-        } else if (stateRef.current.profile) {
-          scheduleSync();
-        }
-      } catch (error) {
-        console.warn('Could not load cloud progress. Using local progress.', error);
-        if (!cancelled) updateDevice({ syncState: 'error' });
+    if (!isSupabaseConfigured) {
+      setLoadError(
+        'The database is not set up. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to the environment, then rebuild.',
+      );
+      setStatus('error');
+      return;
+    }
+
+    try {
+      const device = stateRef.current.device;
+      const [fingerprint, ipHash] = await Promise.all([computeFingerprint(), computeHashedIp()]);
+      const cloud = await pullStateFromCloud(device.key);
+      const nextDevice: DeviceProfile = {
+        ...device,
+        fingerprint,
+        ipHash: ipHash ?? device.ipHash,
+        syncState: 'synced',
+        lastSyncedAt: new Date().toISOString(),
+      };
+
+      if (cloud) {
+        applyState({
+          version: 1,
+          profile: cloud.profile,
+          device: nextDevice,
+          learningLogs: cloud.learningLogs,
+          topicAttempts: cloud.topicAttempts,
+          examAttempts: cloud.examAttempts,
+          quizAttempts: cloud.quizAttempts,
+          quizPromptDate: cloud.quizPromptDate,
+          flashcards: cloud.flashcards,
+        });
+      } else {
+        applyState({ ...stateRef.current, device: nextDevice });
       }
-    };
-    void hydrate();
-    return () => {
-      cancelled = true;
-      if (syncTimer.current) window.clearTimeout(syncTimer.current);
-    };
-  }, [applyState, scheduleSync, updateDevice]);
+      setStatus('ready');
+    } catch (error) {
+      console.warn('Could not load user data from Supabase.', error);
+      setLoadError('Could not load your progress from the database. Check your connection and try again.');
+      setStatus('error');
+    }
+  }, [applyState]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const reload = useCallback(() => {
+    void load();
+  }, [load]);
 
   const createProfile = useCallback(
-    (input: ProfileInput) => {
+    async (input: ProfileInput) => {
       const now = new Date().toISOString();
-      commit((previous) => ({
-        ...previous,
-        profile: {
-          username: input.username.trim(),
-          avatar: input.avatar,
-          subjects: input.subjects,
-          createdAt: now,
-          updatedAt: now,
-        },
-      }));
+      const profile: Profile = {
+        username: input.username.trim(),
+        avatar: input.avatar,
+        subjects: input.subjects,
+        theme: null,
+        installPromptDismissed: false,
+        createdAt: now,
+        updatedAt: now,
+      };
+      await runWrite(() => createCloudProfile(profile, stateRef.current.device));
+      applyState({ ...stateRef.current, profile });
     },
-    [commit],
+    [applyState, runWrite],
   );
 
   const updateProfile = useCallback(
-    (input: ProfileInput) => {
-      commit((previous) => {
-        if (!previous.profile) return previous;
-        return {
-          ...previous,
-          profile: {
-            ...previous.profile,
-            username: input.username.trim(),
-            avatar: input.avatar,
-            subjects: input.subjects,
-            updatedAt: new Date().toISOString(),
-          },
-        };
-      });
+    async (input: ProfileInput) => {
+      const previous = stateRef.current.profile;
+      if (!previous) return;
+      const updatedAt = new Date().toISOString();
+      const fields = {
+        username: input.username.trim(),
+        avatar: input.avatar,
+        subjects: input.subjects,
+        updatedAt,
+      };
+      const nextProfile: Profile = { ...previous, ...fields };
+      await runWrite(() => updateCloudProfile(nextProfile, stateRef.current.device));
+      const current = stateRef.current;
+      if (!current.profile) return;
+      applyState({ ...current, profile: { ...current.profile, ...fields } });
     },
-    [commit],
+    [applyState, runWrite],
   );
 
+  const updateTheme = useCallback(
+    async (theme: Theme) => {
+      if (!stateRef.current.profile) return;
+      await runWrite(() => saveProfileTheme(stateRef.current.device.key, theme));
+      const current = stateRef.current;
+      if (!current.profile) return;
+      applyState({ ...current, profile: { ...current.profile, theme } });
+    },
+    [applyState, runWrite],
+  );
+
+  const dismissInstallPrompt = useCallback(async () => {
+    if (!stateRef.current.profile || stateRef.current.profile.installPromptDismissed) return;
+    await runWrite(() => saveInstallPromptDismissed(stateRef.current.device.key));
+    const current = stateRef.current;
+    if (!current.profile) return;
+    applyState({ ...current, profile: { ...current.profile, installPromptDismissed: true } });
+  }, [applyState, runWrite]);
+
   const addLearningLog = useCallback(
-    (input: LearningLogInput): LearningLog => {
+    async (input: LearningLogInput): Promise<LearningLog> => {
       const log: LearningLog = {
         id: newId(),
         date: dayKey(),
@@ -283,17 +277,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
         confidence: input.confidence,
         createdAt: new Date().toISOString(),
       };
-      commit((previous) => ({
-        ...previous,
-        learningLogs: [...previous.learningLogs, log].slice(-250),
-      }));
+      await runWrite(() => insertLearningLog(log, stateRef.current.device.key));
+      const current = stateRef.current;
+      applyState({ ...current, learningLogs: [...current.learningLogs, log].slice(-250) });
       return log;
     },
-    [commit],
+    [applyState, runWrite],
   );
 
   const recordTopicAttempt = useCallback(
-    (input: { logId: string; subject: SubjectId; topic: string; answers: AnswerRecord[]; score: number }): TopicAttempt => {
+    async (input: {
+      logId: string;
+      subject: SubjectId;
+      topic: string;
+      answers: AnswerRecord[];
+      score: number;
+    }): Promise<TopicAttempt> => {
       const attempt: TopicAttempt = {
         id: newId(),
         logId: input.logId,
@@ -305,17 +304,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         answers: input.answers,
         createdAt: new Date().toISOString(),
       };
-      commit((previous) => ({
-        ...previous,
-        topicAttempts: [...previous.topicAttempts, attempt].slice(-200),
-      }));
+      await runWrite(() => insertTopicAttempt(attempt, stateRef.current.device.key));
+      const current = stateRef.current;
+      applyState({ ...current, topicAttempts: [...current.topicAttempts, attempt].slice(-200) });
       return attempt;
     },
-    [commit],
+    [applyState, runWrite],
   );
 
   const recordExamAttempt = useCallback(
-    (subjects: SubjectSelection, answers: AnswerRecord[], durationSeconds: number): ExamAttempt => {
+    async (subjects: SubjectSelection, answers: AnswerRecord[], durationSeconds: number): Promise<ExamAttempt> => {
       const perSubject: SubjectScore[] = subjects.map((subject) => {
         const relevant = answers.filter((answer) => QUESTION_MAP.get(answer.questionId)?.subject === subject);
         const correct = relevant.filter((answer) => answer.correct).length;
@@ -335,17 +333,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         durationSeconds: Math.max(0, Math.round(durationSeconds)),
         createdAt: new Date().toISOString(),
       };
-      commit((previous) => ({
-        ...previous,
-        examAttempts: [...previous.examAttempts, attempt].slice(-30),
-      }));
+      await runWrite(() => insertExamAttempt(attempt, stateRef.current.device.key));
+      const current = stateRef.current;
+      applyState({ ...current, examAttempts: [...current.examAttempts, attempt].slice(-30) });
       return attempt;
     },
-    [commit],
+    [applyState, runWrite],
   );
 
   const recordQuizAttempt = useCallback(
-    (answers: AnswerRecord[]): DailyQuizAttempt => {
+    async (answers: AnswerRecord[]): Promise<DailyQuizAttempt> => {
       const attempt: DailyQuizAttempt = {
         id: newId(),
         date: dayKey(),
@@ -354,23 +351,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
         total: answers.length,
         createdAt: new Date().toISOString(),
       };
-      commit((previous) => ({
-        ...previous,
-        quizAttempts: [...previous.quizAttempts, attempt].slice(-120),
-      }));
+      await runWrite(() => insertQuizAttempt(attempt, stateRef.current.device.key));
+      const current = stateRef.current;
+      applyState({ ...current, quizAttempts: [...current.quizAttempts, attempt].slice(-120) });
       return attempt;
     },
-    [commit],
+    [applyState, runWrite],
   );
 
   const recordFlashcardSession = useCallback(
-    (input: {
+    async (input: {
       subjects: SubjectId[];
       label: string;
       score: number;
       answered: number;
       durationSeconds: number;
-    }): FlashcardSession => {
+    }): Promise<FlashcardSession> => {
       const session: FlashcardSession = {
         id: newId(),
         date: dayKey(),
@@ -381,32 +377,47 @@ export function AppProvider({ children }: { children: ReactNode }) {
         durationSeconds: Math.max(0, Math.round(input.durationSeconds)),
         createdAt: new Date().toISOString(),
       };
-      commit((previous) => ({
-        ...previous,
+      const previousStats = stateRef.current.flashcards;
+      const nextStats: FlashcardStats = {
+        answered: previousStats.answered + session.answered,
+        highScore: Math.max(previousStats.highScore, session.score),
+        sessions: [...previousStats.sessions, session].slice(-50),
+      };
+      await runWrite(() => insertFlashcardSession(session, stateRef.current.device.key, nextStats));
+      const current = stateRef.current;
+      applyState({
+        ...current,
         flashcards: {
-          answered: previous.flashcards.answered + session.answered,
-          highScore: Math.max(previous.flashcards.highScore, session.score),
-          sessions: [...previous.flashcards.sessions, session].slice(-50),
+          answered: Math.max(current.flashcards.answered, nextStats.answered),
+          highScore: Math.max(current.flashcards.highScore, nextStats.highScore),
+          sessions: [...current.flashcards.sessions, session].slice(-50),
         },
-      }));
+      });
       return session;
     },
-    [commit],
+    [applyState, runWrite],
   );
 
   const markQuizPrompted = useCallback(
-    (date: string) => {
+    async (date: string) => {
       if (stateRef.current.quizPromptDate === date) return;
+      if (!stateRef.current.profile) return;
+      await runWrite(() => saveQuizPromptDate(stateRef.current.device.key, date));
       applyState({ ...stateRef.current, quizPromptDate: date });
     },
-    [applyState],
+    [applyState, runWrite],
   );
 
   const value = useMemo<AppContextValue>(
     () => ({
       state,
+      status,
+      loadError,
+      reload,
       createProfile,
       updateProfile,
+      updateTheme,
+      dismissInstallPrompt,
       addLearningLog,
       recordTopicAttempt,
       recordExamAttempt,
@@ -416,8 +427,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       state,
+      status,
+      loadError,
+      reload,
       createProfile,
       updateProfile,
+      updateTheme,
+      dismissInstallPrompt,
       addLearningLog,
       recordTopicAttempt,
       recordExamAttempt,
