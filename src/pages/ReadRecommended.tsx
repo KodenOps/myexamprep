@@ -1,94 +1,87 @@
-import { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 
 const TOTAL_PAGES = 66;
 
-function pageNumber(value: number) {
-  return String(value).padStart(2, '0');
-}
-
 export function ReadRecommended() {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isMobile, setIsMobile] = useState(false);
-  const [flipping, setFlipping] = useState<'next' | 'prev' | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [visiblePage, setVisiblePage] = useState(() => {
+    const stored = localStorage.getItem('wounds-to-wings-last-page');
+    return stored ? Number(stored) : 1;
+  });
 
   useEffect(() => {
-    const check = () => setIsMobile(/(iPhone|iPad|iPod|Android|webOS|BlackBerry|Opera Mini|IEMobile|Mobile)/.test(navigator.userAgent));
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
+    const target = document.getElementById(`page-${visiblePage}`);
+    if (target) {
+      target.scrollIntoView({ behavior: 'auto' });
+    }
   }, []);
 
-  const goPrev = () => setCurrentPage((value) => {
-    setFlipping('prev');
-    return Math.max(1, value - 1);
-  });
-
-  const goNext = () => setCurrentPage((value) => {
-    setFlipping('next');
-    return Math.min(TOTAL_PAGES, value + 1);
-  });
-
   useEffect(() => {
-    const timer = setTimeout(() => setFlipping(null), 600);
-    return () => clearTimeout(timer);
-  }, [currentPage]);
+    const container = containerRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      const pages = container.querySelectorAll('[id^="page-"]');
+      let current = 1;
+      for (let i = 0; i < pages.length; i++) {
+        const rect = pages[i].getBoundingClientRect();
+        if (rect.top <= window.innerHeight / 2) {
+          current = i + 1;
+        } else {
+          break;
+        }
+      }
+      setVisiblePage(current);
+      localStorage.setItem('wounds-to-wings-last-page', String(current));
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const goBack = () => {
+    localStorage.setItem('wounds-to-wings-last-page', String(visiblePage));
+    window.location.href = '/learn';
+  };
 
   return (
     <div
-      className={`page read-recommended-page ${isMobile ? 'mobile-view' : ''}`}
+      className="page read-recommended-page"
       onContextMenu={(event) => event.preventDefault()}
     >
       <header className="page-header">
-        <div>
+        <div className="page-header-inner">
           <span className="eyebrow">Recommended text</span>
           <h1>Wounds to Wings</h1>
-          <p>Read the recommended English text. {TOTAL_PAGES} pages.</p>
+          <p>Read the recommended English text. 66 pages.</p>
+          <button
+            type="button"
+            className="back-btn"
+            onClick={goBack}
+            aria-label="Go back to Learn"
+          >
+            <X size={16} /> Back
+          </button>
         </div>
       </header>
 
-      <div className="read-toolbar">
-        <button type="button" className="btn btn-sm" onClick={goPrev} disabled={currentPage <= 1}>
-          <ChevronLeft size={16} /> Previous
-        </button>
-        <span className="read-page-indicator">Page {currentPage} of {TOTAL_PAGES}</span>
-        <button type="button" className="btn btn-sm btn-primary" onClick={goNext} disabled={currentPage >= TOTAL_PAGES}>
-          Next <ChevronRight size={16} />
-        </button>
-      </div>
-
-      <div className="read-container">
-        {isMobile ? (
-          <div className="read-spread">
-            <div className={`read-page left-page ${flipping === 'prev' ? 'flipping-prev' : flipping === 'next' ? 'flipping-next' : ''}`}>
+      <main ref={containerRef}>
+        {Array.from({ length: TOTAL_PAGES }, (_, i) => {
+          const pageNum = i + 1;
+          return (
+            <div key={pageNum} id={`page-${pageNum}`} className="read-page-block">
               <img
-                src={`/read-recommended/page-${pageNumber(currentPage - 1)}.webp`}
-                alt={`Wounds to Wings, page ${currentPage - 1}`}
+                src={`/read-recommended/page-${String(pageNum).padStart(2, '0')}.webp`}
+                alt={`Wounds to Wings, page ${pageNum}`}
                 className="read-page-image"
+                loading="lazy"
                 draggable={false}
               />
             </div>
-            <div className={`read-page right-page ${flipping === 'next' ? 'flipping-next' : flipping === 'prev' ? 'flipping-prev' : ''}`}>
-              <img
-                src={`/read-recommended/page-${pageNumber(currentPage)}.webp`}
-                alt={`Wounds to Wings, page ${currentPage}`}
-                className="read-page-image"
-                draggable={false}
-              />
-            </div>
-            <div className="read-spine" />
-          </div>
-        ) : (
-          <div className={`read-single-page ${flipping ? 'flipping-' + flipping : ''}`}>
-            <img
-              src={`/read-recommended/page-${pageNumber(currentPage)}.webp`}
-              alt={`Wounds to Wings, page ${currentPage}`}
-              className="read-page-image"
-              draggable={false}
-            />
-          </div>
-        )}
-      </div>
+          );
+        })}
+      </main>
     </div>
   );
 }
