@@ -726,8 +726,22 @@
 
 /* Mobile adjustments */
 @media (max-width: 768px) {
+  .read-recommended-page {
+    overflow: auto;
+  }
+
   .read-recommended-page .page-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--paper);
     padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--line);
   }
 
   .read-recommended-page main {
