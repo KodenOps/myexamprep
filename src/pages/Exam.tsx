@@ -17,8 +17,18 @@ import {
 import { useShell } from '../components/AppShell';
 import { QuestionImage } from '../components/QuestionImage';
 import { Avatar, EmptyState, Modal, ModalHead, SubjectChip, lockBodyScroll, unlockBodyScroll } from '../components/ui';
-import { pickExamQuestions, subjectQuestionCount, type Question } from '../data/questions';
-import { EXAM_DURATION_SECONDS, EXAM_QUESTIONS_PER_SUBJECT, SUBJECTS } from '../data/subjects';
+import {
+  examSectionBounds,
+  pickExamQuestions,
+  subjectQuestionCount,
+  type Question,
+} from '../data/questions';
+import {
+  EXAM_DURATION_SECONDS,
+  EXAM_QUESTIONS_BY_SUBJECT,
+  EXAM_TOTAL_QUESTIONS,
+  SUBJECTS,
+} from '../data/subjects';
 import { formatClock, formatTimer, humanDayFull } from '../lib/date';
 import { gradeForPercent, overallStats, percent } from '../lib/stats';
 import { useApp } from '../store/AppStore';
@@ -72,14 +82,14 @@ export function Exam() {
         <div>
           <span className="eyebrow">Mock exam</span>
           <h1>Sit a full JAMB-style mock.</h1>
-          <p>Four subjects. 60 questions each. Two hours on the clock. No answers revealed until you submit.</p>
+          <p>60 English questions, 40 in each of your other subjects, and two hours on the clock. No answers are revealed until you submit.</p>
         </div>
       </header>
 
       <div className="exam-info-banner">
-        <span className="exam-info-item"><ListChecks size={19} /> 240 questions</span>
+        <span className="exam-info-item"><ListChecks size={19} /> {EXAM_TOTAL_QUESTIONS} questions</span>
         <span className="exam-info-item"><Clock size={19} /> 120 minutes</span>
-        <span className="exam-info-item"><Timer size={19} /> 60 per subject</span>
+        <span className="exam-info-item"><Timer size={19} /> 60 English + 40 each</span>
         <span className="exam-info-item"><CheckCircle2 size={19} /> Full answer review</span>
       </div>
 
@@ -88,7 +98,7 @@ export function Exam() {
           <div className="section-head">
             <div>
               <span className="mini-kicker">Your paper</span>
-              <h2>4 subjects. 60 questions each.</h2>
+              <h2>60 English + 40 questions in each other subject.</h2>
             </div>
             <button type="button" className="btn btn-sm btn-paper" onClick={openProfile}>
               <Pencil size={15} /> Edit subjects
@@ -107,7 +117,7 @@ export function Exam() {
                     </h4>
                     <p>{meta.mascotName}: {meta.blurb}</p>
                   </div>
-                  <span className="exam-qcount">{EXAM_QUESTIONS_PER_SUBJECT} Qs · {subjectQuestionCount(subjectId)} in bank</span>
+                  <span className="exam-qcount">{EXAM_QUESTIONS_BY_SUBJECT[subjectId]} Qs · {subjectQuestionCount(subjectId)} in bank</span>
                 </div>
               );
             })}
@@ -115,7 +125,7 @@ export function Exam() {
 
           <div className="exam-total-row">
             <span>Total</span>
-            <strong>240 questions</strong>
+            <strong>{EXAM_TOTAL_QUESTIONS} questions</strong>
             <span aria-hidden="true">•</span>
             <strong>120 minutes</strong>
           </div>
@@ -132,7 +142,7 @@ export function Exam() {
           <span className="mini-kicker">Read before you start</span>
           <h3>How the mock works</h3>
           <ul className="rule-list">
-            <li><span><CheckCircle2 size={18} /></span>Questions come in four sections: 60 per subject, English first.</li>
+            <li><span><CheckCircle2 size={18} /></span>English has 60 questions; each of your other three subjects has 40.</li>
             <li><span><CheckCircle2 size={18} /></span>Use the question map to jump around. Flag anything you want to revisit.</li>
             <li><span><CheckCircle2 size={18} /></span>There is no feedback during the exam. All explanations come after you submit.</li>
             <li><span><CheckCircle2 size={18} /></span>When the timer hits zero, your paper submits automatically.</li>
@@ -140,7 +150,7 @@ export function Exam() {
           </ul>
           <div className="tip-from">
             <Avatar id="tobi" size={48} />
-            <p>&ldquo;Treat the timer like the real hall. About 30 seconds per question leaves time to check your flagged ones.&rdquo;</p>
+            <p>&ldquo;Treat the timer like the real hall. You have about 40 seconds per question, so keep an eye on your flagged ones.&rdquo;</p>
           </div>
         </aside>
       </div>
@@ -160,7 +170,7 @@ export function Exam() {
           <EmptyState
             image="/mascots/numi.webp"
             title="Your first mock result will land here."
-            text="Start with a full 240-question paper. When you submit, you will see your score out of 400, a subject-by-subject breakdown and every explanation."
+            text={`Start with a full ${EXAM_TOTAL_QUESTIONS}-question paper. When you submit, you will see your score out of 400, a subject-by-subject breakdown and every explanation.`}
           />
         ) : (
           <div className="exam-record-list">
@@ -334,8 +344,7 @@ function ExamRunner({
   };
 
   const currentSectionIndex = subjects.indexOf(question.subject);
-  const sectionStart = Math.max(0, currentSectionIndex) * EXAM_QUESTIONS_PER_SUBJECT;
-  const sectionEnd = Math.min(total, sectionStart + EXAM_QUESTIONS_PER_SUBJECT);
+  const { start: sectionStart, end: sectionEnd } = examSectionBounds(subjects, currentSectionIndex);
   const timerWarning = secondsLeft <= 300;
 
   return (
@@ -453,8 +462,7 @@ function ExamRunner({
           <div className="exam-section-tabs">
             {subjects.map((subjectId, sectionIndex) => {
               const meta = SUBJECTS[subjectId];
-              const start = sectionIndex * EXAM_QUESTIONS_PER_SUBJECT;
-              const end = Math.min(total, start + EXAM_QUESTIONS_PER_SUBJECT);
+              const { start, end } = examSectionBounds(subjects, sectionIndex);
               const sectionAnswered = answers.slice(start, end).filter((answer) => answer !== null).length;
               return (
                 <button
@@ -530,7 +538,7 @@ function ExamRunner({
               You still have <strong>{unansweredCount}</strong> unanswered question{unansweredCount === 1 ? '' : 's'}. They will score zero.
             </p>
           ) : (
-            <p className="confirm-note good">All 240 questions answered. Beautiful work.</p>
+            <p className="confirm-note good">All {total} questions answered. Beautiful work.</p>
           )}
           {submitError ? <p className="form-error" role="alert">{submitError}</p> : null}
         </div>

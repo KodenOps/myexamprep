@@ -95,7 +95,7 @@ export function AppShell() {
             >
               <item.icon size={21} strokeWidth={2.4} />
               <span>{item.label}</span>
-              {item.to === '/exam' ? <span className="nav-badge">240 Qs</span> : null}
+              {item.to === '/exam' ? <span className="nav-badge">180 Qs</span> : null}
               {item.to === '/learn' && stats.streak > 0 ? (
                 <span className="nav-badge nav-badge-streak">
                   <Flame size={12} /> {stats.streak}

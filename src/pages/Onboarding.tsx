@@ -248,7 +248,7 @@ export function Onboarding() {
               Study for JAMB without the <span className="marker marker-lime">boring</span> parts.
             </h1>
             <p className="hero-lead">
-              Log what you learn. Take a quick topic check. Sit full 240-question mocks. Keep your streak alive with
+              Log what you learn. Take a quick topic check. Sit full 180-question mocks. Keep your streak alive with
               Koko, Numi and the crew.
             </p>
             <div className="hero-pills">
@@ -256,7 +256,7 @@ export function Onboarding() {
                 <Flame size={17} color="#e7641f" /> Daily streaks
               </span>
               <span className="hero-pill">
-                <Timer size={17} color="#6c4cf1" /> 240-question mocks
+                <Timer size={17} color="#6c4cf1" /> 180-question mocks
               </span>
               <span className="hero-pill">
                 <Library size={17} color="#b02c7c" /> Free study guides
@@ -309,7 +309,7 @@ export function Onboarding() {
               <Zap size={16} fill="#ffd34e" /> Daily Spark · 10 Qs
             </span>
             <span className="float-badge fb-three">
-              <Trophy size={16} color="#b4441b" /> 240-question mocks
+              <Trophy size={16} color="#b4441b" /> 180-question mocks
             </span>
           </div>
         </div>

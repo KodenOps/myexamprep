@@ -1,4 +1,5 @@
 import type { Question, StaticRow } from './types';
+import type { EnglishPaperComponent } from '../syllabus';
 import { staticBank } from './helpers';
 
 /*
@@ -246,7 +247,7 @@ const comprehensionRows: StaticRow[] = [
   ),
   compRow(
     PASSAGE_B,
-    'What does the fishermans statement suggest?',
+    'What does the fisherman’s statement suggest?',
     'The fish had disappeared before the construction started.',
     'The machines had caught plenty of fish.',
     'He had never fished in the stream.',
@@ -377,9 +378,9 @@ const clozeRows: StaticRow[] = [
   ["Cloze Test", "Though Mr. Iro is a new chairman, he views other members with jaundiced eye.", "He takes an unfavourable position concerning his members", "He takes a rather forceful position on dealing with his members", "He takes a sickly view of his members", "He takes a rather hazy view of his members", "The JAMB 2010 answer key identifies \"He takes an unfavourable position concerning his members\" as the correct answer."],
   ["Cloze Test", "It was good to steer a middle course in whatever one does.", "It is always good to act with moderation", "It is always good to get midway in anything one does", "It is always good to move away from the forefront", "It is always good to work very hard.", "The JAMB 2010 answer key identifies \"It is always good to act with moderation\" as the correct answer."],
   ["Cloze Test", "The witness said he had no axe to grind with his brothers", "He had no hatred for the brothers", "He had no axe and therefore stole the matchet", "He had no axe and therefore borrowed their matchet", "He had no vested interest in the brothers", "The JAMB 2010 answer key identifies \"He had no hatred for the brothers\" as the correct answer."],
-  ["Cloze Test", "The headmaster managed to talk his way out of having to give a speech", "he managed to get himself out of adifficult situation", "he delivered a speech despite the difficulty", "he managed to give a speech out of a difficult situation", "he managed to talk on his way.", "The JAMB 2010 answer key identifies \"he managed to get himself out of adifficult situation\" as the correct answer."],
+  ["Cloze Test", "The headmaster managed to talk his way out of having to give a speech.", "He managed to get himself out of a difficult situation", "He delivered a speech despite the difficulty", "He managed to give a speech out of a difficult situation", "He managed to talk on his way.", "The phrase means that he avoided an unwanted situation through persuasion."],
   ["Cloze Test", "As regards the matter, we have crossed the rubicon", "we are irrevocably committed", "we are completely at a loss", "we are already qualified", "we are perfectly committed", "The JAMB 2010 answer key identifies \"we are irrevocably committed\" as the correct answer."],
-  ["Cloze Test", "As debutants in that tournament, the Super Eagles were up against their first opponents by three goals to nill", "The Super Eagles were playing in the tournament for the first time, but they won their match by three goals to nothing", "Though the Super Eagles were rated as the weakest side in the tournament, they wontheir first match by three goals to nill", "Even though the Super Eagles were playing without some of their regulars, they won their match by three goals to nill.", "As the best attackers in the match, the Super Eagles easily defeated their opponents by three goals to nothing.", "The JAMB 2010 answer key identifies \"The Super Eagles were playing in the tournament for the first time, but they won their match by three goals to nothing\" as the correct answer."],
+  ["Cloze Test", "As debutants in the tournament, the Super Eagles beat their first opponents by three goals to nil.", "The team was playing in the tournament for the first time and won by three goals", "The team was playing for the first time but lost by three goals", "The team was a weak side that drew its first match", "The team won the tournament by three goals in its debut", "A debutant is a first-time participant; the winning score was three goals to nil."],
   ["Cloze Test", "The woman was mournful as her husband was found dead drunk", "She was sad because her husband was drunk and always as helpless as a dead man", "She was sad because of her husband was absolutely drunk", "She was apprehensive that her husband would drink again as soon he recovered from the drunken stupor", "She was mourning because her husband drank and died", "The JAMB 2010 answer key identifies \"She was sad because her husband was drunk and always as helpless as a dead man\" as the correct answer."],
   ["Cloze Test", "The girl says she is averse... what others admire.", "to", "for", "from", "with", "The JAMB 2013 answer key identifies \"to\" as the correct answer."],
   ["Cloze Test", "The philanthropist devoted himself... the poor", "to helping", "in helping", "by helping", "to be helping", "The JAMB 2013 answer key identifies \"to helping\" as the correct answer."],
@@ -390,23 +391,23 @@ const clozeRows: StaticRow[] = [
   ["Cloze Test", "It was very easy for the two political parties to form a... government", "coalition", "co-operative", "colonial", "collusion", "The JAMB 2013 answer key identifies \"coalition\" as the correct answer."],
   ["Cloze Test", "All farmers were encouraged... carry out fumigation on their farms", "to", "from", "in", "with", "The JAMB 2013 answer key identifies \"to\" as the correct answer."],
   ["Cloze Test", "There are lots of... in the park.", "fast-moving luxury buses", "luxury buses moving fast", "luxury buses fast moving", "moving fast luxury buses", "The JAMB 2013 answer key identifies \"fast-moving luxury buses\" as the correct answer."],
-  ["Cloze Test", "Yours is to command... is to obey", "theirs", "their", "theirs'", "their's", "The JAMB 2013 answer key identifies \"theirs\" as the correct answer."],
+  ["Cloze Test", "Yours is to command; ___ is to obey.", "theirs", "their", "theirs'", "their's", "The possessive pronoun \"theirs\" stands alone in the second clause."],
   ["Cloze Test", "Umar: I have never visited the dentist. Aliyu:", "neither have l", "I also never", "neither myself", "I myself haven't", "The JAMB 2013 answer key identifies \"neither have l\" as the correct answer."],
   ["Cloze Test", "Usman would have won the race....", "if he had run faster", "if he had run faster faster", "although he ran faster", "only if he could run fast", "The JAMB 2013 answer key identifies \"if he had run faster\" as the correct answer."],
   ["Cloze Test", "My father told me to take the money from ...it", "whoever offers", "ever who offers", "whomever offers", "whomsoever offer", "The JAMB 2013 answer key identifies \"whoever offers\" as the correct answer."],
-  ["Cloze Test", "Our teacher defined ...as the killing of one's mother.", "matricide", "patriach", "matriarch", "patricide", "The JAMB 2013 answer key identifies \"matricide\" as the correct answer."],
+  ["Cloze Test", "Our teacher defined ___ as the killing of one's mother.", "matricide", "patriarch", "matriarch", "patricide", "Matricide is the killing of one's mother."],
   ["Cloze Test", "If you are confused...anything, phone my office.", "about", "for", "of", "with", "The JAMB 2013 answer key identifies \"about\" as the correct answer."],
   ["Cloze Test", "We have a family mutiny....our hands.", "on", "from", "of", "for", "The JAMB 2013 answer key identifies \"on\" as the correct answer."],
   ["Cloze Test", "Chief Okeke okafo decided to buy an 'iron horse' because it would", "Subdued", "Unflappable", "Unconcerned", "Sensitive", "The JAMB 2014 answer key identifies \"Subdued\" as the correct answer."],
   ["Cloze Test", "If you get confused at any stage, let me know; I want this pottage to be well prepared. The statement above was meant to", "Test Obu`s cooking skills", "Distract Ada", "Encourage Ada`s cooking habit", "Confuse Obu", "The JAMB 2014 answer key identifies \"Test Obu`s cooking skills\" as the correct answer."],
-  ["Cloze Test", "The entertainment expenses for Okoh Ameh`s traditional marriage rites were paidfor by", "Okoh amah`s parents", "the bide`s parents", "Okoh Ameh", "Terkura Atsen", "The JAMB 2014 answer key identifies \"Okoh amah`s parents\" as the correct answer."],
+  ["Cloze Test", "The entertainment expenses for Okoh Ameh’s traditional marriage rites were paid for by ___.", "Okoh Ameh’s parents", "the bride’s parents", "Okoh Ameh", "Terkura Atsen", "The passage identifies Okoh Ameh’s parents as paying the entertainment expenses."],
   ["Cloze Test", "Mfa`s friend asserted that Bob Marley and other reggae stars were \"good\" because they", "smoked Indian hemp", "were gainfully employed", "listened to their parents", "went to schools", "The JAMB 2014 answer key identifies \"smoked Indian hemp\" as the correct answer."],
   ["Cloze Test", "Makurdi became more prominent because of the", "Railway station", "Road", "Bridge", "International hotel", "The JAMB 2014 answer key identifies \"Railway station\" as the correct answer."],
   ["Cloze Test", "The minister considered the ministry’s budget to a drop in the ocean in view of the number of projects in the pipeline.", "The amount available may be inadequate for projected expenditure", "The minister maybe dropped for failing to complete a number of projects.", "The money approved cannot compete the pipeline project across the ocean.", "The pipeline project across the ocean will be abandoned unless budgetary allocation improves", "The JAMB 2014 answer key identifies \"The amount available may be inadequate for projected expenditure\" as the correct answer."],
   ["Cloze Test", "The police are looking for the woman who framed her children out to her neighbours.", "The police may arrest the woman for allowing her neighbours to take care of her children", "It would be possible to pass only if she worked harder B it would never be possible for her to pass", "He would have to bribe her teachers to enable her to pass", "She would have to cheat in order to pass", "The JAMB 2014 answer key identifies \"The police may arrest the woman for allowing her neighbours to take care of her children\" as the correct answer."],
   ["Cloze Test", "Kunana is like a bear with a sore head.", "He is a bully", "He is grumpy", "He is ugly", "He is quiet", "The JAMB 2014 answer key identifies \"He is a bully\" as the correct answer."],
   ["Cloze Test", "Olu gave his brother a bumpy ride", "Olu gave his brother a difficult time", "Olu's brother rode on Olu's back to success.", "Olu took his brother on a bumpy road", "Olu gave his brother a ride in his car", "The JAMB 2014 answer key identifies \"Olu gave his brother a difficult time\" as the correct answer."],
-  ["Cloze Test", "Adeola dosen't have to go the farm today.", "Adeola ought not to have gone to the farm today", "Adeola may go to the farm today if he so wishes", "Adeola must not go to the farm today", "Adeola should not go to the farm today", "The JAMB 2014 answer key identifies \"Adeola ought not to have gone to the farm today\" as the correct answer."],
+  ["Cloze Test", "Adeola doesn’t have to go to the farm today.", "He is not obliged to go to the farm today", "He is forbidden from going to the farm today", "He should have gone to the farm earlier today", "He must go to the farm today", "“Doesn’t have to” means that something is not required."],
   ["Cloze Test", "My boss asked me to take my eyes off the ball.", "I should stop paying attention to what is most important", "I should be focused when I am about stay off football", "I should stay off football after sustaining an injury", "I should be focused when playing football.", "The JAMB 2014 answer key identifies \"I should stop paying attention to what is most important\" as the correct answer."],
   ["Cloze Test", "The robber was hedged in by the people.", "The robber was surrounded by the people", "The robber was killed by the people", "The robber was exposed by the people", "The robber was caught by the people", "The JAMB 2014 answer key identifies \"The robber was surrounded by the people\" as the correct answer."],
   ["Cloze Test", "Many workers are not happy because they live a hand-to-mouth life.", "They are barely surviving", "They work hard with their hands", "They are voracious and avaricious", "They have rejected the use of spoons.", "The JAMB 2014 answer key identifies \"They are barely surviving\" as the correct answer."],
@@ -417,21 +418,17 @@ const clozeRows: StaticRow[] = [
   ["Cloze Test", "He went to the restaurant to enjoy the special.", "cuisine", "suite", "a la carte", "chef", "The JAMB 2014 answer key identifies \"cuisine\" as the correct answer."],
   ["Cloze Test", "The guard spent all the night pacing---", "to and fro", "from and to", "fro and to", "to and from", "The JAMB 2014 answer key identifies \"to and fro\" as the correct answer."],
   ["Cloze Test", "The woman refused to testify ....Her husband", "against", "in", "at", "from", "The JAMB 2014 answer key identifies \"against\" as the correct answer."],
-  ["Cloze Test", "Abike must have found the very interesting movies quite....", "nauseating", "absolving", "absorbing", "perverting", "The JAMB 2014 answer key identifies \"nauseating\" as the correct answer."],
-  ["Cloze Test", "The words divided between the end of one line.", "have been", "have being", "has been", "has being", "The JAMB 2014 answer key identifies \"have been\" as the correct answer."],
-  ["Cloze Test", "Those are very beautiful.", "flowers ours", "flowers of her", "flowers of her's", "our flower", "The JAMB 2014 answer key identifies \"flowers ours\" as the correct answer."],
-  ["Cloze Test", "Cooking has never been Jumoke’s---", "forte", "recital", "purview", "style", "The JAMB 2014 answer key identifies \"forte\" as the correct answer."],
-  ["Cloze Test", "When the strike is over, there will probably be an increase in wages and a increase in prices", "concurrent", "sporadic", "concordant", "chronic.", "The JAMB 2014 answer key identifies \"concurrent\" as the correct answer."],
-  ["Cloze Test", "The chairman is too much--- an idealist for this government", "of", "from", "about", "with", "The JAMB 2014 answer key identifies \"of\" as the correct answer."],
-  ["Cloze Test", "The clock--- 12 O’clock two hours ago.", "struck", "strikes", "strike", "striking", "The JAMB 2014 answer key identifies \"struck\" as the correct answer."],
-  ["Cloze Test", "Whats is the jury’s --- the matter", "verdict on", "verdict from", "verdict at", "verdict with.", "The JAMB 2014 answer key identifies \"verdict on\" as the correct answer."],
+  ["Cloze Test", "Abike must have found the very interesting movies quite ___.", "absorbing", "nauseating", "absolving", "perverting", "“Absorbing” means very interesting; “nauseating” means causing sickness."],
+  ["Cloze Test", "The words ___ divided at the end of a line.", "have been", "have being", "has been", "has being", "“Have been” agrees with the plural subject “words” and forms the passive voice."],
+  ["Cloze Test", "Those flowers are beautiful. The ones near the window are ___.", "ours", "our", "us", "their", "“Ours” is the possessive pronoun that can stand alone after “are”."],
+  ["Cloze Test", "Cooking has never been Jumoke’s ___.", "forte", "recital", "purview", "style", "A forte is a person’s strong point or area of skill."],
+  ["Cloze Test", "When the strike is over, there will probably be an increase in wages and ___ increase in prices.", "a concurrent", "a sporadic", "a concordant", "a chronic", "“Concurrent” means happening at the same time, so it fits the parallel increases."],
+  ["Cloze Test", "The chairman is too much ___ an idealist for this government.", "of", "from", "about", "with", "The correct construction is “too much of an idealist.”"],
+  ["Cloze Test", "The clock ___ twelve two hours ago.", "struck", "strikes", "strike", "striking", "“Struck” is the simple past form needed for an event two hours ago."],
+  ["Cloze Test", "What is the jury’s ___ the matter?", "verdict on", "verdict from", "verdict at", "verdict with", "The correct collocation is “verdict on the matter.”"],
   ["Cloze Test", "The unconscious man was ---- after receiving first aid.", "revived", "reawakened", "reformed", "restored", "The JAMB 2014 answer key identifies \"revived\" as the correct answer."],
-  ["Cloze Test", "The laughter –his face for a moment.", "animated", "improved", "controlled", "remade", "The JAMB 2014 answer key identifies \"animated\" as the correct answer."],
+  ["Cloze Test", "The laughter ___ his face for a moment.", "animated", "improved", "controlled", "remade", "“Animated” means brought to life or made lively, which fits the sentence."],
   ["Cloze Test", "She traced her family history-- matrilineal descent.", "by", "in", "with", "at.", "The JAMB 2014 answer key identifies \"by\" as the correct answer."],
-  ["Cloze Test", "cool", "full", "luke", "look", "should", "The JAMB 2014 answer key identifies \"full\" as the correct answer."],
-  ["Cloze Test", "odour", "floor", "flow", "sugar", "hold", "The JAMB 2014 answer key identifies \"floor\" as the correct answer."],
-  ["Cloze Test", "palm", "ranch", "florid", "lunch", "plait", "The JAMB 2014 answer key identifies \"ranch\" as the correct answer."],
-  ["Cloze Test", "Sule would have been given the car if his father had hot complained.", "He is one of those that live in a distant and underdeveloped area", "He is one of the active member of the community", "He is one of the honest men that lives in the community", "He is one of those that live in the most developed part of the city.", "The JAMB 2015 answer key identifies \"He is one of those that live in a distant and underdeveloped area\" as the correct answer."],
   ["Cloze Test", "Bello said he would pitch his tent with the club.", "He would support the club.", "He would build a pitch in the club", "He would build a tent on the pitch.", "He would distance himself from the club.", "The JAMB 2015 answer key identifies \"He would support the club.\" as the correct answer."],
   ["Cloze Test", "Try not to lose heart, said the man.", "Try not to become sad and hopeless", "Try not to be bold and weak", "Try not to be happy and feeble", "Try not to be timid and hopeful.", "The JAMB 2015 answer key identifies \"Try not to become sad and hopeless\" as the correct answer."],
   ["Cloze Test", "Adayi cannot halt the march of time.", "She cannot change the way things happen.", "she is willing to march on", "She halts the march on time.", "She cannot alter the peace march.", "The JAMB 2015 answer key identifies \"She cannot change the way things happen.\" as the correct answer."],
@@ -439,9 +436,9 @@ const clozeRows: StaticRow[] = [
   ["Cloze Test", "Kasim would have attended the party if he had been invited.", "He was not invited and so, he did not attend", "He would not have attended even if he eat", "He attended the party before he was invited.", "He attended the party without invitation. For these questions, choose the option opposite in meaning to the word or phrase in italics", "The JAMB 2015 answer key identifies \"He was not invited and so, he did not attend\" as the correct answer."],
   ["Cloze Test", "When asked to state her side of the story, Bunmi started by beating about the bush. This means that Bunmi", "approached the subject without coming to the point.", "went straight to the point", "was lost in great thought", "followed a bush path", "The JAMB 2018 answer key identifies \"approached the subject without coming to the point.\" as the correct answer."],
   ["Cloze Test", "The amount he donated was small. He said it was his widow's mite. This means that", "it was all he could honestly afford", "he was a widow", "he was misery.", "he could have given more.", "The JAMB 2018 answer key identifies \"it was all he could honestly afford\" as the correct answer."],
-  ["Cloze Test", "From the way Ngozi behaves, it is obvious she is a greenhorn. \"This means that Ngozi is", "inexperienced", "arrogant", "cautious", "uncivilised.", "The JAMB 2018 answer key identifies \"inexperienced\" as the correct answer."],
+  ["Cloze Test", "What does the word “greenhorn” mean when describing Ngozi?", "Inexperienced", "Arrogant", "Cautious", "Uncivilised", "A greenhorn is someone who is new or inexperienced."],
   ["Cloze Test", "The economic situation is so bad that many wage earners are hardly able to make both ends meet. This means that", "people's earnings are not sufficient for their essential needs", "people's income exceed their expenditure", "most people are extravagant with their income", "most people engage in activities that bring them extra pay.", "The JAMB 2018 answer key identifies \"people's earnings are not sufficient for their essential needs\" as the correct answer."],
-  ["Cloze Test", "I knew Okoronkwo's father very well and I must say that his son is a chip off the old block. Thy means that Okoronkwo", "is very much like his father", "has Chosen the game career as its father", "is a I extremely different sort of person from his lather.", "has taken up a different profession from his father's.", "The JAMB 2018 answer key identifies \"is very much like his father\" as the correct answer."],
+  ["Cloze Test", "If someone is “a chip off the old block,” what does that suggest about the person?", "He is very much like his father", "He has chosen the same career as his father", "He is very different from his father", "He has taken up a different profession from his father", "The idiom describes a person who resembles a parent in character or behaviour."],
   ["Cloze Test", "The debating team was warned to make convincing points and not to play to the gallery. This means that the team should not", "attempt to win cheap popularity.", "be selfish", "underrate opponents", "be over-confident", "The JAMB 2018 answer key identifies \"attempt to win cheap popularity.\" as the correct answer."],
   ["Cloze Test", "Anyone who thinks that he can succeed in life without working hard is living in a fool's paradise. This means is that such a person", "is having an illusion", "thinks other people are fools", "thinks hat working is merely a joke.", "is on the verge of insanity. From these questions, choose the options opposite in meaning to the words or phrases in italics.", "The JAMB 2018 answer key identifies \"is having an illusion\" as the correct answer."],
 ];
@@ -535,24 +532,24 @@ const synonymRows: StaticRow[] = [
   ['Synonyms', 'Choose the option nearest in meaning to the word in capitals: "The doctor remained SCEPTICAL about the quick recovery."', 'doubtful', 'certain', 'excited', 'generous', 'Sceptical means having doubts, that is, doubtful.'],
   ['Synonyms', 'Choose the option nearest in meaning to the word in capitals: "The team showed ZEALOUS support for the project."', 'enthusiastic', 'indifferent', 'hostile', 'sleepy', 'Zealous means full of energy and eager interest, that is, enthusiastic.'],
   // JAMB answer-key extracts: 2010-2018
-  ["Synonyms", "Ayodeji is an ardent supporter of education for the girl child.", "a passionate", "an optimistic", "a cogent", "an ignorant", "The JAMB 2013 answer key identifies \"a passionate\" as the correct answer."],
-  ["Synonyms", "The scholars’ epitaph was demolished.", "monument", "embodiment", "farmland", "book", "The JAMB 2013 answer key identifies \"monument\" as the correct answer."],
-  ["Synonyms", "Mohammed does his work with so much ardour.", "enthusiasm", "discouragement", "knowledge", "indifference", "The JAMB 2013 answer key identifies \"enthusiasm\" as the correct answer."],
-  ["Synonyms", "The athlete is proud to be in the vanguard of sports development.", "leading position", "unforgettable position", "destructive position", "emerging position", "The JAMB 2013 answer key identifies \"leading position\" as the correct answer."],
-  ["Synonyms", "Nwankwo was on the verge of signing a two-year contract with the club.", "brink", "shore", "summit", "height", "The JAMB 2013 answer key identifies \"brink\" as the correct answer."],
-  ["Synonyms", "I am tired of your eternal argument A. open", "loving", "fat", "quiet", "weak", "The JAMB 2013 answer key identifies \"loving\" as the correct answer."],
-  ["Synonyms", "The actress screamed when she noticed an object behind her", "wailed", "protested", "waded in", "stormed out", "The JAMB 2013 answer key identifies \"wailed\" as the correct answer."],
-  ["Synonyms", "The exhibition was an eye opener to all.", "display", "dispatch", "style", "examination", "The JAMB 2013 answer key identifies \"display\" as the correct answer."],
-  ["Synonyms", "As a journalist, Bala has always had a nose for stories.", "an instinct", "soft comment", "cynical statement", "a command", "The JAMB 2013 answer key identifies \"an instinct\" as the correct answer."],
-  ["Synonyms", "The chairman admires incessant meetings.", "constant", "unusual", "planned", "irregular", "The JAMB 2014 answer key identifies \"constant\" as the correct answer."],
-  ["Synonyms", "Today's weather is favourable for a game of tennis.", "encouraging", "impartial", "abnormal", "disapproving", "The JAMB 2014 answer key identifies \"encouraging\" as the correct answer."],
-  ["Synonyms", "the candidates looked aghast at the first reading of the questions.", "dismayed", "fulfilled", "satisfied", "relaxed", "The JAMB 2014 answer key identifies \"dismayed\" as the correct answer."],
-  ["Synonyms", "Joke gave Muhammed a jaunty smile.", "a cheerful.", "a discouraging", "an inviting", "a frightful", "The JAMB 2014 answer key identifies \"a cheerful.\" as the correct answer."],
-  ["Synonyms", "The first round of the tournament was a doddle.", "easy", "balanced", "dodgy", "exasperating", "The JAMB 2014 answer key identifies \"easy\" as the correct answer."],
-  ["Synonyms", "The lazy man cast a lustful glance at his neighbour's wife.", "covetous", "hateful", "quick", "envious", "The JAMB 2014 answer key identifies \"covetous\" as the correct answer."],
-  ["Synonyms", "They accused him of fomenting political unrest.", "inciting", "discouraging", "preventing", "guiding.", "The JAMB 2014 answer key identifies \"inciting\" as the correct answer."],
-  ["Synonyms", "You can learn a great deal just from watching other players.", "discover.", "invent", "accumulate", "allow", "The JAMB 2014 answer key identifies \"discover.\" as the correct answer."],
-  ["Synonyms", "All the researchers were asked to garner information on the new viral infection.", "breaking", "securing", "swapping", "strengthening", "The JAMB 2014 answer key identifies \"breaking\" as the correct answer."],
+  ["Synonyms", "Ayodeji is an ARDENT supporter of education for the girl child.", "a passionate", "an optimistic", "a cogent", "an ignorant", "The JAMB 2013 answer key identifies \"a passionate\" as the correct answer."],
+  ["Synonyms", "The scholars’ EPITAPH was demolished.", "monument", "embodiment", "farmland", "book", "The JAMB 2013 answer key identifies \"monument\" as the correct answer."],
+  ["Synonyms", "Mohammed does his work with so much ARDOUR.", "enthusiasm", "discouragement", "knowledge", "indifference", "The JAMB 2013 answer key identifies \"enthusiasm\" as the correct answer."],
+  ["Synonyms", "The athlete is proud to be in the VANGUARD of sports development.", "leading position", "unforgettable position", "destructive position", "emerging position", "The JAMB 2013 answer key identifies \"leading position\" as the correct answer."],
+  ["Synonyms", "Nwankwo was on the VERGE of signing a two-year contract with the club.", "brink", "shore", "summit", "height", "The JAMB 2013 answer key identifies \"brink\" as the correct answer."],
+  ["Synonyms", "I am tired of your ETERNAL argument A. open", "loving", "fat", "quiet", "weak", "The JAMB 2013 answer key identifies \"loving\" as the correct answer."],
+  ["Synonyms", "The actress SCREAMED when she noticed an object behind her.", "wailed", "protested", "waded in", "stormed out", "The JAMB 2013 answer key identifies \"wailed\" as the correct answer."],
+  ["Synonyms", "The EXHIBITION was an eye opener to all.", "display", "dispatch", "style", "examination", "The JAMB 2013 answer key identifies \"display\" as the correct answer."],
+  ["Synonyms", "As a journalist, Bala has always had a NOSE FOR STORIES.", "an instinct", "soft comment", "cynical statement", "a command", "The JAMB 2013 answer key identifies \"an instinct\" as the correct answer."],
+  ["Synonyms", "The chairman admires INCESSANT meetings.", "constant", "unusual", "planned", "irregular", "The JAMB 2014 answer key identifies \"constant\" as the correct answer."],
+  ["Synonyms", "Today's weather is FAVOURABLE for a game of tennis.", "encouraging", "impartial", "abnormal", "disapproving", "The JAMB 2014 answer key identifies \"encouraging\" as the correct answer."],
+  ["Synonyms", "The candidates looked AGHAST at the first reading of the questions.", "dismayed", "fulfilled", "satisfied", "relaxed", "The JAMB 2014 answer key identifies \"dismayed\" as the correct answer."],
+  ["Synonyms", "Joke gave Muhammed a JAUNTY smile.", "a cheerful.", "a discouraging", "an inviting", "a frightful", "The JAMB 2014 answer key identifies \"a cheerful.\" as the correct answer."],
+  ["Synonyms", "The first round of the tournament was a DODDLE.", "easy", "balanced", "dodgy", "exasperating", "The JAMB 2014 answer key identifies \"easy\" as the correct answer."],
+  ["Synonyms", "The lazy man cast a LUSTFUL glance at his neighbour's wife.", "covetous", "hateful", "quick", "envious", "The JAMB 2014 answer key identifies \"covetous\" as the correct answer."],
+  ["Synonyms", "They accused him of FOMENTING political unrest.", "inciting", "discouraging", "preventing", "guiding.", "The JAMB 2014 answer key identifies \"inciting\" as the correct answer."],
+  ["Synonyms", "You can LEARN a great deal just from watching other players.", "discover.", "invent", "accumulate", "allow", "The JAMB 2014 answer key identifies \"discover.\" as the correct answer."],
+  ["Synonyms", "All the researchers were asked to GARNER information on the new viral infection.", "breaking", "securing", "swapping", "strengthening", "The JAMB 2014 answer key identifies \"breaking\" as the correct answer."],
 ];
 
 const antonymRows: StaticRow[] = [
@@ -569,45 +566,45 @@ const antonymRows: StaticRow[] = [
   ['Antonyms', 'Choose the option opposite in meaning to the word in capitals: "The teacher gave a BRIEF explanation."', 'lengthy', 'short', 'quick', 'concise', 'Brief means short. Its opposite is lengthy.'],
   ['Antonyms', 'Choose the option opposite in meaning to the word in capitals: "The medicine made the patient DROWSY."', 'alert', 'sleepy', 'tired', 'sluggish', 'Drowsy means sleepy. Its opposite is alert.'],
   // JAMB answer-key extracts: 2010-2018
-  ["Antonyms", "I am optimistic about the interview though it was a mind-bending exercise", "An easy", "An enervating", "A debilitating", "A difficult", "The JAMB 2010 answer key identifies \"An easy\" as the correct answer."],
-  ["Antonyms", "The trader was amused by the cut-throat rush for the goods", "Lacklustre", "Worrisome", "Strange", "Mad", "The JAMB 2010 answer key identifies \"Lacklustre\" as the correct answer."],
-  ["Antonyms", "The teacher said that Ali’s essay was full of many redundant details", "All", "Most", "Few", "Many", "The JAMB 2010 answer key identifies \"All\" as the correct answer."],
-  ["Antonyms", "Her ingenuous smile drew our attention", "Arrogant", "Witty", "Naïve", "Clever", "The JAMB 2010 answer key identifies \"Arrogant\" as the correct answer."],
-  ["Antonyms", "Ndeni gave a flawless speech at the party", "An imperfect", "A wonderful", "A careless", "An interesting", "The JAMB 2010 answer key identifies \"An imperfect\" as the correct answer."],
-  ["Antonyms", "Beneath Ado’s guff exterior, he’s really very kind-hearted", "Nice", "Harsh", "Rough", "Gentle", "The JAMB 2010 answer key identifies \"Nice\" as the correct answer."],
-  ["Antonyms", "The captain says sports is being debased by commercial sponsorship", "Elevated", "Localized", "Perverted", "Overvalued", "The JAMB 2010 answer key identifies \"Elevated\" as the correct answer."],
-  ["Antonyms", "Governing a country is not always as straightforward as people sometimes imagine", "Complicated", "Troublesome", "Untoward", "Irksome", "The JAMB 2010 answer key identifies \"Complicated\" as the correct answer."],
-  ["Antonyms", "The crowd was very receptive to the speaker’s suggestion", "Hostile", "Disobedient", "Repellent", "Alert", "The JAMB 2010 answer key identifies \"Hostile\" as the correct answer."],
-  ["Antonyms", "There was a general acquiescence on the new drug law", "Resistance", "Discrepancy", "Compromise", "Agreement", "The JAMB 2010 answer key identifies \"Resistance\" as the correct answer."],
-  ["Antonyms", "Aisha seems to feel ambivalent about her future", "Decisive", "Anxious", "Ambitious", "Inconsiderate", "The JAMB 2010 answer key identifies \"Decisive\" as the correct answer."],
-  ["Antonyms", "The report of the committee contained a plethora of details", "Shortage", "Simplicity", "Multitude", "Spectrum", "The JAMB 2010 answer key identifies \"Shortage\" as the correct answer."],
-  ["Antonyms", "Chibuzor gave a curt nod and walked away.", "gentle.", "rude.", "polite.", "shocking.", "The JAMB 2013 answer key identifies \"gentle.\" as the correct answer."],
-  ["Antonyms", "The girl took a cursory glance at the letter and hid it.", "lasting.", "sententious.", "concise.", "brief.", "The JAMB 2013 answer key identifies \"lasting.\" as the correct answer."],
-  ["Antonyms", "The relationship between the couple has been frosty.", "cordial.", "fraudulent.", "amenable.", "frugal.", "The JAMB 2013 answer key identifies \"cordial.\" as the correct answer."],
-  ["Antonyms", "The Nobel laureate’s activity in the field of science is heinous.", "laudable.", "indelible.", "deplorable.", "forgettable.", "The JAMB 2013 answer key identifies \"laudable.\" as the correct answer."],
-  ["Antonyms", "The accused was eventually convicted.", "initially.", "consequently.", "subsequently.", "finally.", "The JAMB 2013 answer key identifies \"initially.\" as the correct answer."],
-  ["Antonyms", "The plebs can be found in every society of the world.", "elite", "masses", "middle class", "politicians", "The JAMB 2013 answer key identifies \"elite\" as the correct answer."],
-  ["Antonyms", "Everyone’s condition was appalling.", "pleasant", "simple", "cloudy", "complex", "The JAMB 2013 answer key identifies \"pleasant\" as the correct answer."],
-  ["Antonyms", "The man’s mordant wit is apparent to the entire village.", "withering", "Kind", "scathing", "caustic", "The JAMB 2013 answer key identifies \"withering\" as the correct answer."],
-  ["Antonyms", "The war against malaria keeps waxing.", "wavering", "happening", "decreasing", "increasing", "The JAMB 2013 answer key identifies \"wavering\" as the correct answer."],
-  ["Antonyms", "The soldiers tried in their dogged defence of the city.", "indifferent", "strong", "miserable", "classical", "The JAMB 2013 answer key identifies \"indifferent\" as the correct answer."],
-  ["Antonyms", "Prolonged strike action debilitated the industry.", "a used", "an original", "a revised", "an annotated", "The JAMB 2014 answer key identifies \"a used\" as the correct answer."],
-  ["Antonyms", "The young girl was taken aback by her father's gift of a car.", "unmoved", "shocked", "surprised", "nonplussed", "The JAMB 2014 answer key identifies \"unmoved\" as the correct answer."],
-  ["Antonyms", "Musa is a gifted but erratic player", "regular", "strong", "unpredictable", "unstable", "The JAMB 2014 answer key identifies \"regular\" as the correct answer."],
-  ["Antonyms", "The lamp shades were translucent", "opaque", "interested", "luminous", "transparent", "The JAMB 2014 answer key identifies \"opaque\" as the correct answer."],
-  ["Antonyms", "My niece has an unquenchable thirst for adventure stories.", "a reduced", "a spurious", "an illegitimate", "an inextinguishable", "The JAMB 2014 answer key identifies \"a reduced\" as the correct answer."],
-  ["Antonyms", "Some of my neighbours have an antipathy to dogs.", "affection for", "enmity towards", "acronym for", "alarm for", "The JAMB 2014 answer key identifies \"affection for\" as the correct answer."],
-  ["Antonyms", "The dressmaker-...- unpicked the seam of the shirt", "threaded", "sewed up", "picked up", "tore for", "The JAMB 2014 answer key identifies \"threaded\" as the correct answer."],
-  ["Antonyms", "The testimony of the witness was vague.", "clear", "disturbing", "true", "ambiguous", "The JAMB 2014 answer key identifies \"clear\" as the correct answer."],
-  ["Antonyms", "As a student, Isa tried communal living for a few years", "private.", "collective", "general", "shared", "The JAMB 2014 answer key identifies \"private.\" as the correct answer."],
-  ["Antonyms", "I am happy to inform you that your boys are conscientious", "carefree", "industrious", "careful", "corrupt", "The JAMB 2018 answer key identifies \"carefree\" as the correct answer."],
+  ["Antonyms", "I am optimistic about the interview though it was a MIND-BENDING exercise", "An easy", "An enervating", "A debilitating", "A difficult", "The JAMB 2010 answer key identifies \"An easy\" as the correct answer."],
+  ["Antonyms", "The trader was amused by the CUT-THROAT rush for the goods", "Lacklustre", "Worrisome", "Strange", "Mad", "The JAMB 2010 answer key identifies \"Lacklustre\" as the correct answer."],
+  ["Antonyms", "The teacher said that Ali’s essay was full of MANY redundant details", "All", "Most", "Few", "Many", "The JAMB 2010 answer key identifies \"All\" as the correct answer."],
+  ["Antonyms", "Her INGENUOUS smile drew our attention", "Arrogant", "Witty", "Naïve", "Clever", "The JAMB 2010 answer key identifies \"Arrogant\" as the correct answer."],
+  ["Antonyms", "Ndeni gave a FLAWLESS speech at the party", "An imperfect", "A wonderful", "A careless", "An interesting", "The JAMB 2010 answer key identifies \"An imperfect\" as the correct answer."],
+  ["Antonyms", "Beneath Ado’s GRUFF exterior, he’s really very kind-hearted", "Nice", "Harsh", "Rough", "Gentle", "The JAMB 2010 answer key identifies \"Nice\" as the correct answer."],
+  ["Antonyms", "The captain says sports is being DEBASED by commercial sponsorship", "Elevated", "Localized", "Perverted", "Overvalued", "The JAMB 2010 answer key identifies \"Elevated\" as the correct answer."],
+  ["Antonyms", "Governing a country is not always as STRAIGHTFORWARD as people sometimes imagine", "Complicated", "Troublesome", "Untoward", "Irksome", "The JAMB 2010 answer key identifies \"Complicated\" as the correct answer."],
+  ["Antonyms", "The crowd was very RECEPTIVE to the speaker’s suggestion", "Hostile", "Disobedient", "Repellent", "Alert", "The JAMB 2010 answer key identifies \"Hostile\" as the correct answer."],
+  ["Antonyms", "There was a general ACQUIESCENCE on the new drug law", "Resistance", "Discrepancy", "Compromise", "Agreement", "The JAMB 2010 answer key identifies \"Resistance\" as the correct answer."],
+  ["Antonyms", "Aisha seems to feel AMBIVALENT about her future", "Decisive", "Anxious", "Ambitious", "Inconsiderate", "The JAMB 2010 answer key identifies \"Decisive\" as the correct answer."],
+  ["Antonyms", "The report of the committee contained a PLETHORA of details", "Shortage", "Simplicity", "Multitude", "Spectrum", "The JAMB 2010 answer key identifies \"Shortage\" as the correct answer."],
+  ["Antonyms", "Chibuzor gave a CURT nod and walked away.", "gentle.", "rude.", "polite.", "shocking.", "The JAMB 2013 answer key identifies \"gentle.\" as the correct answer."],
+  ["Antonyms", "The girl took a CURSORY glance at the letter and hid it.", "lasting.", "sententious.", "concise.", "brief.", "The JAMB 2013 answer key identifies \"lasting.\" as the correct answer."],
+  ["Antonyms", "The relationship between the couple has been FROSTY.", "cordial.", "fraudulent.", "amenable.", "frugal.", "The JAMB 2013 answer key identifies \"cordial.\" as the correct answer."],
+  ["Antonyms", "The Nobel laureate’s activity in the field of science is HEINOUS.", "laudable.", "indelible.", "deplorable.", "forgettable.", "The JAMB 2013 answer key identifies \"laudable.\" as the correct answer."],
+  ["Antonyms", "The accused was EVENTUALLY convicted.", "initially.", "consequently.", "subsequently.", "finally.", "The JAMB 2013 answer key identifies \"initially.\" as the correct answer."],
+  ["Antonyms", "The PLEBS can be found in every society of the world.", "elite", "masses", "middle class", "politicians", "The JAMB 2013 answer key identifies \"elite\" as the correct answer."],
+  ["Antonyms", "Everyone’s condition was APPALLING.", "pleasant", "simple", "cloudy", "complex", "The JAMB 2013 answer key identifies \"pleasant\" as the correct answer."],
+  ["Antonyms", "The man’s MORDANT wit is apparent to the entire village.", "withering", "Kind", "scathing", "caustic", "The JAMB 2013 answer key identifies \"withering\" as the correct answer."],
+  ["Antonyms", "The war against malaria keeps WAXING.", "wavering", "happening", "decreasing", "increasing", "The JAMB 2013 answer key identifies \"wavering\" as the correct answer."],
+  ["Antonyms", "The soldiers tried in their DOGGED defence of the city.", "indifferent", "strong", "miserable", "classical", "The JAMB 2013 answer key identifies \"indifferent\" as the correct answer."],
+  ["Antonyms", "Prolonged strike action DEBILITATED the industry.", "a used", "an original", "a revised", "an annotated", "The JAMB 2014 answer key identifies \"a used\" as the correct answer."],
+  ["Antonyms", "The young girl was TAKEN ABACK by her father's gift of a car.", "unmoved", "shocked", "surprised", "nonplussed", "The JAMB 2014 answer key identifies \"unmoved\" as the correct answer."],
+  ["Antonyms", "Musa is a gifted but ERRATIC player", "regular", "strong", "unpredictable", "unstable", "The JAMB 2014 answer key identifies \"regular\" as the correct answer."],
+  ["Antonyms", "The lamp shades were TRANSLUCENT", "opaque", "interested", "luminous", "transparent", "The JAMB 2014 answer key identifies \"opaque\" as the correct answer."],
+  ["Antonyms", "My niece has an UNQUENCHABLE thirst for adventure stories.", "a reduced", "a spurious", "an illegitimate", "an inextinguishable", "The JAMB 2014 answer key identifies \"a reduced\" as the correct answer."],
+  ["Antonyms", "Some of my neighbours have an ANTIPATHY to dogs.", "affection for", "enmity towards", "acronym for", "alarm for", "The JAMB 2014 answer key identifies \"affection for\" as the correct answer."],
+  ["Antonyms", "The dressmaker-...- UNPICKED the seam of the shirt", "threaded", "sewed up", "picked up", "tore for", "The JAMB 2014 answer key identifies \"threaded\" as the correct answer."],
+  ["Antonyms", "The testimony of the witness was VAGUE.", "clear", "disturbing", "true", "ambiguous", "The JAMB 2014 answer key identifies \"clear\" as the correct answer."],
+  ["Antonyms", "As a student, Isa tried COMMUNAL living for a few years", "private.", "collective", "general", "shared", "The JAMB 2014 answer key identifies \"private.\" as the correct answer."],
+  ["Antonyms", "I am happy to inform you that your boys are CONSCIENTIOUS", "carefree", "industrious", "careful", "corrupt", "The JAMB 2018 answer key identifies \"carefree\" as the correct answer."],
   ["Antonyms", "My father is a very PROSPEROUS businessman.", "unsuccessful", "ungrateful", "unscrupulous", "unskillful", "Prosperous means successful, especially in making money. The opposite is unsuccessful."],
-  ["Antonyms", "Ayo takes his studies rather lightly", "seriously", "humorously", "tediously", "carefully", "The JAMB 2018 answer key identifies \"seriously\" as the correct answer."],
-  ["Antonyms", "The doctor was very gentle with his patients in the examining room", "harsh", "rude", "rough", "unkind", "The JAMB 2018 answer key identifies \"harsh\" as the correct answer."],
-  ["Antonyms", "The man who had been seriously ill was convalescing at a seaside resort", "deteriorating in health", "regaining health", "recuperating", "relaxing", "The JAMB 2018 answer key identifies \"deteriorating in health\" as the correct answer."],
-  ["Antonyms", "For millions of years, the world resources have remained boundless", "scarce", "unlimited", "indomitable", "limited", "The JAMB 2018 answer key identifies \"scarce\" as the correct answer."],
-  ["Antonyms", "The difference between the experimental procedures was imperceptible to me", "significant", "negligible", "obvious", "obscure", "The JAMB 2018 answer key identifies \"significant\" as the correct answer."],
-  ["Antonyms", "His anti-apathy to religion ideas makeshim unpopular", "encouraged} by the trickster.", "remedy", "Consciousness", "hostility", "The JAMB 2018 answer key identifies \"encouraged} by the trickster.\" as the correct answer."],
+  ["Antonyms", "Ayo takes his studies rather LIGHTLY", "seriously", "humorously", "tediously", "carefully", "The JAMB 2018 answer key identifies \"seriously\" as the correct answer."],
+  ["Antonyms", "The doctor was very GENTLE with his patients in the examining room", "harsh", "rude", "rough", "unkind", "The JAMB 2018 answer key identifies \"harsh\" as the correct answer."],
+  ["Antonyms", "The man who had been seriously ill was CONVALESCING at a seaside resort", "deteriorating in health", "regaining health", "recuperating", "relaxing", "The JAMB 2018 answer key identifies \"deteriorating in health\" as the correct answer."],
+  ["Antonyms", "For millions of years, the world resources have remained BOUNDLESS", "scarce", "unlimited", "indomitable", "limited", "The JAMB 2018 answer key identifies \"scarce\" as the correct answer."],
+  ["Antonyms", "The difference between the experimental procedures was IMPERCEPTIBLE to me", "significant", "negligible", "obvious", "obscure", "The JAMB 2018 answer key identifies \"significant\" as the correct answer."],
+  ["Antonyms", "Which word is opposite in meaning to “ANTIPATHY”?", "Sympathy", "Remedy", "Awareness", "Hostility", "“Antipathy” means a strong dislike; “sympathy” expresses fellow feeling."],
 ];
 
 const grammarRows: StaticRow[] = [
@@ -636,12 +633,10 @@ const grammarRows: StaticRow[] = [
   ['Grammar & Structure', 'In the sentence "She sings beautifully", the word "beautifully" is an ___.', 'adverb', 'adjective', 'noun', 'pronoun', '"Beautifully" tells us how she sings, so it modifies the verb "sings" and is an adverb.'],
   ['Grammar & Structure', 'He behaves as if he ___ the owner.', 'were', 'was', 'is', 'has been', 'Use "were" after "as if" in an unreal comparison.'],
   // JAMB answer-key extracts: 2010-2018
-  ["Grammar & Structure", "Which Use of English Paper Type is given to you?", "Type A", "Type B", "Type C", "Type D", "The JAMB 2010 answer key identifies \"Type A\" as the correct answer."],
   ["Grammar & Structure", "The absence of instruction manual in Spaceship Earth has", "challenged man’s inquisitiveness", "made the operation of the Spaceship Earth difficult", "forced man to devise other means of travelling in spacecraft", "made man helpless", "The JAMB 2010 answer key identifies \"challenged man’s inquisitiveness\" as the correct answer."],
   ["Grammar & Structure", "The expression, … stress is an issue everybody can relate to experimentally, means that", "it is better understood when experienced", "its problem can be solved by everybody", "everybody avoids it", "everybody encounters it.", "The JAMB 2010 answer key identifies \"it is better understood when experienced\" as the correct answer."],
   ["Grammar & Structure", "The experts feel one can control one’s stress because", "it is individually initiated", "its causes are understandable", "it is not difficult to control", "external factors contribute less stress", "The JAMB 2010 answer key identifies \"it is individually initiated\" as the correct answer."],
   ["Grammar & Structure", "Which of the following is an indication of ethical standard of governance?", "Democratic governance", "Fundamental human right", "Socio-economic instability", "Bloated expenditure", "The JAMB 2010 answer key identifies \"Democratic governance\" as the correct answer."],
-  ["Grammar & Structure", "Which question Paper Type of Uses of English is given to you?", "Type B", "Type D", "Type I", "Type U", "The JAMB 2013 answer key identifies \"Type B\" as the correct answer."],
   ["Grammar & Structure", "In their preparation for the masquerade, David and others agreed to exercise extra caution in their dealings with Samuel because he would.", "try his tricks on them to know their secrets", "force them to dance with the masquerade.", "prepare well ahead of them", "put them to shame.", "The JAMB 2013 answer key identifies \"try his tricks on them to know their secrets\" as the correct answer."],
   ["Grammar & Structure", "With remarkable agility, he mounted The Fallen Goliath and went on to stuff his mouth with earth. Who was the Fallen Goliath in the excerpt above?", "Samuel", "Cromwell", "David", "Polycarp", "The JAMB 2013 answer key identifies \"Samuel\" as the correct answer."],
   ["Grammar & Structure", "If you have not beheld your chi in his stark nakedness, be prepared to do so as soon as you set foot in that man’s house. From the excerpt above, whose house was being referred to?", "Teacher Zaccheus", "Mazi Nwokike", "Mazi Okeke", "Mazl Laze", "The JAMB 2013 answer key identifies \"Teacher Zaccheus\" as the correct answer."],
@@ -655,13 +650,11 @@ const grammarRows: StaticRow[] = [
   ["Grammar & Structure", "As the drama unfolded, Olatinuke was advised", "She was advised to stay calm.", "She was advised to wear her shirt", "She was advised to commit herself", "She was advised to join the club.", "The JAMB 2013 answer key identifies \"She was advised to stay calm.\" as the correct answer."],
   ["Grammar & Structure", "He is a clinging child.", "He is possessive", "He is a handsome young man", "He likes to cling with his sister", "He is a bully.", "The JAMB 2013 answer key identifies \"He is possessive\" as the correct answer."],
   ["Grammar & Structure", "Zinana’s examination result was not unfavorable.", "She was successful in the examination", "She failed her examination", "Her examination did not meet her expectation.", "Her result could not earn her admission.", "The JAMB 2013 answer key identifies \"She was successful in the examination\" as the correct answer."],
-  ["Grammar & Structure", "You need to brush up on your Spanish.", "You need to improve your skills", "You need to study the history of Spain", "You need a brush from Spain", "You need to leam to play with a Spainard.", "The JAMB 2013 answer key identifies \"You need to improve your skills\" as the correct answer."],
+  ["Grammar & Structure", "You need to brush up on your Spanish.", "You need to improve your skills", "You need to study the history of Spain", "You need a brush from Spain", "You need to learn how to speak Spanish.", "“Brush up on” means to improve a skill or knowledge that one already has."],
   ["Grammar & Structure", "Amaka Would pass for a beauty queen", "She would be accepted by all as a beauty queen.", "She would pass the drink to the queen who is sitting next to her.", "She walked past the beauty queen.", "She was acting as a beauty queen.", "The JAMB 2013 answer key identifies \"She would be accepted by all as a beauty queen.\" as the correct answer."],
   ["Grammar & Structure", "‘I can’t wait to become a mother,’ The new bride declared", "She is excited about motherhood", "She sees motherhood as a burden", "She is not keen on becoming a mother", "She will be patient as a mother.", "The JAMB 2013 answer key identifies \"She is excited about motherhood\" as the correct answer."],
   ["Grammar & Structure", "Usman needs to get his acts together if he wants to pass the examination.", "He needs to organize himself.", "He needs to put all points down in the examination", "He needs to be fast when writing the examination.", "He needs to put on his stage costume.", "The JAMB 2013 answer key identifies \"He needs to organize himself.\" as the correct answer."],
   ["Grammar & Structure", "Ramatu ‘expressed her feelings in no uncertain terms.", "She expressed it quietly and cautiously.", "She expressed it dearly and strongly.", "She expressed it secretly and courageously.", "She expressed it feebly and sickly.", "The JAMB 2013 answer key identifies \"She expressed it quietly and cautiously.\" as the correct answer."],
-  ["Grammar & Structure", "Which question paper type of use of English is given to you?", "Type L", "Type F", "Type E", "Type S", "The JAMB 2014 answer key identifies \"Type L\" as the correct answer."],
-  ["Grammar & Structure", "Which of the following arguments did he not use to support his vies?", "There is malaria both in Britain and in African Countries", "In Africa, the mosquito causes deadly malaria whereas in Britain, it doesn't biteor caw e malaria", "The snakes in Africa are deadly but those in Britain are harmless", "The sickle cell disease is peculiar to the black race.", "The JAMB 2018 answer key identifies \"There is malaria both in Britain and in African Countries\" as the correct answer."],
   ["Grammar & Structure", "\"...rock the boat\" What figure of speech is this expression?", "Metaphor", "Simile", "Personification", "Hyperbole", "The JAMB 2018 answer key identifies \"Metaphor\" as the correct answer."],
   ["Grammar & Structure", "Why do you think the master fought back with his look rather than with further argument?", "He knew that the boy's points were valid", "He had answers to the boy's argument", "He went out to sort for the boy's argument", "He already made up his mind on his points.", "The JAMB 2018 answer key identifies \"He knew that the boy's points were valid\" as the correct answer."],
 ];
@@ -689,7 +682,7 @@ const oralRows: StaticRow[] = [
   ["Oral Forms", "My bag is made of LEATHER", "Is my bag made of polythene?", "Whose bag is made of leather", "Is Abu’s bag made of leather?", "Is my bag made of leather?", "The JAMB 2010 answer key identifies \"Is my bag made of polythene?\" as the correct answer."],
   ["Oral Forms", "Adamu is leaving a CAR behind.", "What is Adamu leaving behind?", "Is Adamu driving the car in front?", "Who is leaving a car behind?", "Where is Adamu leaving a car?", "The JAMB 2013 answer key identifies \"What is Adamu leaving behind?\" as the correct answer."],
   ["Oral Forms", "Lambusa TOOK OFF the wig.", "What did Lambusa do?", "Who took off the wig?", "Did Lambusa take off a wig?", "Did Lambusa take off the ring?", "The JAMB 2013 answer key identifies \"What did Lambusa do?\" as the correct answer."],
-  ["Oral Forms", "The bed is IN the room", "Where is the bed?", "Is the bed in the plaour?", "Was the bed in the room?", "What is in the room?", "The JAMB 2013 answer key identifies \"Where is the bed?\" as the correct answer."],
+  ["Oral Forms", "The bed is IN the room.", "Where is the bed?", "Is the bed in the parlour?", "Was the bed in the room?", "What is in the room?", "Emphatic stress on “in” contrasts the bed’s location with another place."],
   ["Oral Forms", "My mother brought a BICYCLE yesterday.", "What did you mother buy yesterday?", "Whose mother bought a bicycle yesterday?", "Did my mother steal a bicycle yesterday?", "When did my mother buy a bicycle?", "The JAMB 2014 answer key identifies \"What did you mother buy yesterday?\" as the correct answer."],
   ["Oral Forms", "AMINA went to Abuja by air.", "Who went to Abuja by air?", "Is Amina going to Abuja by air?", "Did Amina go to Abuja by road?", "Did Amina go to Jos by air?", "The JAMB 2014 answer key identifies \"Who went to Abuja by air?\" as the correct answer."],
   ["Oral Forms", "Musa is STAYING in Enugu.", "Is Musa passing through Enugu?", "Is Musa staying on the outskirt of Enugu?", "Is Audu staying in Enugu?", "Was Musa staying in Enugu?", "The JAMB 2014 answer key identifies \"Is Musa passing through Enugu?\" as the correct answer."],
@@ -698,12 +691,190 @@ const oralRows: StaticRow[] = [
   ["Oral Forms", "ASA is a lawyer", "Who is a lawyer?", "Is Asa a robber?", "Is Asa the lawyer?", "Was Asa the lawyer?", "The JAMB 2015 answer key identifies \"Who is a lawyer?\" as the correct answer."],
 ];
 
-export const englishQuestions: Question[] = [
-  ...staticBank('english', 'comp', comprehensionRows),
-  ...staticBank('english', 'cloze', clozeRows),
-  ...staticBank('english', 'interp', interpretationRows),
-  ...staticBank('english', 'syn', synonymRows),
-  ...staticBank('english', 'ant', antonymRows),
-  ...staticBank('english', 'gram', grammarRows),
-  ...staticBank('english', 'oral', oralRows),
+const readingTextRows: StaticRow[] = [
+  [
+    'Reading Text',
+    'In Wounds to Wings, what occasion is the family’s trip to the zoo meant to mark?',
+    'Ade’s strong WAEC results',
+    'The opening of a new hospital',
+    'A family member’s return from abroad',
+    'Ade’s first day at a new school',
+    'The trip is planned as a celebration of Ade’s academic achievement.',
+  ],
+  [
+    'Reading Text',
+    'In Wounds to Wings, what emergency interrupts the drive to the zoo?',
+    'Ade’s father has a seizure while driving',
+    'The car runs out of fuel',
+    'Uncle Deji becomes ill',
+    'A storm floods the road',
+    'Ade’s father suffers a seizure, forcing the family to seek urgent medical help.',
+  ],
+  [
+    'Reading Text',
+    'In Wounds to Wings, how does Uncle Deji respond when the emergency occurs?',
+    'He takes control of the car and gets the family to a hospital',
+    'He leaves to find another vehicle',
+    'He waits for the seizure to stop',
+    'He continues driving to the zoo',
+    'Uncle Deji takes over the steering and drives Ade’s father to the nearest hospital.',
+  ],
+  [
+    'Reading Text',
+    'In Wounds to Wings, what is Ade working toward buying while he is staying with Mrs Deji?',
+    'A laptop',
+    'A bicycle',
+    'A camera',
+    'A new car',
+    'Ade saves and earns money toward buying a laptop.',
+  ],
+  [
+    'Reading Text',
+    'In Wounds to Wings, how does Ade use the shop’s closing time as an earning opportunity?',
+    'He resells drinks from the shop',
+    'He delivers parcels for the hospital',
+    'He teaches evening classes',
+    'He repairs the shop’s equipment',
+    'Ade negotiates to take drinks from the shop and sell them on the street.',
+  ],
+  [
+    'Reading Text',
+    'In Wounds to Wings, what lesson does the story about moving blocks emphasize?',
+    'Consistent daily effort is better than leaving work until the last minute',
+    'Strength matters more than planning',
+    'A large task should always be refused',
+    'People should wait for help before beginning',
+    'The story contrasts steady progress with delaying a task and rushing near the deadline.',
+  ],
+  [
+    'Reading Text',
+    'In Wounds to Wings, how does Mr Fredrick support Ade’s effort to reach his goal?',
+    'He encourages him and offers practical financial support',
+    'He gives him a job at the hospital',
+    'He lends him a car',
+    'He arranges a scholarship overseas',
+    'Mr Fredrick encourages Ade’s initiative and contributes money toward his goal.',
+  ],
+  [
+    'Reading Text',
+    'In Wounds to Wings, which specialist career does Ade hope to pursue?',
+    'Ophthalmology',
+    'Architecture',
+    'Veterinary medicine',
+    'Agricultural science',
+    'Ade says he hopes to become an ophthalmologist, a doctor who specializes in eye care.',
+  ],
+  [
+    'Reading Text',
+    'In Wounds to Wings, which group is the newly completed hospital intended to serve?',
+    'People with visual impairments',
+    'Professional athletes',
+    'Farmers with crop diseases',
+    'Travellers with motion sickness',
+    'The hospital is described as serving people with visual impairments.',
+  ],
+  [
+    'Reading Text',
+    'In Wounds to Wings, which idea best captures the journey suggested by the title?',
+    'Turning hardship into resilience and a life that can inspire others',
+    'Avoiding every challenge by leaving home',
+    'Measuring success only by wealth',
+    'Waiting for others to solve personal problems',
+    'The story presents adversity as something a person can learn from and rise beyond.',
+  ],
 ];
+
+function tagQuestions(
+  questions: Question[],
+  examComponent: EnglishPaperComponent,
+  examGroup?: string,
+): Question[] {
+  return questions.map((question) => ({
+    ...question,
+    examComponent,
+    ...(examGroup ? { examGroup } : {}),
+  }));
+}
+
+const comprehensionQuestions = staticBank('english', 'comp', comprehensionRows);
+const comprehensionGroups = new Map<string, string>();
+const taggedComprehensionQuestions = comprehensionQuestions.map((question) => {
+  const passage = question.prompt.split('\n\n').slice(1, -1).join('\n\n');
+  let examGroup = comprehensionGroups.get(passage);
+  if (!examGroup) {
+    examGroup = `english-comprehension-${comprehensionGroups.size + 1}`;
+    comprehensionGroups.set(passage, examGroup);
+  }
+  return { ...question, examComponent: 'Comprehension passage' as const, examGroup };
+});
+
+const clozeQuestions = staticBank('english', 'cloze', clozeRows);
+const clozePrefix = 'Choose the option that best fills the gap.\n\n"';
+const clozePassage = clozeQuestions
+  .slice(0, 10)
+  .map((question, index) => {
+    const sentence = question.prompt.startsWith(clozePrefix)
+      ? question.prompt.slice(clozePrefix.length).replace(/"$/, '')
+      : question.prompt;
+    return `(${index + 1}) ${sentence}`;
+  })
+  .join(' ');
+const taggedClozeQuestions = clozeQuestions.map((question, index) => ({
+  ...question,
+  prompt:
+    index < 10
+      ? `Read the passage and complete gap ${index + 1}.\n\n${clozePassage}`
+      : question.prompt,
+  examComponent: 'Cloze passage' as const,
+  ...(index < 10 ? { examGroup: 'english-cloze-public-speaking' } : {}),
+}));
+
+const oralQuestions = staticBank('english', 'oral', oralRows);
+const taggedOralQuestions = [
+  ...tagQuestions(oralQuestions.slice(0, 4), 'Vowels'),
+  ...tagQuestions(oralQuestions.slice(4, 8), 'Consonants'),
+  ...tagQuestions(oralQuestions.slice(8, 12), 'Rhymes'),
+  ...tagQuestions(oralQuestions.slice(12, 14), 'Word stress'),
+  ...tagQuestions(oralQuestions.slice(14), 'Emphatic stress'),
+];
+
+export const englishQuestions: Question[] = [
+  ...taggedComprehensionQuestions,
+  ...taggedClozeQuestions,
+  ...tagQuestions(staticBank('english', 'reading', readingTextRows), 'Reading text'),
+  ...tagQuestions(
+    staticBank('english', 'interp', interpretationRows),
+    'Sentence interpretation',
+  ),
+  ...tagQuestions(staticBank('english', 'syn', synonymRows), 'Synonyms'),
+  ...tagQuestions(staticBank('english', 'ant', antonymRows), 'Antonyms'),
+  ...tagQuestions(staticBank('english', 'gram', grammarRows), 'Basic grammar'),
+  ...taggedOralQuestions,
+];
+
+export const ENGLISH_EXAM_POOLS: Record<EnglishPaperComponent, Question[]> = {
+  'Comprehension passage': englishQuestions.filter(
+    (question) => question.examComponent === 'Comprehension passage',
+  ),
+  'Cloze passage': englishQuestions.filter(
+    (question) => question.examComponent === 'Cloze passage',
+  ),
+  'Reading text': englishQuestions.filter(
+    (question) => question.examComponent === 'Reading text',
+  ),
+  'Sentence interpretation': englishQuestions.filter(
+    (question) => question.examComponent === 'Sentence interpretation',
+  ),
+  Antonyms: englishQuestions.filter((question) => question.examComponent === 'Antonyms'),
+  Synonyms: englishQuestions.filter((question) => question.examComponent === 'Synonyms'),
+  'Basic grammar': englishQuestions.filter(
+    (question) => question.examComponent === 'Basic grammar',
+  ),
+  Vowels: englishQuestions.filter((question) => question.examComponent === 'Vowels'),
+  Consonants: englishQuestions.filter((question) => question.examComponent === 'Consonants'),
+  Rhymes: englishQuestions.filter((question) => question.examComponent === 'Rhymes'),
+  'Word stress': englishQuestions.filter((question) => question.examComponent === 'Word stress'),
+  'Emphatic stress': englishQuestions.filter(
+    (question) => question.examComponent === 'Emphatic stress',
+  ),
+};

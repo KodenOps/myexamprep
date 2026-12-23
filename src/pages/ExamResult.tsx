@@ -240,7 +240,7 @@ export function ExamResult() {
       </div>
 
       <p className="result-disclaimer">
-        <Info size={17} /> This is a practice estimate: each subject is scaled to 100 from its 60 questions, then added to a total out of 400. It is not an official JAMB score.
+        <Info size={17} /> This is a practice estimate: each subject is scaled to 100 based on its section size, then added to a total out of 400. It is not an official JAMB score.
       </p>
     </div>
   );

@@ -1,7 +1,13 @@
 import type { Question } from './types';
 import type { SubjectId, SubjectSelection } from '../../types';
-import { SUBJECT_IDS, SUBJECTS, QUIZ_LENGTH, EXAM_QUESTIONS_PER_SUBJECT } from '../subjects';
-import { englishQuestions } from './english';
+import {
+  SUBJECT_IDS,
+  SUBJECTS,
+  QUIZ_LENGTH,
+  EXAM_QUESTIONS_BY_SUBJECT,
+} from '../subjects';
+import { SYLLABUS } from '../syllabus';
+import { ENGLISH_EXAM_POOLS, englishQuestions } from './english';
 import { mathematicsQuestions } from './mathematics';
 import { physicsQuestions } from './physics';
 import { chemistryQuestions } from './chemistry';
@@ -48,9 +54,63 @@ export function sampleQuestions(pool: readonly Question[], count: number, rng: (
   return shuffle(pool, rng).slice(0, count);
 }
 
-/** Build a 240-question mock: 60 questions from each of the four selected subjects. */
+/** Build a 180-question mock using the English paper blueprint and 40 questions per other subject. */
 export function pickExamQuestions(subjects: SubjectSelection, rng: () => number = Math.random): Question[] {
-  return subjects.flatMap((subject) => sampleQuestions(BANK_BY_SUBJECT[subject], EXAM_QUESTIONS_PER_SUBJECT, rng));
+  const englishPaper = SYLLABUS.find((entry) => entry.subject === 'english')?.paper;
+  if (!englishPaper) throw new Error('The English exam paper blueprint is missing.');
+
+  const englishTotal = englishPaper.reduce((total, part) => total + part.questions, 0);
+  if (englishTotal !== EXAM_QUESTIONS_BY_SUBJECT.english) {
+    throw new Error(`The English paper blueprint totals ${englishTotal}, not 60 questions.`);
+  }
+
+  return subjects.flatMap((subject) => {
+    if (subject === 'english') {
+      return englishPaper.flatMap((part) => {
+        const pool = ENGLISH_EXAM_POOLS[part.component];
+        if (pool.length < part.questions) {
+          throw new Error(
+            `The English ${part.component} bank has ${pool.length} questions; ${part.questions} are required.`,
+          );
+        }
+
+        const groupedQuestions = new Map<string, Question[]>();
+        for (const question of pool) {
+          if (!question.examGroup) continue;
+          const group = groupedQuestions.get(question.examGroup) ?? [];
+          group.push(question);
+          groupedQuestions.set(question.examGroup, group);
+        }
+        const completeGroups = [...groupedQuestions.values()].filter(
+          (group) => group.length >= part.questions,
+        );
+        if (completeGroups.length > 1) {
+          const group = completeGroups[Math.floor(rng() * completeGroups.length)];
+          return sampleQuestions(group, part.questions, rng);
+        }
+        return sampleQuestions(pool, part.questions, rng);
+      });
+    }
+
+    const count = EXAM_QUESTIONS_BY_SUBJECT[subject];
+    const pool = BANK_BY_SUBJECT[subject];
+    if (pool.length < count) {
+      throw new Error(`${subject} has ${pool.length} questions; ${count} are required for a mock.`);
+    }
+    return sampleQuestions(pool, count, rng);
+  });
+}
+
+export function examSectionBounds(
+  subjects: SubjectSelection,
+  sectionIndex: number,
+): { start: number; end: number } {
+  const subject = subjects[sectionIndex];
+  if (!subject) throw new RangeError(`Invalid exam section index: ${sectionIndex}`);
+  const start = subjects
+    .slice(0, sectionIndex)
+    .reduce((total, sectionSubject) => total + EXAM_QUESTIONS_BY_SUBJECT[sectionSubject], 0);
+  return { start, end: start + EXAM_QUESTIONS_BY_SUBJECT[subject] };
 }
 
 /** Pick a short topic check, preferring questions on the exact topic. */

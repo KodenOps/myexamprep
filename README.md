@@ -1,6 +1,6 @@
 # MyExamPrep
 
-**JAMB prep that feels like play.** A playful, installable PWA for Nigerian JAMB candidates: build a daily streak, log what you learn, take topic checks, sit full 240-question mock exams, play a pop-up Daily Spark quiz, and check the 2027 JAMB syllabus.
+**JAMB prep that feels like play.** A playful, installable PWA for Nigerian JAMB candidates: build a daily streak, log what you learn, take topic checks, sit weighted 180-question mock exams, play a pop-up Daily Spark quiz, and check the 2027 JAMB syllabus.
 
 > MyExamPrep is an independent practice tool. It is **not affiliated with JAMB** and does not produce official scores. Always check the current JAMB brochure and reading list.
 
@@ -9,7 +9,7 @@
 ## What is inside
 
 - **Daily streaks** — a day counts only when you log something you learned **and** finish its 5-question topic check on the same day. Home shows today's two-step mission, a 7-day strip and a 5-week calendar.
-- **Full mock exam** — 4 subjects (Use of English is compulsory), **60 questions per subject = 240 questions**, 120 minutes, question map, flagging, auto-submit when time runs out, and detailed answer review. Each subject is scaled to 100 and added to a **/400 practice estimate**.
+- **Full mock exam** — 4 subjects (Use of English is compulsory), **60 English questions plus 40 for each of the other three subjects = 180 questions**, 120 minutes, question map, flagging, auto-submit when time runs out, and detailed answer review. English follows the 2027 syllabus section counts, including 10 questions on *Wounds to Wings*. Each subject is scaled to 100 and added to a **/400 practice estimate**.
 - **Username + PIN login** — create an account with a username, a 6-digit PIN, an avatar and 4 subjects. Log in on any device to get the same profile and progress. No email is needed.
 - **Daily Spark pop-up** — 10 questions across the learner's 4 subjects, shown once per day on Home, with instant feedback and a recorded score.
 - **Topic tests** — a section on Learn lists every topic of the selected subject. Each test asks up to 10 questions from that topic only and ends with a score out of 100%. If a topic has fewer than 10 questions, the test uses all of them.

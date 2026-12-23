@@ -49,8 +49,8 @@ export const SUBJECTS: Record<SubjectId, SubjectMeta> = {
     mascot: 'koko',
     mascotName: 'Koko',
     tagline: 'Words are your superpower.',
-    blurb: 'Comprehension, cloze, synonyms, antonyms, grammar and oral forms.',
-    topics: ['Comprehension', 'Cloze Test', 'Sentence Interpretation', 'Synonyms', 'Antonyms', 'Grammar & Structure', 'Oral Forms'],
+    blurb: 'Comprehension, prescribed reading text, cloze, vocabulary, grammar and oral forms.',
+    topics: ['Comprehension', 'Cloze Test', 'Reading Text', 'Sentence Interpretation', 'Synonyms', 'Antonyms', 'Grammar & Structure', 'Oral Forms'],
   },
   mathematics: {
     id: 'mathematics',
@@ -218,5 +218,16 @@ export const SUBJECT_IDS = SUBJECT_LIST.map((s) => s.id);
 export const PASS_MARK = 50;
 
 export const QUIZ_LENGTH = 10;
-export const EXAM_QUESTIONS_PER_SUBJECT = 60;
+export const EXAM_QUESTIONS_BY_SUBJECT: Record<SubjectId, number> = {
+  english: 60,
+  mathematics: 40,
+  physics: 40,
+  chemistry: 40,
+  biology: 40,
+  economics: 40,
+  government: 40,
+  literature: 40,
+};
+export const EXAM_TOTAL_QUESTIONS =
+  EXAM_QUESTIONS_BY_SUBJECT.english + EXAM_QUESTIONS_BY_SUBJECT.mathematics * 3;
 export const EXAM_DURATION_SECONDS = 120 * 60;

@@ -5,13 +5,27 @@ export interface SyllabusTopic {
   detail: string;
 }
 
+export type EnglishPaperComponent =
+  | 'Comprehension passage'
+  | 'Cloze passage'
+  | 'Reading text'
+  | 'Sentence interpretation'
+  | 'Antonyms'
+  | 'Synonyms'
+  | 'Basic grammar'
+  | 'Vowels'
+  | 'Consonants'
+  | 'Rhymes'
+  | 'Word stress'
+  | 'Emphatic stress';
+
 export interface SyllabusSection {
   title: string;
   topics: SyllabusTopic[];
 }
 
 export interface PaperPart {
-  component: string;
+  component: EnglishPaperComponent;
   questions: number;
 }
 

@@ -256,7 +256,7 @@ export function HomePage() {
             <img src="/mascots/numi.webp" alt="" loading="lazy" />
           </div>
           <h3>Full mock exam</h3>
-          <p>240 questions. 60 per subject. 2 hours on the clock. Real exam energy.</p>
+          <p>180 questions: 60 in English and 40 in each other subject. 2 hours on the clock.</p>
           <Link to="/exam" className="btn btn-ink btn-sm">
             {stats.examsTaken > 0 ? 'Sit another mock' : 'Start a mock'} <ArrowRight size={16} />
           </Link>

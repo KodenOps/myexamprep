@@ -1,4 +1,5 @@
 import type { SubjectId } from '../../types';
+import type { EnglishPaperComponent } from '../syllabus';
 
 export interface Question {
   id: string;
@@ -8,6 +9,8 @@ export interface Question {
   options: [string, string, string, string];
   answer: number;
   explanation: string;
+  examComponent?: EnglishPaperComponent;
+  examGroup?: string;
   /** Optional diagram or illustration path. Put files in public/questions/, then use '/questions/file.svg'. */
   image?: string;
   /** Short text description of the image for screen readers. */

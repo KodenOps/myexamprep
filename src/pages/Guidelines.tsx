@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { ArrowRight, BookMarked, ChevronDown, Download, FileCheck2, Info, Sparkles } from 'lucide-react';
 import { Avatar, Modal, ModalHead } from '../components/ui';
-import { EXAM_DURATION_SECONDS, EXAM_QUESTIONS_PER_SUBJECT, SUBJECTS } from '../data/subjects';
+import {
+  EXAM_DURATION_SECONDS,
+  EXAM_QUESTIONS_BY_SUBJECT,
+  EXAM_TOTAL_QUESTIONS,
+  SUBJECTS,
+} from '../data/subjects';
 import { subjectQuestionCount } from '../data/questions';
 import { SYLLABUS, SYLLABUS_TOPIC_COUNT, type Syllabus } from '../data/syllabus';
 import type { SubjectId } from '../types';
@@ -42,7 +47,7 @@ export function Guidelines() {
           <div className="guidelines-pills">
             <span><BookMarked size={15} /> {SYLLABUS.length} syllabi</span>
             <span><FileCheck2 size={15} /> {SYLLABUS_TOPIC_COUNT} topic areas</span>
-            <span><Info size={15} /> {EXAM_QUESTIONS_PER_SUBJECT} questions per subject</span>
+            <span><Info size={15} /> {EXAM_TOTAL_QUESTIONS} questions total</span>
           </div>
           <a href="#guidelines-grid" className="btn btn-ink">
             See the topics <ArrowRight size={17} />
@@ -60,8 +65,11 @@ export function Guidelines() {
           </div>
           <div className="rule-card">
             <span className="rule-num">02</span>
-            <h3>{EXAM_QUESTIONS_PER_SUBJECT} questions per subject</h3>
-            <p>Four subjects make a mock of {EXAM_QUESTIONS_PER_SUBJECT * 4} questions.</p>
+            <h3>{EXAM_QUESTIONS_BY_SUBJECT.english} English questions</h3>
+            <p>
+              Each of your three other subjects has {EXAM_QUESTIONS_BY_SUBJECT.mathematics} questions, for{' '}
+              {EXAM_TOTAL_QUESTIONS} total.
+            </p>
           </div>
           <div className="rule-card">
             <span className="rule-num">03</span>

@@ -305,7 +305,7 @@ export function Progress() {
           <EmptyState
             image="/mascots/newton.webp"
             title="No mock exam records yet."
-            text="Sit a full 240-question paper and your score, subject breakdown and answer review will be saved here."
+            text="Sit a full 180-question paper and your score, subject breakdown and answer review will be saved here."
             action={
               <Link to="/exam" className="btn btn-primary btn-sm">
                 Start a mock exam <ArrowRight size={16} />

@@ -13,7 +13,7 @@ export default defineConfig({
         name: 'MyExamPrep — JAMB Prep That Feels Like Play',
         short_name: 'MyExamPrep',
         description:
-          'Build a daily streak, log what you learn, take topic checks, sit 240-question mock JAMB exams and check the 2027 syllabus.',
+          'Build a daily streak, log what you learn, take topic checks, sit 180-question mock JAMB exams and check the 2027 syllabus.',
         theme_color: '#6c4cf1',
         background_color: '#fff8ed',
         display: 'standalone',
