@@ -89,7 +89,7 @@ export function Learn() {
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams, state.learningLogs, state.topicAttempts, today]);
 
-  const mission = useMemo(() => todayMission(state), [state]);
+  // const mission = useMemo(() => todayMission(state), [state]);
   const streak = useMemo(() => calcStreak(activeDaysFromState(state)), [state]);
   const week = useMemo(() => weekActivity(state, 7), [state]);
 
