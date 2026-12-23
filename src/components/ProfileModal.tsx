@@ -1,20 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Check, Cloud, CloudOff, Dices, Lock, RefreshCw } from 'lucide-react';
+import { Check, Cloud, CloudOff, Lock, LogOut, RefreshCw } from 'lucide-react';
 import { AVATARS, OPTIONAL_SUBJECTS, SUBJECTS } from '../data/subjects';
 import { subjectQuestionCount } from '../data/questions';
-import { shortDeviceCode } from '../lib/device';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { useApp } from '../store/AppStore';
 import type { AvatarId, SubjectId, SubjectSelection } from '../types';
 import { Avatar, Modal, ModalHead } from './ui';
 
-const NAME_RE = /^[A-Za-z0-9_]{3,18}$/;
-
 export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { state, updateProfile } = useApp();
+  const { state, updateProfile, logOut } = useApp();
   const profile = state.profile;
 
-  const [username, setUsername] = useState('');
   const [avatar, setAvatar] = useState<AvatarId>('koko');
   const [picked, setPicked] = useState<SubjectId[]>([]);
   const [error, setError] = useState('');
@@ -22,7 +18,6 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
 
   useEffect(() => {
     if (!open || !profile) return;
-    setUsername(profile.username);
     setAvatar(profile.avatar);
     setPicked(profile.subjects.filter((subject) => subject !== 'english'));
     setError('');
@@ -44,11 +39,6 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
   };
 
   const save = async () => {
-    const cleanName = username.trim();
-    if (!NAME_RE.test(cleanName)) {
-      setError('Use 3 to 18 letters, numbers or underscores for your username.');
-      return;
-    }
     if (picked.length !== 3) {
       setError('Pick exactly 3 subjects. English is always included.');
       return;
@@ -57,7 +47,6 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
     setError('');
     try {
       await updateProfile({
-        username: cleanName,
         avatar,
         subjects: ['english', ...picked] as SubjectSelection,
       });
@@ -69,11 +58,21 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
     }
   };
 
+  const handleLogout = async () => {
+    setSaving(true);
+    try {
+      await logOut();
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const syncLabel = !isSupabaseConfigured
     ? 'Database not set up'
-    : state.device.syncState === 'synced'
+    : state.sync.state === 'synced'
       ? 'Synced to cloud'
-      : state.device.syncState === 'syncing'
+      : state.sync.state === 'syncing'
         ? 'Saving…'
         : 'Save failed — try again';
 
@@ -81,42 +80,23 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
     <Modal open={open} onClose={onClose} size="lg" label="Edit your profile">
       <ModalHead
         title="Your prep profile"
-        subtitle="Change your name, avatar or subject combination."
+        subtitle="Change your avatar or subject combination."
         onClose={onClose}
       />
       <div className="modal-body profile-body">
         <div className="field">
-          <div className="label-row">
-            <label htmlFor="profile-username" className="field-label">
-              Username
-            </label>
-            <button
-              type="button"
-              className="text-link as-button"
-              onClick={() => {
-                const picks = ['star_scholar', 'koko_junior', 'bright_future', 'exam_royalty', 'steady_win', 'pixel_pen', 'naija_genius', 'night_owl'];
-                setUsername(picks[Math.floor(Math.random() * picks.length)] + Math.floor(Math.random() * 90 + 10));
-                setError('');
-              }}
-            >
-              <Dices size={15} /> Surprise me
-            </button>
-          </div>
+          <span className="field-label">Username</span>
           <div className="input-wrap">
             <span className="input-prefix">@</span>
             <input
               id="profile-username"
               className="input input-with-prefix"
-              value={username}
-              onChange={(event) => {
-                setUsername(event.target.value.replace(/\s/g, ''));
-                setError('');
-              }}
-              maxLength={18}
-              autoComplete="off"
+              value={profile.username}
+              readOnly
               spellCheck={false}
             />
           </div>
+          <span className="field-hint">Your username is your login. It cannot be changed.</span>
         </div>
 
         <div className="field">
@@ -197,10 +177,18 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
           <div>
             <strong>{syncLabel}</strong>
             <p>
-              Device ID: <code>{shortDeviceCode(state.device.key)}</code>. Your progress is stored in the cloud and linked
-              to this device and browser. Logging in is not needed.
+              Logged in as <code>@{profile.username}</code>. Your progress is saved to your account. Log in on any device
+              with your username and PIN.
             </p>
-            {state.device.syncState === 'syncing' ? <RefreshCw size={14} className="spin" aria-hidden="true" /> : null}
+            {state.sync.state === 'syncing' ? <RefreshCw size={14} className="spin" aria-hidden="true" /> : null}
+            <button
+              type="button"
+              className="btn btn-paper btn-sm profile-logout-btn"
+              onClick={() => void handleLogout()}
+              disabled={saving}
+            >
+              <LogOut size={15} /> Log out
+            </button>
           </div>
         </div>
       </div>

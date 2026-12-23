@@ -13,7 +13,6 @@ import type {
   AppState,
   AvatarId,
   DailyQuizAttempt,
-  DeviceProfile,
   ExamAttempt,
   FlashcardSession,
   FlashcardStats,
@@ -22,25 +21,30 @@ import type {
   SubjectId,
   SubjectScore,
   SubjectSelection,
+  SyncStatus,
   Theme,
   TopicAttempt,
 } from '../types';
 import { QUESTION_MAP } from '../data/questions';
 import { dayKey } from '../lib/date';
-import { computeFingerprint, computeHashedIp, getOrCreateDeviceKey } from '../lib/device';
+import { getSession, setSession } from '../lib/session';
 import { isSupabaseConfigured } from '../lib/supabase';
 import {
-  createCloudProfile,
+  accountKey,
   insertExamAttempt,
   insertFlashcardSession,
   insertLearningLog,
   insertQuizAttempt,
   insertTopicAttempt,
+  logInAccount,
+  logOutAccount,
   pullStateFromCloud,
   saveInstallPromptDismissed,
   saveProfileTheme,
   saveQuizPromptDate,
+  signUpAccount,
   updateCloudProfile,
+  type CloudSnapshot,
 } from '../lib/sync';
 
 function newId(): string {
@@ -48,21 +52,11 @@ function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 }
 
-function freshDevice(): DeviceProfile {
-  return {
-    key: getOrCreateDeviceKey(),
-    fingerprint: null,
-    ipHash: null,
-    syncState: 'syncing',
-    lastSyncedAt: null,
-  };
-}
-
 function freshState(): AppState {
   return {
     version: 1,
     profile: null,
-    device: freshDevice(),
+    sync: { state: 'synced', lastSyncedAt: null },
     learningLogs: [],
     topicAttempts: [],
     examAttempts: [],
@@ -71,8 +65,14 @@ function freshState(): AppState {
   };
 }
 
-export interface ProfileInput {
+export interface SignUpInput {
   username: string;
+  pin: string;
+  avatar: AvatarId;
+  subjects: SubjectSelection;
+}
+
+export interface ProfileInput {
   avatar: AvatarId;
   subjects: SubjectSelection;
 }
@@ -91,7 +91,9 @@ interface AppContextValue {
   status: AppStatus;
   loadError: string | null;
   reload: () => void;
-  createProfile: (input: ProfileInput) => Promise<void>;
+  signUp: (input: SignUpInput) => Promise<void>;
+  logIn: (username: string, pin: string) => Promise<void>;
+  logOut: () => Promise<void>;
   updateProfile: (input: ProfileInput) => Promise<void>;
   updateTheme: (theme: Theme) => Promise<void>;
   dismissInstallPrompt: () => Promise<void>;
@@ -130,29 +132,52 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState(next);
   }, []);
 
-  const setDevice = useCallback(
-    (patch: Partial<DeviceProfile>) => {
+  const applyCloud = useCallback(
+    (cloud: CloudSnapshot) => {
+      applyState({
+        version: 1,
+        profile: cloud.profile,
+        sync: { state: 'synced', lastSyncedAt: new Date().toISOString() },
+        learningLogs: cloud.learningLogs,
+        topicAttempts: cloud.topicAttempts,
+        examAttempts: cloud.examAttempts,
+        quizAttempts: cloud.quizAttempts,
+        quizPromptDate: cloud.quizPromptDate,
+        flashcards: cloud.flashcards,
+      });
+    },
+    [applyState],
+  );
+
+  const setSync = useCallback(
+    (patch: Partial<SyncStatus>) => {
       const current = stateRef.current;
-      applyState({ ...current, device: { ...current.device, ...patch } });
+      applyState({ ...current, sync: { ...current.sync, ...patch } });
     },
     [applyState],
   );
 
   const runWrite = useCallback(
     async <T,>(write: () => Promise<T>): Promise<T> => {
-      setDevice({ syncState: 'syncing' });
+      setSync({ state: 'syncing' });
       try {
         const result = await write();
-        setDevice({ syncState: 'synced', lastSyncedAt: new Date().toISOString() });
+        setSync({ state: 'synced', lastSyncedAt: new Date().toISOString() });
         return result;
       } catch (error) {
-        setDevice({ syncState: 'error' });
+        setSync({ state: 'error' });
         console.warn('Database write failed.', error);
         throw new Error(WRITE_ERROR);
       }
     },
-    [setDevice],
+    [setSync],
   );
+
+  const currentKey = useCallback((): string => {
+    const profile = stateRef.current.profile;
+    if (!profile) throw new Error('You are logged out. Log in and try again.');
+    return accountKey(profile.username);
+  }, []);
 
   const load = useCallback(async () => {
     setStatus('loading');
@@ -166,40 +191,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    try {
-      const device = stateRef.current.device;
-      const [fingerprint, ipHash] = await Promise.all([computeFingerprint(), computeHashedIp()]);
-      const cloud = await pullStateFromCloud(device.key);
-      const nextDevice: DeviceProfile = {
-        ...device,
-        fingerprint,
-        ipHash: ipHash ?? device.ipHash,
-        syncState: 'synced',
-        lastSyncedAt: new Date().toISOString(),
-      };
+    const session = getSession();
+    if (!session) {
+      applyState(freshState());
+      setStatus('ready');
+      return;
+    }
 
-      if (cloud) {
-        applyState({
-          version: 1,
-          profile: cloud.profile,
-          device: nextDevice,
-          learningLogs: cloud.learningLogs,
-          topicAttempts: cloud.topicAttempts,
-          examAttempts: cloud.examAttempts,
-          quizAttempts: cloud.quizAttempts,
-          quizPromptDate: cloud.quizPromptDate,
-          flashcards: cloud.flashcards,
-        });
-      } else {
-        applyState({ ...stateRef.current, device: nextDevice });
+    try {
+      const cloud = await pullStateFromCloud(session.username);
+      if (!cloud) {
+        // The session token expired or the account no longer exists.
+        setSession(null);
+        applyState(freshState());
+        setStatus('ready');
+        return;
       }
+      applyCloud(cloud);
       setStatus('ready');
     } catch (error) {
       console.warn('Could not load user data from Supabase.', error);
       setLoadError('Could not load your progress from the database. Check your connection and try again.');
       setStatus('error');
     }
-  }, [applyState]);
+  }, [applyCloud, applyState]);
 
   useEffect(() => {
     void load();
@@ -209,23 +224,62 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void load();
   }, [load]);
 
-  const createProfile = useCallback(
-    async (input: ProfileInput) => {
-      const now = new Date().toISOString();
-      const profile: Profile = {
-        username: input.username.trim(),
+  const signUp = useCallback(
+    async (input: SignUpInput) => {
+      const username = input.username.trim();
+      const token = await signUpAccount({
+        username,
+        pin: input.pin,
         avatar: input.avatar,
         subjects: input.subjects,
-        theme: null,
-        installPromptDismissed: false,
-        createdAt: now,
-        updatedAt: now,
-      };
-      await runWrite(() => createCloudProfile(profile, stateRef.current.device));
-      applyState({ ...stateRef.current, profile });
+      });
+      setSession({ token, username });
+      try {
+        const cloud = await pullStateFromCloud(username);
+        if (!cloud) throw new Error('Missing profile.');
+        applyCloud(cloud);
+      } catch (error) {
+        setSession(null);
+        console.warn('Could not load the new account.', error);
+        throw new Error('Your account was created. Log in to continue.');
+      }
+      setStatus('ready');
     },
-    [applyState, runWrite],
+    [applyCloud],
   );
+
+  const logIn = useCallback(
+    async (usernameInput: string, pin: string) => {
+      const username = usernameInput.trim();
+      const token = await logInAccount(username, pin);
+      setSession({ token, username });
+      try {
+        const cloud = await pullStateFromCloud(username);
+        if (!cloud) throw new Error('Missing profile.');
+        applyCloud(cloud);
+      } catch (error) {
+        setSession(null);
+        console.warn('Could not load the account.', error);
+        throw new Error('Could not load your profile. Check your connection and try again.');
+      }
+      setStatus('ready');
+    },
+    [applyCloud],
+  );
+
+  const logOut = useCallback(async () => {
+    const session = getSession();
+    if (session) {
+      try {
+        await logOutAccount(session.token);
+      } catch (error) {
+        console.warn('Could not end the session on the database.', error);
+      }
+    }
+    setSession(null);
+    applyState(freshState());
+    setStatus('ready');
+  }, [applyState]);
 
   const updateProfile = useCallback(
     async (input: ProfileInput) => {
@@ -233,13 +287,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!previous) return;
       const updatedAt = new Date().toISOString();
       const fields = {
-        username: input.username.trim(),
         avatar: input.avatar,
         subjects: input.subjects,
         updatedAt,
       };
       const nextProfile: Profile = { ...previous, ...fields };
-      await runWrite(() => updateCloudProfile(nextProfile, stateRef.current.device));
+      await runWrite(() => updateCloudProfile(nextProfile));
       const current = stateRef.current;
       if (!current.profile) return;
       applyState({ ...current, profile: { ...current.profile, ...fields } });
@@ -250,21 +303,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const updateTheme = useCallback(
     async (theme: Theme) => {
       if (!stateRef.current.profile) return;
-      await runWrite(() => saveProfileTheme(stateRef.current.device.key, theme));
+      await runWrite(() => saveProfileTheme(currentKey(), theme));
       const current = stateRef.current;
       if (!current.profile) return;
       applyState({ ...current, profile: { ...current.profile, theme } });
     },
-    [applyState, runWrite],
+    [applyState, currentKey, runWrite],
   );
 
   const dismissInstallPrompt = useCallback(async () => {
     if (!stateRef.current.profile || stateRef.current.profile.installPromptDismissed) return;
-    await runWrite(() => saveInstallPromptDismissed(stateRef.current.device.key));
+    await runWrite(() => saveInstallPromptDismissed(currentKey()));
     const current = stateRef.current;
     if (!current.profile) return;
     applyState({ ...current, profile: { ...current.profile, installPromptDismissed: true } });
-  }, [applyState, runWrite]);
+  }, [applyState, currentKey, runWrite]);
 
   const addLearningLog = useCallback(
     async (input: LearningLogInput): Promise<LearningLog> => {
@@ -277,12 +330,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         confidence: input.confidence,
         createdAt: new Date().toISOString(),
       };
-      await runWrite(() => insertLearningLog(log, stateRef.current.device.key));
+      await runWrite(() => insertLearningLog(log, currentKey()));
       const current = stateRef.current;
       applyState({ ...current, learningLogs: [...current.learningLogs, log].slice(-250) });
       return log;
     },
-    [applyState, runWrite],
+    [applyState, currentKey, runWrite],
   );
 
   const recordTopicAttempt = useCallback(
@@ -304,12 +357,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         answers: input.answers,
         createdAt: new Date().toISOString(),
       };
-      await runWrite(() => insertTopicAttempt(attempt, stateRef.current.device.key));
+      await runWrite(() => insertTopicAttempt(attempt, currentKey()));
       const current = stateRef.current;
       applyState({ ...current, topicAttempts: [...current.topicAttempts, attempt].slice(-200) });
       return attempt;
     },
-    [applyState, runWrite],
+    [applyState, currentKey, runWrite],
   );
 
   const recordExamAttempt = useCallback(
@@ -333,12 +386,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         durationSeconds: Math.max(0, Math.round(durationSeconds)),
         createdAt: new Date().toISOString(),
       };
-      await runWrite(() => insertExamAttempt(attempt, stateRef.current.device.key));
+      await runWrite(() => insertExamAttempt(attempt, currentKey()));
       const current = stateRef.current;
       applyState({ ...current, examAttempts: [...current.examAttempts, attempt].slice(-30) });
       return attempt;
     },
-    [applyState, runWrite],
+    [applyState, currentKey, runWrite],
   );
 
   const recordQuizAttempt = useCallback(
@@ -351,12 +404,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         total: answers.length,
         createdAt: new Date().toISOString(),
       };
-      await runWrite(() => insertQuizAttempt(attempt, stateRef.current.device.key));
+      await runWrite(() => insertQuizAttempt(attempt, currentKey()));
       const current = stateRef.current;
       applyState({ ...current, quizAttempts: [...current.quizAttempts, attempt].slice(-120) });
       return attempt;
     },
-    [applyState, runWrite],
+    [applyState, currentKey, runWrite],
   );
 
   const recordFlashcardSession = useCallback(
@@ -383,7 +436,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         highScore: Math.max(previousStats.highScore, session.score),
         sessions: [...previousStats.sessions, session].slice(-50),
       };
-      await runWrite(() => insertFlashcardSession(session, stateRef.current.device.key, nextStats));
+      await runWrite(() => insertFlashcardSession(session, currentKey(), nextStats));
       const current = stateRef.current;
       applyState({
         ...current,
@@ -395,17 +448,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
       return session;
     },
-    [applyState, runWrite],
+    [applyState, currentKey, runWrite],
   );
 
   const markQuizPrompted = useCallback(
     async (date: string) => {
       if (stateRef.current.quizPromptDate === date) return;
       if (!stateRef.current.profile) return;
-      await runWrite(() => saveQuizPromptDate(stateRef.current.device.key, date));
+      await runWrite(() => saveQuizPromptDate(currentKey(), date));
       applyState({ ...stateRef.current, quizPromptDate: date });
     },
-    [applyState, runWrite],
+    [applyState, currentKey, runWrite],
   );
 
   const value = useMemo<AppContextValue>(
@@ -414,7 +467,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       status,
       loadError,
       reload,
-      createProfile,
+      signUp,
+      logIn,
+      logOut,
       updateProfile,
       updateTheme,
       dismissInstallPrompt,
@@ -430,7 +485,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       status,
       loadError,
       reload,
-      createProfile,
+      signUp,
+      logIn,
+      logOut,
       updateProfile,
       updateTheme,
       dismissInstallPrompt,

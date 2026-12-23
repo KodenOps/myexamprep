@@ -284,6 +284,30 @@
   color: var(--border-muted);
 }
 
+/* ---------- Login ---------- */
+.onboarding-auth-card {
+  max-width: 640px;
+}
+
+.auth-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 16px;
+}
+
+.pin-input {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.35em;
+}
+
+@media (max-width: 640px) {
+  .auth-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Step card ---------- */
 .onboarding-flow {
   display: flex;

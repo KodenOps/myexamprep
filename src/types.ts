@@ -98,18 +98,15 @@ export interface FlashcardStats {
   sessions: FlashcardSession[];
 }
 
-export interface DeviceProfile {
-  key: string;
-  fingerprint: string | null;
-  ipHash: string | null;
-  syncState: 'syncing' | 'synced' | 'error';
+export interface SyncStatus {
+  state: 'syncing' | 'synced' | 'error';
   lastSyncedAt: string | null;
 }
 
 export interface AppState {
   version: 1;
   profile: Profile | null;
-  device: DeviceProfile;
+  sync: SyncStatus;
   learningLogs: LearningLog[];
   topicAttempts: TopicAttempt[];
   examAttempts: ExamAttempt[];

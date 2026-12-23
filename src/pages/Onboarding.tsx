@@ -20,6 +20,7 @@ import type { AvatarId, SubjectId, SubjectSelection } from '../types';
 import { Avatar } from '../components/ui';
 
 const NAME_RE = /^[A-Za-z0-9_]{3,18}$/;
+const PIN_RE = /^[0-9]{6}$/;
 const NAME_START = ['star', 'bright', 'clever', 'swift', 'lucky', 'calm', 'bold', 'sunny', 'sharp', 'kind'];
 const NAME_END = ['scholar', 'ace', 'mind', 'star', 'fox', 'owl', 'boss', 'pro', 'spark', 'whiz'];
 
@@ -30,10 +31,13 @@ function randomUsername(): string {
 }
 
 export function Onboarding() {
-  const { createProfile } = useApp();
+  const { signUp, logIn } = useApp();
   const navigate = useNavigate();
+  const [mode, setMode] = useState<'welcome' | 'signup' | 'login'>('welcome');
   const [step, setStep] = useState(0);
   const [username, setUsername] = useState('');
+  const [pin, setPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
   const [avatar, setAvatar] = useState<AvatarId>('koko');
   const [picked, setPicked] = useState<SubjectId[]>([]);
   const [error, setError] = useState('');
@@ -41,7 +45,9 @@ export function Onboarding() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [step]);
+  }, [step, mode]);
+
+  const resetError = () => setError('');
 
   const goToAvatar = (event?: FormEvent) => {
     event?.preventDefault();
@@ -50,9 +56,40 @@ export function Onboarding() {
       setError('Use 3 to 18 letters, numbers or underscores. No spaces.');
       return;
     }
+    if (!PIN_RE.test(pin)) {
+      setError('Choose a 6-digit PIN. Use numbers only.');
+      return;
+    }
+    if (pin !== confirmPin) {
+      setError('The two PINs do not match.');
+      return;
+    }
     setUsername(clean);
     setError('');
     setStep(2);
+  };
+
+  const submitLogin = async (event: FormEvent) => {
+    event.preventDefault();
+    const clean = username.trim();
+    if (!NAME_RE.test(clean)) {
+      setError('Use 3 to 18 letters, numbers or underscores. No spaces.');
+      return;
+    }
+    if (!PIN_RE.test(pin)) {
+      setError('Enter your 6-digit PIN.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await logIn(clean, pin);
+      navigate('/');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not log in. Try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const toggleSubject = (subject: SubjectId) => {
@@ -75,14 +112,15 @@ export function Onboarding() {
     setSaving(true);
     setError('');
     try {
-      await createProfile({
+      await signUp({
         username,
+        pin,
         avatar,
         subjects: ['english', ...picked] as SubjectSelection,
       });
       navigate('/');
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Could not save your profile. Try again.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save your profile. Try again.');
     } finally {
       setSaving(false);
     }
@@ -98,13 +136,106 @@ export function Onboarding() {
     </div>
   );
 
-  if (step === 0) {
+  if (mode === 'login') {
+    return (
+      <div className="onboarding onboarding-flow">
+        <div className="onboarding-top">
+          {brand}
+          <span className="onboarding-note">Welcome back</span>
+        </div>
+
+        <div className="onboarding-card onboarding-auth-card">
+          <div className="step-heading">
+            <h1>Log in to your prep pad</h1>
+            <p>Use your username and 6-digit PIN. Your progress follows you to any device.</p>
+          </div>
+
+          <form onSubmit={submitLogin} className="step-body">
+            <div className="auth-fields">
+              <div className="field">
+                <label htmlFor="login-username" className="field-label">
+                  Your username
+                </label>
+                <div className="input-wrap">
+                  <span className="input-prefix">@</span>
+                  <input
+                    id="login-username"
+                    className="input input-with-prefix"
+                    placeholder="e.g. star_scholar"
+                    value={username}
+                    onChange={(event) => {
+                      setUsername(event.target.value.replace(/\s/g, ''));
+                      resetError();
+                    }}
+                    maxLength={18}
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    autoFocus
+                  />
+                </div>
+              </div>
+
+              <div className="field">
+                <label htmlFor="login-pin" className="field-label">
+                  Your 6-digit PIN
+                </label>
+                <input
+                  id="login-pin"
+                  className="input pin-input"
+                  type="password"
+                  placeholder="••••••"
+                  value={pin}
+                  onChange={(event) => {
+                    setPin(event.target.value.replace(/\D/g, '').slice(0, 6));
+                    resetError();
+                  }}
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  autoComplete="off"
+                />
+              </div>
+            </div>
+
+            {error ? (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            ) : null}
+
+            <div className="onboarding-actions">
+              <button
+                type="button"
+                className="btn btn-paper"
+                onClick={() => {
+                  setMode('welcome');
+                  setPin('');
+                  resetError();
+                }}
+                disabled={saving}
+              >
+                <ArrowLeft size={18} /> Back
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={saving}>
+                {saving ? 'Logging in…' : <>Log in <ArrowRight size={18} /></>}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <p className="onboarding-foot">Forgot your PIN? Use a new username to start again.</p>
+      </div>
+    );
+  }
+
+  if (mode === 'welcome') {
     return (
       <div className="onboarding onboarding-welcome">
         <div className="onboarding-top">
           {brand}
           <span className="onboarding-note">
-            <Sparkles size={15} /> No sign-up needed
+            <Lock size={15} /> Username + 6-digit PIN
           </span>
         </div>
 
@@ -132,13 +263,32 @@ export function Onboarding() {
               </span>
             </div>
             <div className="hero-cta-row">
-              <button type="button" className="btn btn-primary btn-lg" onClick={() => setStep(1)}>
-                Let&apos;s go <ArrowRight size={21} />
+              <button
+                type="button"
+                className="btn btn-primary btn-lg"
+                onClick={() => {
+                  setMode('signup');
+                  setStep(1);
+                  resetError();
+                }}
+              >
+                Create my account <ArrowRight size={21} />
+              </button>
+              <button
+                type="button"
+                className="btn btn-paper btn-lg"
+                onClick={() => {
+                  setMode('login');
+                  setPin('');
+                  resetError();
+                }}
+              >
+                Log in
               </button>
               <span className="hero-cta-note">
-                No password. No sign-up.
+                Username + 6-digit PIN.
                 <br />
-                Your progress is saved to your profile.
+                Your progress works on every device.
               </span>
             </div>
           </div>
@@ -196,8 +346,8 @@ export function Onboarding() {
         {step === 1 ? (
           <form onSubmit={goToAvatar} className="step-body">
             <div className="step-heading">
-              <h1>What should we call you?</h1>
-              <p>Pick a username and a study buddy. No email. No password. Just vibes.</p>
+              <h1>Create your login</h1>
+              <p>Pick a username, a 6-digit PIN and a study buddy. No email. No password.</p>
             </div>
 
             <div className="name-layout">
@@ -212,7 +362,7 @@ export function Onboarding() {
                       className="text-link as-button"
                       onClick={() => {
                         setUsername(randomUsername());
-                        setError('');
+                        resetError();
                       }}
                     >
                       <Dices size={15} /> Surprise me
@@ -227,7 +377,7 @@ export function Onboarding() {
                       value={username}
                       onChange={(event) => {
                         setUsername(event.target.value.replace(/\s/g, ''));
-                        setError('');
+                        resetError();
                       }}
                       maxLength={18}
                       autoComplete="off"
@@ -240,6 +390,49 @@ export function Onboarding() {
                     <span className="field-hint">3–18 letters, numbers or underscores.</span>
                     <span className="field-hint">{username.length}/18</span>
                   </div>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="onboarding-pin" className="field-label">
+                    Your 6-digit PIN
+                  </label>
+                  <input
+                    id="onboarding-pin"
+                    className="input pin-input"
+                    type="password"
+                    placeholder="••••••"
+                    value={pin}
+                    onChange={(event) => {
+                      setPin(event.target.value.replace(/\D/g, '').slice(0, 6));
+                      resetError();
+                    }}
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    autoComplete="off"
+                  />
+                  <span className="field-hint">You will use it to log in on any device. Keep it secret.</span>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="onboarding-pin-confirm" className="field-label">
+                    Confirm PIN
+                  </label>
+                  <input
+                    id="onboarding-pin-confirm"
+                    className="input pin-input"
+                    type="password"
+                    placeholder="••••••"
+                    value={confirmPin}
+                    onChange={(event) => {
+                      setConfirmPin(event.target.value.replace(/\D/g, '').slice(0, 6));
+                      resetError();
+                    }}
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    autoComplete="off"
+                  />
                 </div>
 
                 <div className="buddy-tip">
@@ -278,7 +471,15 @@ export function Onboarding() {
             {error ? <p className="form-error" role="alert">{error}</p> : null}
 
             <div className="onboarding-actions">
-              <button type="button" className="btn btn-paper" onClick={() => { setStep(0); setError(''); }}>
+              <button
+                type="button"
+                className="btn btn-paper"
+                onClick={() => {
+                  setStep(0);
+                  setMode('welcome');
+                  resetError();
+                }}
+              >
                 <ArrowLeft size={18} /> Back
               </button>
               <button type="submit" className="btn btn-primary">
@@ -351,11 +552,18 @@ export function Onboarding() {
             {error ? <p className="form-error" role="alert">{error}</p> : null}
 
             <div className="onboarding-actions">
-              <button type="button" className="btn btn-paper" onClick={() => { setStep(1); setError(''); }}>
+              <button
+                type="button"
+                className="btn btn-paper"
+                onClick={() => {
+                  setStep(1);
+                  resetError();
+                }}
+              >
                 <ArrowLeft size={18} /> Back
               </button>
               <button type="button" className="btn btn-primary btn-lg" onClick={() => void finish()} disabled={picked.length !== 3 || saving}>
-                {saving ? 'Saving…' : <>Enter my prep pad <Sparkles size={19} /></>}
+                {saving ? 'Creating account…' : <>Enter my prep pad <Sparkles size={19} /></>}
               </button>
             </div>
           </div>
@@ -363,7 +571,7 @@ export function Onboarding() {
       </div>
 
       <p className="onboarding-foot">
-        {SUBJECT_IDS.length} subjects · {picked.length + 1} selected · no account required
+        {SUBJECT_IDS.length} subjects · {picked.length + 1} selected · progress saved to your account
       </p>
     </div>
   );

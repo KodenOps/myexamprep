@@ -10,7 +10,7 @@
 
 - **Daily streaks** — a day counts only when you log something you learned **and** finish its 5-question topic check on the same day. Home shows today's two-step mission, a 7-day strip and a 5-week calendar.
 - **Full mock exam** — 4 subjects (Use of English is compulsory), **60 questions per subject = 240 questions**, 120 minutes, question map, flagging, auto-submit when time runs out, and detailed answer review. Each subject is scaled to 100 and added to a **/400 practice estimate**.
-- **Anonymous identity** — no sign-up. Pick a username and avatar. A random device key (localStorage), a SHA-256 browser fingerprint and a SHA-256 hash of the public IP link the learner to their Supabase data; raw values are never stored.
+- **Username + PIN login** — create an account with a username, a 6-digit PIN, an avatar and 4 subjects. Log in on any device to get the same profile and progress. No email is needed.
 - **Daily Spark pop-up** — 10 questions across the learner's 4 subjects, shown once per day on Home, with instant feedback and a recorded score.
 - **Topic tests** — a section on Learn lists every topic of the selected subject. Each test asks up to 10 questions from that topic only and ends with a score out of 100%. If a topic has fewer than 10 questions, the test uses all of them.
 - **Guidelines & Syllabus** — the exam rules plus the full 2027 JAMB topic list for Use of English, Biology, Chemistry and Physics, in-app and free. Each subject has a one-tap PDF download.
@@ -77,12 +77,12 @@ src/
     questions/      Typed question bank per subject + samplers
     syllabus.ts     2027 JAMB syllabus topics per subject
     subjects.ts     Subjects, mascots, constants
-  lib/              Date/streak, device identity, stats, Supabase, sync
+  lib/              Date/streak, session, stats, Supabase, sync
   pages/            Onboarding, Home, Learn, Exam, ExamResult, Guidelines, Progress
   store/            AppStore (loads and saves all user data through Supabase)
   styles/           Design system and page styles
 supabase/
-  schema.sql        Tables, RLS policies and grants for device-scoped sync
+  schema.sql        Tables, RLS policies, login functions and grants
 ```
 
 ---
@@ -104,20 +104,21 @@ supabase/
 
 ---
 
-## Anonymous identity and Supabase data
+## Login and Supabase data
 
-### On-device identity
+### How login works
 
-1. **Device key** — `crypto.randomUUID()` stored in localStorage (`myexamprep:device-key:v1`) and sent as the `x-device-key` header. This is the only value kept in browser storage.
-2. **Browser fingerprint** — SHA-256 of non-identifying browser traits (user agent, language, platform, CPU/memory hints, screen, time zone). Only the hash is kept.
-3. **IP hash** — the public IP is read from `https://api.ipify.org` and immediately hashed with SHA-256. The raw IP is never stored. If the lookup fails or times out (4.5 s), the app still works with the device key and fingerprint.
+1. **Sign up** — pick a username, a 6-digit PIN, an avatar and 4 subjects. The app calls the `sign_up` database function. The database stores the PIN only as a bcrypt hash.
+2. **Log in** — the app calls the `log_in` database function with the username and PIN. On success, it gets a random session token. The token is kept in `sessionStorage` (`myexamprep:session:v1`) and sent as the `x-session-token` header. It clears when the tab closes.
+3. **Cross-device progress** — every row is keyed by the lower-case username. Log in on another device to load the same profile, logs, attempts, quizzes and flashcards.
+4. **No localStorage** — the app does not use `localStorage`. It keeps no user data or progress in the browser.
 
 ### Setting up Postgres (Supabase)
 
 Supabase is required. All user data lives in the database: profile, theme choice, install prompt choice, quiz prompt date, learning logs, topic checks, mock exams, Daily Sparks and flashcard sessions.
 
 1. Create a free Supabase project.
-2. Open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql). It creates `profiles`, `learning_logs`, `topic_attempts`, `exam_attempts`, `daily_quiz_attempts`, and `flashcard_sessions`, plus row-level security so a device can only read and write rows where `device_key` matches its `x-device-key` header. Run the script again after schema updates.
+2. Open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql). It creates `profiles`, `sessions`, `learning_logs`, `topic_attempts`, `exam_attempts`, `daily_quiz_attempts`, and `flashcard_sessions`, plus the `sign_up`, `log_in`, `log_out` and `request_session_profile` functions and row-level security so an account can only read and write its own rows. Run the script again after schema updates.
 3. Copy `.env.example` to `.env` and fill in:
 
 ```bash
@@ -127,9 +128,11 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 
 4. Restart the dev server or rebuild. Add the same two values to the deployment environment (for example, Vercel project settings).
 
-On load, `AppStore` reads the profile and records for this device from Supabase. Each change writes to the database before the screen shows it as saved. If a request fails, the screen shows an error and lets the user try again. No user data is stored in localStorage or the service worker cache.
+On load, `AppStore` checks the saved session token and reads the profile and records for that account from Supabase. Each change writes to the database before the screen shows it as saved. If a request fails, the screen shows an error and lets the user try again. No user data is stored in localStorage or the service worker cache.
 
-> The schema uses the public anon key with device-scoped RLS. It is meant for low-stakes learning records, not for sensitive data or real authentication.
+> The schema uses the public anon key with session-scoped RLS. A 6-digit PIN is short, so use this for low-stakes learning records, not for sensitive data.
+
+> Upgrading from the device-key version: `schema.sql` removes the old device-keyed tables once because those rows have no PIN and cannot log in. Run the new schema, then create an account.
 
 ---
 

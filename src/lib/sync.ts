@@ -2,7 +2,6 @@ import type {
   AnswerRecord,
   AvatarId,
   DailyQuizAttempt,
-  DeviceProfile,
   ExamAttempt,
   FlashcardSession,
   FlashcardStats,
@@ -29,74 +28,96 @@ export interface CloudSnapshot {
   quizPromptDate?: string;
 }
 
+export interface SignUpInput {
+  username: string;
+  pin: string;
+  avatar: AvatarId;
+  subjects: SubjectSelection;
+}
+
+/** Usernames are case-insensitive. The database key is always lower case. */
+export function accountKey(username: string): string {
+  return username.trim().toLowerCase();
+}
+
 function requireClient() {
   const supabase = getSupabaseClient();
   if (!supabase) throw new Error('Supabase is not configured.');
   return supabase;
 }
 
-export async function createCloudProfile(profile: Profile, device: DeviceProfile): Promise<void> {
+export async function signUpAccount(input: SignUpInput): Promise<string> {
   const supabase = requireClient();
-  const { error } = await supabase.from('profiles').insert({
-    device_key: device.key,
-    fingerprint: device.fingerprint,
-    ip_hash: device.ipHash,
-    username: profile.username,
-    avatar: profile.avatar,
-    subjects: profile.subjects,
-    theme: profile.theme,
-    install_prompt_dismissed: profile.installPromptDismissed,
-    created_at: profile.createdAt,
-    updated_at: profile.updatedAt,
+  const { data, error } = await supabase.rpc('sign_up', {
+    p_username: input.username,
+    p_pin: input.pin,
+    p_avatar: input.avatar,
+    p_subjects: input.subjects,
   });
+  if (error) throw new Error(error.message);
+  if (typeof data !== 'string' || !data) throw new Error('Could not create your account. Try again.');
+  return data;
+}
+
+export async function logInAccount(username: string, pin: string): Promise<string> {
+  const supabase = requireClient();
+  const { data, error } = await supabase.rpc('log_in', {
+    p_username: username,
+    p_pin: pin,
+  });
+  if (error) throw new Error(error.message);
+  if (typeof data !== 'string' || !data) throw new Error('Could not log in. Try again.');
+  return data;
+}
+
+export async function logOutAccount(token: string): Promise<void> {
+  const supabase = requireClient();
+  const { error } = await supabase.rpc('log_out', { p_token: token });
   if (error) throw new Error(error.message);
 }
 
-export async function updateCloudProfile(profile: Profile, device: DeviceProfile): Promise<void> {
+export async function updateCloudProfile(profile: Profile): Promise<void> {
   const supabase = requireClient();
   const { error } = await supabase
     .from('profiles')
     .update({
-      username: profile.username,
       avatar: profile.avatar,
       subjects: profile.subjects,
-      fingerprint: device.fingerprint,
-      ip_hash: device.ipHash,
       updated_at: profile.updatedAt,
     })
-    .eq('device_key', device.key);
+    .eq('username_key', accountKey(profile.username));
   if (error) throw new Error(error.message);
 }
 
-export async function saveProfileTheme(deviceKey: string, theme: Theme): Promise<void> {
+export async function saveProfileTheme(usernameKey: string, theme: Theme): Promise<void> {
   const supabase = requireClient();
   const { error } = await supabase
     .from('profiles')
     .update({ theme, updated_at: new Date().toISOString() })
-    .eq('device_key', deviceKey);
+    .eq('username_key', usernameKey);
   if (error) throw new Error(error.message);
 }
 
-export async function saveInstallPromptDismissed(deviceKey: string): Promise<void> {
+export async function saveInstallPromptDismissed(usernameKey: string): Promise<void> {
   const supabase = requireClient();
   const { error } = await supabase
     .from('profiles')
     .update({ install_prompt_dismissed: true, updated_at: new Date().toISOString() })
-    .eq('device_key', deviceKey);
+    .eq('username_key', usernameKey);
   if (error) throw new Error(error.message);
 }
 
-export async function saveQuizPromptDate(deviceKey: string, date: string): Promise<void> {
+export async function saveQuizPromptDate(usernameKey: string, date: string): Promise<void> {
   const supabase = requireClient();
-  const { error } = await supabase.from('profiles').update({ quiz_prompt_date: date }).eq('device_key', deviceKey);
+  const { error } = await supabase.from('profiles').update({ quiz_prompt_date: date }).eq('username_key', usernameKey);
   if (error) throw new Error(error.message);
 }
 
-export async function insertLearningLog(log: LearningLog, deviceKey: string): Promise<void> {
+export async function insertLearningLog(log: LearningLog, usernameKey: string): Promise<void> {
   const supabase = requireClient();
   const { error } = await supabase.from('learning_logs').insert({
     id: log.id,
-    device_key: deviceKey,
+    username_key: usernameKey,
     log_date: log.date,
     subject: log.subject,
     topic: log.topic,
@@ -107,11 +128,11 @@ export async function insertLearningLog(log: LearningLog, deviceKey: string): Pr
   if (error) throw new Error(error.message);
 }
 
-export async function insertTopicAttempt(attempt: TopicAttempt, deviceKey: string): Promise<void> {
+export async function insertTopicAttempt(attempt: TopicAttempt, usernameKey: string): Promise<void> {
   const supabase = requireClient();
   const { error } = await supabase.from('topic_attempts').insert({
     id: attempt.id,
-    device_key: deviceKey,
+    username_key: usernameKey,
     attempt_date: attempt.date,
     log_id: attempt.logId ?? null,
     subject: attempt.subject,
@@ -124,11 +145,11 @@ export async function insertTopicAttempt(attempt: TopicAttempt, deviceKey: strin
   if (error) throw new Error(error.message);
 }
 
-export async function insertExamAttempt(attempt: ExamAttempt, deviceKey: string): Promise<void> {
+export async function insertExamAttempt(attempt: ExamAttempt, usernameKey: string): Promise<void> {
   const supabase = requireClient();
   const { error } = await supabase.from('exam_attempts').insert({
     id: attempt.id,
-    device_key: deviceKey,
+    username_key: usernameKey,
     attempt_date: attempt.date,
     subjects: attempt.subjects,
     answers: attempt.answers,
@@ -142,11 +163,11 @@ export async function insertExamAttempt(attempt: ExamAttempt, deviceKey: string)
   if (error) throw new Error(error.message);
 }
 
-export async function insertQuizAttempt(attempt: DailyQuizAttempt, deviceKey: string): Promise<void> {
+export async function insertQuizAttempt(attempt: DailyQuizAttempt, usernameKey: string): Promise<void> {
   const supabase = requireClient();
   const { error } = await supabase.from('daily_quiz_attempts').insert({
     id: attempt.id,
-    device_key: deviceKey,
+    username_key: usernameKey,
     attempt_date: attempt.date,
     answers: attempt.answers,
     score: attempt.score,
@@ -158,13 +179,13 @@ export async function insertQuizAttempt(attempt: DailyQuizAttempt, deviceKey: st
 
 export async function insertFlashcardSession(
   session: FlashcardSession,
-  deviceKey: string,
+  usernameKey: string,
   stats: FlashcardStats,
 ): Promise<void> {
   const supabase = requireClient();
   const { error: sessionError } = await supabase.from('flashcard_sessions').insert({
     id: session.id,
-    device_key: deviceKey,
+    username_key: usernameKey,
     session_date: session.date,
     subjects: session.subjects,
     label: session.label,
@@ -182,10 +203,10 @@ export async function insertFlashcardSession(
       flashcards_high_score: stats.highScore,
       updated_at: new Date().toISOString(),
     })
-    .eq('device_key', deviceKey);
+    .eq('username_key', usernameKey);
 
   if (statsError) {
-    await supabase.from('flashcard_sessions').delete().eq('id', session.id).eq('device_key', deviceKey);
+    await supabase.from('flashcard_sessions').delete().eq('id', session.id).eq('username_key', usernameKey);
     throw new Error(statsError.message);
   }
 }
@@ -220,25 +241,53 @@ function rowToFlashcardSession(row: Row): FlashcardSession {
   };
 }
 
-export async function pullStateFromCloud(deviceKey: string): Promise<CloudSnapshot | null> {
+export async function pullStateFromCloud(username: string): Promise<CloudSnapshot | null> {
   if (!isSupabaseConfigured) return null;
   const supabase = getSupabaseClient();
   if (!supabase) return null;
+  const usernameKey = accountKey(username);
 
   const { data: profileRow, error: profileError } = await supabase
     .from('profiles')
-    .select('*')
-    .eq('device_key', deviceKey)
+    .select(
+      'username_key, username, avatar, subjects, theme, install_prompt_dismissed, quiz_prompt_date, flashcards_answered, flashcards_high_score, created_at, updated_at',
+    )
+    .eq('username_key', usernameKey)
     .maybeSingle();
   if (profileError) throw new Error(profileError.message);
   if (!profileRow) return null;
 
   const [logsRes, topicRes, examRes, quizRes, flashRes] = await Promise.all([
-    supabase.from('learning_logs').select('*').eq('device_key', deviceKey).order('created_at', { ascending: false }).limit(250),
-    supabase.from('topic_attempts').select('*').eq('device_key', deviceKey).order('created_at', { ascending: false }).limit(200),
-    supabase.from('exam_attempts').select('*').eq('device_key', deviceKey).order('created_at', { ascending: false }).limit(30),
-    supabase.from('daily_quiz_attempts').select('*').eq('device_key', deviceKey).order('created_at', { ascending: false }).limit(120),
-    supabase.from('flashcard_sessions').select('*').eq('device_key', deviceKey).order('created_at', { ascending: false }).limit(50),
+    supabase
+      .from('learning_logs')
+      .select('*')
+      .eq('username_key', usernameKey)
+      .order('created_at', { ascending: false })
+      .limit(250),
+    supabase
+      .from('topic_attempts')
+      .select('*')
+      .eq('username_key', usernameKey)
+      .order('created_at', { ascending: false })
+      .limit(200),
+    supabase
+      .from('exam_attempts')
+      .select('*')
+      .eq('username_key', usernameKey)
+      .order('created_at', { ascending: false })
+      .limit(30),
+    supabase
+      .from('daily_quiz_attempts')
+      .select('*')
+      .eq('username_key', usernameKey)
+      .order('created_at', { ascending: false })
+      .limit(120),
+    supabase
+      .from('flashcard_sessions')
+      .select('*')
+      .eq('username_key', usernameKey)
+      .order('created_at', { ascending: false })
+      .limit(50),
   ]);
   for (const result of [logsRes, topicRes, examRes, quizRes, flashRes]) {
     if (result.error) throw new Error(result.error.message);
@@ -303,6 +352,7 @@ export async function pullStateFromCloud(deviceKey: string): Promise<CloudSnapsh
       highScore: Math.max(Number(profileRow.flashcards_high_score ?? 0), computedHighScore),
       sessions,
     },
-    quizPromptDate: typeof profileRow.quiz_prompt_date === 'string' ? profileRow.quiz_prompt_date.slice(0, 10) : undefined,
+    quizPromptDate:
+      typeof profileRow.quiz_prompt_date === 'string' ? profileRow.quiz_prompt_date.slice(0, 10) : undefined,
   };
 }

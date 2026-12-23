@@ -19,7 +19,7 @@ function AppRoutes() {
         <div className="app-state-card" role="status">
           <span className="app-state-spinner" aria-hidden="true" />
           <h1>Loading your prep…</h1>
-          <p>Connecting to your saved progress.</p>
+          <p>Checking your account and saved progress.</p>
         </div>
       </div>
     );
@@ -29,7 +29,7 @@ function AppRoutes() {
     return (
       <div className="app-state-screen">
         <div className="app-state-card" role="alert">
-          <h1>Could not load your prep.</h1>
+          <h1>Could not load your account.</h1>
           <p>{loadError ?? 'Try again in a moment.'}</p>
           <button type="button" className="btn btn-primary" onClick={reload}>
             Try again

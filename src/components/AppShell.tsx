@@ -68,9 +68,9 @@ export function AppShell() {
 
   const syncText = !isSupabaseConfigured
     ? 'Database not set up'
-    : state.device.syncState === 'synced'
+    : state.sync.state === 'synced'
       ? 'Synced'
-      : state.device.syncState === 'syncing'
+      : state.sync.state === 'syncing'
         ? 'Saving…'
         : 'Save failed';
 
@@ -136,7 +136,7 @@ export function AppShell() {
           <div className="side-profile-text">
             <strong>@{profile.username}</strong>
             <small>
-              <span className={`sync-dot sync-${state.device.syncState}`} />
+              <span className={`sync-dot sync-${state.sync.state}`} />
               {syncText}
             </small>
           </div>
