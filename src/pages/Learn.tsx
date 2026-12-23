@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import {
   ArrowRight,
   Check,
@@ -173,6 +173,21 @@ export function Learn() {
         </div>
         <span className={`progress-pill ${missionDone === 2 ? 'is-complete' : ''}`}>{missionDone}/2</span>
       </div>
+
+      {subject === 'english' ? (
+        <section className="card recommended-text-card">
+          <div className="section-head">
+            <div>
+              <span className="mini-kicker">Recommended text</span>
+              <h2>Read Recommended Text</h2>
+              <p className="topic-tests-intro">Wounds to Wings. 66 pages.</p>
+            </div>
+          </div>
+          <Link to="/read-recommended" className="btn btn-primary">
+            Read now
+          </Link>
+        </section>
+      ) : null}
 
       <section className="card learn-tutorial-card" id="learn-tutorial">
         <div className="section-head">

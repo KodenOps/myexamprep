@@ -1,0 +1,338 @@
+Provided by www.myschoolgist.com
+      44.   An open rectangular box externally measures 4m x 3m x           48.   The people in a city with a population of 109 million were
+             4m. find the total cost of painting the box externally if it          grouped according to their ages. Use the diagram below
+             costs #2.00 to paint one square metre.                                to determine the number of people in the 15-29 years
+             A.       #96.00               B.       #112.00                        group.
+             C.       #136.00              D.       #160.00
+
+      45.     Of the nine hundred students admitted in a university
+              in 1979, the following was the distribution by state                                        24O
+                        Anambra          185
+                                                                                                      O
+                        Imo              135                                                      52                 O
+                        Kaduna           90                                                                      116
+                                                                                                    O
+                        Kwara            110                                                     64
+                                                                                                                 O
+                        Ondo             155                                                               104
+                        Oyo              225
+              In a pie chart drawn to represent this distribution, the
+              angle subtended at the centre by Anambra is
+              A.        500              B.        650
+                          0
+              C.        74               D.        880
+                                                                                   A.        29 x 104                B.   26 x 104
+      46.     Find the median of the numbers 89, 141, 130, 161, 120,               C.        16 x 104                D.   13 x 104
+              131, 131, 100, 108 and 119
+              A.       131               B.       125                       49.    A man kept 6black, 5 brown and 7 purple shirts in a
+              C.       123               D.       120                              drawer. What is the probability of his picking a purple
+                                                                                   shirt with his eyes closed?
+      47.     Find the probability that a number selected at random                A.       1/7                B.       11/18
+              from 40 to 50 is a prime                                             C.       7/18               D.       7/11
+              A.       3/11               B.      5/11
+              C.       3/10               D.      4/11                      50.    The table below gives the scores of a group of students
+                                                                                   in a Mathematics test
+
+
+
+                                                                                   If the mode is m and the number of students who scored
+                                                                                   4 or less is S. What is (s, m)?
+                                                                                   A.        (27,4 )            B.      (14, 4)
+                                                                                   C.        (13, 4)            D.      (4, 4)
+
+
+
+
+                                                   Mathematics 1987
+
+      1.    Convert 241 in base 5 to base 8                                 4.    Reduce each number to two significant figures and then
+             A.       718       B.      1078                                       evaluate        (0.02174 x 1.2047)
+             C.       1768              D.        2418                                                  0.023789
+                                                                                   A.       0.8              B.       0.9
+      2.      Find the least length of a rod which can be cut into                 C.       1.1              D.       1.2
+              exactly equal strips, each of either 40cm or 48cm in
+              length.                                                       5.     A train moves from P to Q at an average speed of 90km/
+              A.       120cm             B.        240ccm                          hr and immediately returns from O to P through the
+              C.       360cm             D.        480cm                           same route and at an average speed of 45km/h. find the
+                                                                                   average speed for the centre journey.
+      3.      A rectangular has lawn has an area of 1815square yards.              A.       55 00km/hr        B.       60 00km/hr
+              If its length is 50meters, find its width in metres. Given           C.       67.50km/hr        D.       75 00km/hr
+              that 1meters equals 1.1yards
+              A.         39.93              B.        35.00                 6.     If the length of a square is increased by 20% while its
+              C.         33.00              D.        30.00                        width is decreased by 20% to form a rectangle, what is
+                                                                                   the ratio of the area of the rectangle to the area of the
+                                                                                   square?
+                                                                                   A.        6.5               B.     25.24
+                                                                                   C.        5.6               D.     24.25
+Provided by www.myschoolgist.com
+         7.    Two brothers invested a total of #5,000.00 on a farm           18.   The formula Q = 15 + 0 5n gives the cost Q (in Naira) of
+                project. The farm yield was sold for # 15, 000.00 at the             feeding n people for a week. Find in kobo the extra cost
+                end of the season. If the profit was shared in the ratio             of feeding one additional person.
+                2:3, what is the difference in the amount of profit                  A.       350k              B.        200k
+                received by the brothers?                                            C.       150k              D.        50k
+                A.        #2,000.00         B.        #4,000.00
+                C.        #6,000.00         D.        #10,000.00              19.    If P varies inversely as V and V varies directly as R2,
+                                                                                     find the relationship between P and R given that R = 7
+         8.     Peter’s weekly wages are #20.00 for the first 20 weeks               when P = 2
+                and #36.00 for the next 24 weeks. Find his average                   A.        P = 98R2          B.      PR2 = 98
+                weekly wage for the remaining 8 weeks of the year. If                C.        P = 1/98R         D.      P = R2/98
+                his average weekly wage for the whole year is #30.00
+                A.       #37.00           B.       #35.00                     20.    Make y the subject of the formula
+                C.       #30.00           D.       #5.00                             Z = x2 + 1/y3
+                                                                                    A. y = 1                    B. y = 1
+         9.     A man invests a sum of money at 4% per annum simple                         (z - x2) 3                (Z + x3) 1/3
+                interest. After 3 years, the principal amounts to
+                #7,000.00. find the sum invested                                    C. y =      1                D. y =      1
+                A.       #7,840.00         B.     #6,250.00                                  (Z - x2) 1/3                  3
+                                                                                                                            √Ζ − 3√ x2
+                C.       #6,160.00         D.     #5,833.33
+                                                                              21.    Find the values of m which make the following quadratic
+         10.    By selling 20 oranges for #1.35 a trader makes a profit              function a perfect square
+                8%. What is his percentage gain or loss if he sells the                        x2 + 2 (m + 1) x + m + 3
+                same 20 oranges for #1.10?                                           A.        -1, 1               B.     –1, 2
+                A.       8%                B.        10%                             C.        1, -2               D.     2, -2
+                C.       12%               D.        15%
+                                                                              22.    Factorize 62x + 1 + 7(6x) - 5
+         11.    Four boys and ten girls can cut a field in 5 hours. If the           A.       {3(6x) – 5} {2(6x)} + 1}
+                boys work at 1/4 the rate of which the girls work, how               B.       {3(6x) – 5} {2(6x)} - 1}
+                many boys will be needed to cut the field in 3 hours?                C.       {2(6x) – 5} {3(6x)} + 1}
+                A.      180                 B.        60                             D.       {2(6x) – 5} {3(6x)} - 1}
+                C.      25                  D.        20
+                                                                              23.    Find two values of y which satisfy the simultaneous
+         12.    Evaluate without using tables.                                       equations x + y = 5, x2 – 2y2 = 1
+                A.      625/8             B.           8/625                         A.      12, -2              B.      –12, 12
+                C.      1/8               D.           8                             C.      –12, 2              D.      2, -2
+
+         13.    Instead of writing 35/6 as a decimal correct to 3             24.    An (n - 2)2 sided figure has n diagonals find the number
+                significant figures, a student wrote it correct to 3 places          n of diagonals for a 25 sided figure
+                of decimals. Find his error in standard form                         A.       7                   B.       8
+                A.       0.003               B.        3.0 x 10-3                    C.       9                   D.       10
+                                 2
+                C.       0.3 x 10            D.        0.3 x 10-3
+                                                                              25.
+         14.    Simplify without using tables
+                        (Log26 – Log23)/(Log28- 2Log21/2)                                              f(x)
+                A.      1/5               B.      ½
+                C.      –1/2              D.      Log23/Log27
+
+         15.    Simplify without using tables
+                2√ 14 x 3√21) / 7√24x 2√98)
+                    A.      3√14          B.        3√21                                     -1             0                  1
+                              4                       4
+                    C.      3 √14         D.        3 √2
+                             28                      28                              A cubic function f(x) is specified by the graph show
+         16.    If p – 2/3 (1 – r2)/n2, find n when r = Ö1/3 and p = 1               above. The values of the independent variable for which
+                A.        3/2                  B.       3                            the function vanishes are
+                C.        1/3                  D.       2/3                          A.       -1, 0, 1           B.      –1 < x < 1
+                                                                                     C.       x, - 1             D.      x> 1
+         17.    If a =U2–3V2 and b = 2UV + V2 evaluate (2a - b) (a – b3 ),
+                when u = 1 and v = -1                                         26.    Solve the inequality x – 1 > 4(x + 2)
+                A.       9                B.        15                               A.       x > -3              B.        x < -3
+                C.       27               D.     33                                  C.       2 < x < 3 D.        –3 < x < -2
+Provided by www.myschoolgist.com
+      27.   Simplify (x2 - y2) / (2x2 + xy-y2)                                                                Y
+             A.     x+-y                    B.       x +y                    34.
+                    2x + y                    2x - y
+            C. x - y                D. x - y
+                2x - y                          2x + y
+
+      28.   The minimum value of y in the equation
+             y = x2 – 6x + 8 is                                                                    9 cm                            16 cm
+                                                                                        X                                                             Z
+             A.        8                B.       3                                                                T
+             C.        0                D.       –1
+
+      29.     Find the sum of the first 21 terms of the progression –                In the figure above, XYZ = YTZ = 900, XT = 9cm and
+              10, -8, -6,….                                                          TZ = 16cm. Find YZ
+              A.         180              B.       190                               A.        25cm            B.      20cm
+              C.         200              D.       210                               C.        16cm            D.      9cm
+
+      30.     Find the eleventh term of the progression 4, 8, 16,..          35.     Two chords QR and NP of a circle intersect inside the
+              A.       213                B.      212                                circle at X. if RQP = 370, RQN = 490 and QPN = 350, find
+                         11
+              C.       2                  D.      210                                PRQ
+                                                                                     A.         350               B.       370
+      31.          Q                                                                 C.         49 0
+                                                                                                                  D.       590
+                       x
+                                                                             36.
+                                   R
+                       O                                      O          T                                                y
+                                                            30                                                    y
+
+                                                                                                                      x
+                           P
+                                                                                                     x
+                                                                                                          x
+
+              In the diagram above, POQ is a diameter, O is the centre
+              of the circle and TP is a tangent. Find the value of x.
+              A.                           B.       400                              In the figure above, find the value of x.
+                          0
+              C.        45                 D.       500                              A.        1100              B.       1000
+                                                                                                 0
+                                                                                     C.        90                D.       800
+      32.                                        P
+                                                                                                     2h
+                                                                             37.     Q                                        R
+                                                                                                          2 cm
+
+
+
+                                                                                                                              3h
+                           Q                                     R
+
+
+
+                                                                                        P                                     S
+              T                                                      S                      2 cm                  2 cm
+
+              In the diagram above, QR//TS, QR:TS = 2:3. find the                    In the figure above, PQRS is a rectangle. If the shaded
+              ratio of the area of triangle PQR to the area of the                   area is 72sq.cm find h
+              trapezium QRST                                                         A.        12cm             B.       10cm
+              A.        4:9              B.     4:5                                  C.        8cm              D.       5cm
+              C.        1:3              D.     2:3
+                                                                             38.     The sine, cosine and tangent of 2100 are respectively
+      33.     Three angle s of a nonagon are equal and the sum of six
+              other angles is 11100. Calculate the size of one of the              A.        -1/2, 3/2, 3/3                          B. 1/2,   3/2   3/3
+              equal triangles
+              A.        2100             B.       1500                             C.       3/2, 3/3,         1                      D. 3/2, 1/2 1
+                           0
+              C.        105              D.       500
+                                                                             39.   If tan q = (m2 – n2)/2mn, find sec q
+                                                                                      A.       (m2 + n2)/(m2 – n2) B.   (m2 + n2)/2mn
+                                                                                                       2   2
+                                                                                      C.       mn/2(m – n )        D.   m2 n2/(m2 – n2)
+Provided by www.myschoolgist.com
+                                                                               45.   What is the locus of the mid-points of all chords of length
+         40.   From two points X and Y, 8m apart, and in line with a pole,            6cm within a circle of radius 5cm and with centre O.
+                 the angle of elevation of the top of the pole are 300 and            A.        A circle of radius 4cm and with centre O
+                 600 respectively. Find the height of the pole, assuming              B.        The perpendicular bisector of the chords
+                 that X, Y and the foot of the pole are on the same                   C.        A straight line passing through center O
+                 horizontal plane.                                                    D.        A circle of radius 6cm and with centre O
+                 A.       4m                 B.      8√3/2m
+                 C.       4√3m               D.      8√3m                      46.     Taking the period of daylight on a certain day to be
+                                                                                       from 5.30a.m to 7.00p.m, calculate the period of daylight
+         41.     A room is 12m long. 9m wide and 8m high. Find the                     and of darkness on that day
+                 cosine of the angle which a diagonal of the room makes                A.       187030’ 172030’ B.          1350225’
+                                                                                                   0       0
+                 with the floor of the room                                            C.       202 30’157 30’ D.           1950165’
+                 A.        15/17             B.       8/17
+                 C.        8/15              D.       12/17                    47.     The goals scored by 40 football teams from three league
+                                                                                       divisions are recorded below
+         42.     What is the circumference of radius of the earth?
+                 A.       R cos q          B.       2p R cos q
+                 C.       R sin q          D.       2p R sin q
+                                                                                       What is the total number of goals scored by all the
+         43.     The base of a pyramid is a square of side 8cm. If its                 teams?
+                 vertex is directly above the centre, find the height, given           A.      21               B.      40
+                 that the edge is 4.3cm                                                C.      91               D.      96
+                 A.        6cm                 B.        5cm
+                 C.        4cm                 D.        3cm                   48.     The numbers 3,2,8,5,7,12,9 and 14 are the marks scored
+                                       P                                               by a group by a group of students in a class test if P is
+         44.                                                                           the mean and Q the median the P + Q is
+                                                                                       A.       18                B.       171/2
+                                                                                       C.       16                D.       15
+
+                                                                               49.     Below are the scores of a group of students in a music
+                                                                                       test
+
+                    Q                                     R
+                                                                                       If CF(x) is the number of students with scores less than
+                                                                                       or equal to x, find CF(6)
+                                                                                       A.        40                B.       38
+                                                                                       C.        33                D.       5
+
+                                                                               50.     Find the probability of selecting a figure which is
+                                       X                                               parallelogram from a square, a rectangle, a rhombus, a
+                                                                                       kite and a trapezium
+                 The figure above is an example of the construction of a               A.        3/5             B.        2/5
+                 A.       perpendicular bisector to a given straight line              C.        4/5             D.        1/5
+                 B.       perpendicular from a given point to a given line
+                 C.       perpendicular to a line from a given point on
+                          that line
+                 D.       given angle.
+
+
+
+                                                      Mathematics 1988
+         1.    Simplify (1 1 / (2÷ 1 of 32)
+                         2       4                                             3.    A 5.0g of salts was weighed by Tunde as 5.1g. what is
+                 A. 3/256           B.      3/32                                      the percentage error?
+                 C.      6          D.      85                                        A.        20        B.    2
+                                                                                      C.        2         D.    0.2
+         2.      If x is the addition of the prime numbers between 1 and
+                 6, and y the H. C.F of 6,9, 15, find the product of x and     4.      Find correct to one decimal place,
+                 y                                                                     0.24633 /0.0306
+                 A.         27                  B.      30                             A.       0.8               B.      1.8
+                 C.         33                  D.      90                             C.       8.0               D.      8.1
+Provided by www.myschoolgist.com
+      5.    Two sisters, Taiwo and Kehinde, own a store. The ratio        16.   If g(y) = y – 3/11 + 11/ y2 – 9 what is g(y + 3)?
+             of Taiwo’s share to Kehind’s is 11:9. later Kehinde sells
+             2/3 of her share to Taiwo for #720.00. Find the value of           A. y + 11                        B.          y + 11
+             the store.                                                            11     y(y+6)                            11 y(y+3)
+             A.        #1,080.00 B.      #2,400.00                              C. y + 30 + 11                   D.      y + 3 + 11
+             C.        #3,000.00 D.      #3,600.00                                   11    y(y+3)                           11 y(y-6)
+
+      6.      A basket contains green, black and blue balls in the        17.   Factorize completely (x2 + x) 2 (2x + 2)2
+              ratio 5:2:1. if there are 10 blue balls, find the                   A.       (x + y)(x + 2)(x - 2) B. (x + y)2(x - 2)2
+                                                                                                  2       2
+              corresponding new ratio when 10green and 10black                    C.       (x + 1) (x+ 2)        D. (x + 1)2(x + 2)2(x- 2)
+              balls are removed from the basket.
+              A.        1:1;1           B.       4:2:1                    18.    Simplify (x - y)
+              C.        5:1:1           D.       4:1:1                                    (x1/3 - y1/2)
+                                                                                A. x = xy + y2
+                                                                                    2
+                                                                                                        B.       x2/3 + x1/3 + y2/3
+                                           th
+      7.      A taxpayer is allowed 1/8 of his income tax free, and
+              pays 20% on the remainder. If he pays #490. 00 tax,               C. x2/3 - x1/3 y1/3 - y2/3 D.     x2 - xy + y2
+              what is his income?
+              A.       #560.00          B.       #2,450.00                19.   Solve the following equation for x
+              C.       #2,800.00        D.       #3,920.00                             x2 + 2x + 1 = o
+                                                                                             r2     r1
+      8.    Evaluate (8 1/3 x 5 2/3) / 102/3
+             A. 2/5                          B.    5/3                            A.         r2                   B.         1/r2
+             C.        2√5                   D.    3√5                            C.         –1/r2                D.         1/r
+
+      9.      If Log102 = 0.3010 and Log103 = 0.4771, evaluate, without   20.     List the integral values of x which satisfy the inequality
+              using logarithm tables log104.5                                     1 < 5 < -2x < 7
+               A.       0.3010            B.       0.4771                         A.        -1,0,1,2            B.      0,1,2,3
+               C.       0.6352            D.       0.9542                         C.        -1,0,1,2,3,         D.      -1,0,2,3
+
+      10.     Find m such that (m ¸ 3) (1 - √3 )2 = 6 - √3 = 6 - 2√3      21.     Given value that      3x – 5y – 3 = 0
+              A.      1                    B.        2                                                 2y – 6x + 5 = 0
+              C.      3                    D.        4                            the value of (x, y) is
+
+      11.     The thickness of an 800-paged book is 18mm. Calculate               A. (-1/8, 19/24)                B. (8, 24/10)
+              the thickness of one leaf of the book giving your answer
+              in metres and in standard form.                                     C. (-8, 24/19)                  D. (19/24, -1/8)
+              A.       2.25 x 10-4m         B.       4.50 x 10-4m
+                                -5
+              C.       2.25 x 10 m          D.       4.50 x 10-5m         22.    The solution of the quadratic equation
+                                                                                      bx2 + qx + b = 0
+      12.     Simplify ( x + 2) - (x - 2)                                       A -b±√b2 − 4ac             B -b± p2− 4pb
+                       ( x + 1) ( x +2)                                                 2a                        2a
+                A. 3                      B.    3x + 2                           C -q±√q2 - 4bp            D -q±√p2 - 4bp
+                     x+1                     (x+1) (x+2)                                  2p                       2p
+              C. 5x + 6                   D.     2x2 + 5x + 2
+                 (x + 1) (x + 2)               (x + 1) (x + 2)            23.   Simplify 1              +       1
+                                                                                      (x2+5x+6)          (x2 + 3x + 2)
+      13.   If 1/p = (a2 + 2ab + b2)                                            A.    x+3                         B.         1
+                            (a - b)       and                                      (x+1) (x+2)                      (x+1) x+2) x+3)
+                1/q =      (a + b)                                              C.      2                        D.        4
+                      (a2 - 2ab + b2)     find p/q                                  (x+1) (x+3)                       (x+1) (x+3)
+            A.       a+b            B.    1
+                    a-b                   a2 - b2                         24.     Evaluate     (4a2 - 4ab2)
+            C. a - b                D.    a2 - b2                                            (2a2 + 5ab - 7b2)
+                   a+b
+      14.   If x varies inversely as the cube root of y and x = 1 when            A.       a -b                   B. 2a + 7b
+               y = 8 find y when x = 3                                                    2a + b                      a - b
+               A.        1/3               B.       2/3
+               C.        8/27              D.       4/9                         C. 2a - 7b                       D. 2a - 7b
+                                                                                    a +b                             a-b
+      15.     If a = -3, b = 2, c = 4, calculate (a3-b3-c1/2)
+                                                   (b-1-c)
+              A.         37                  B.      –37/5
+              C.         37/5               D.    –37
+

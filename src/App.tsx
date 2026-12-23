@@ -5,6 +5,7 @@ import { Exam } from './pages/Exam';
 import { ExamResult } from './pages/ExamResult';
 import { HomePage } from './pages/Home';
 import { Learn } from './pages/Learn';
+import { ReadRecommended } from './pages/ReadRecommended';
 import { Onboarding } from './pages/Onboarding';
 import { Progress } from './pages/Progress';
 import { Guidelines } from './pages/Guidelines';
@@ -48,6 +49,7 @@ function AppRoutes() {
       <Route element={<AppShell />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/learn" element={<Learn />} />
+      <Route path="/read-recommended" element={<ReadRecommended />} />
         <Route path="/flashcards" element={<Flashcards />} />
         <Route path="/exam" element={<Exam />} />
         <Route path="/exam/results/:attemptId" element={<ExamResult />} />
