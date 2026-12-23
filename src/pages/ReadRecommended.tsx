@@ -10,7 +10,7 @@ function pageNumber(value: number) {
 export function ReadRecommended() {
   const [currentPage, setCurrentPage] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
-  const [showSpread, setShowSpread] = useState(false);
+  const [flipping, setFlipping] = useState<'next' | 'prev' | null>(null);
 
   useEffect(() => {
     const check = () => setIsMobile(/(iPhone|iPad|iPod|Android|webOS|BlackBerry|Opera Mini|IEMobile|Mobile)/.test(navigator.userAgent));
@@ -19,8 +19,20 @@ export function ReadRecommended() {
     return () => window.removeEventListener('resize', check);
   }, []);
 
-  const goPrev = () => setCurrentPage((value) => Math.max(1, value - 1));
-  const goNext = () => setCurrentPage((value) => Math.min(TOTAL_PAGES, value + 1));
+  const goPrev = () => setCurrentPage((value) => {
+    setFlipping('prev');
+    return Math.max(1, value - 1);
+  });
+
+  const goNext = () => setCurrentPage((value) => {
+    setFlipping('next');
+    return Math.min(TOTAL_PAGES, value + 1);
+  });
+
+  useEffect(() => {
+    const timer = setTimeout(() => setFlipping(null), 600);
+    return () => clearTimeout(timer);
+  }, [currentPage]);
 
   return (
     <div
@@ -46,35 +58,32 @@ export function ReadRecommended() {
       </div>
 
       <div className="read-container">
-        {isMobile && showSpread ? (
+        {isMobile ? (
           <div className="read-spread">
-            <div className="read-page left-page">
+            <div className={`read-page left-page ${flipping === 'prev' ? 'flipping-prev' : flipping === 'next' ? 'flipping-next' : ''}`}>
               <img
                 src={`/read-recommended/page-${pageNumber(currentPage - 1)}.webp`}
                 alt={`Wounds to Wings, page ${currentPage - 1}`}
                 className="read-page-image"
-                onClick={() => setShowSpread(false)}
                 draggable={false}
               />
             </div>
-            <div className="read-page right-page">
+            <div className={`read-page right-page ${flipping === 'next' ? 'flipping-next' : flipping === 'prev' ? 'flipping-prev' : ''}`}>
               <img
                 src={`/read-recommended/page-${pageNumber(currentPage)}.webp`}
                 alt={`Wounds to Wings, page ${currentPage}`}
                 className="read-page-image"
-                onClick={() => setShowSpread(false)}
                 draggable={false}
               />
             </div>
             <div className="read-spine" />
           </div>
         ) : (
-          <div className="read-single-page">
+          <div className={`read-single-page ${flipping ? 'flipping-' + flipping : ''}`}>
             <img
               src={`/read-recommended/page-${pageNumber(currentPage)}.webp`}
               alt={`Wounds to Wings, page ${currentPage}`}
               className="read-page-image"
-              onClick={() => setShowSpread(!showSpread)}
               draggable={false}
             />
           </div>
