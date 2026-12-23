@@ -9,8 +9,7 @@ import {
   ListChecks,
   MessageCircle,
   Pencil,
-  PlayCircle,
-  Target,
+  PlayCircle
 } from 'lucide-react';
 import { TopicCheckModal } from '../components/TopicCheckModal';
 import { TopicTestModal } from '../components/TopicTestModal';
@@ -139,7 +138,7 @@ export function Learn() {
     }
   };
 
-  const missionDone = (mission.logDone ? 1 : 0) + (mission.checkDone ? 1 : 0);
+  // const missionDone = (mission.logDone ? 1 : 0) + (mission.checkDone ? 1 : 0);
 
   return (
     <div className="page learn-page">
