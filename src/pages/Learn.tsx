@@ -151,36 +151,13 @@ export function Learn() {
         </div>
       </header>
 
-      <div className={`day-banner ${mission.complete ? 'is-complete' : ''}`}>
-        <span className="day-banner-icon">
-          {mission.complete ? <CheckCircle2 size={26} /> : mission.logDone ? <Target size={26} /> : <Pencil size={24} />}
-        </span>
-        <div className="day-banner-text">
-          <strong>
-            {mission.complete
-              ? "Today's mission is complete!"
-              : mission.logDone
-                ? 'Halfway there. Take your topic check.'
-                : 'Today starts with one thing you learned.'}
-          </strong>
-          <p>
-            {mission.complete
-              ? 'Your streak is safe for today. Keep the note as a memory hook for later revision.'
-              : mission.logDone
-                ? 'Your log is saved. Finish the 5-question check and today counts.'
-                : 'A day counts toward your streak when you log learning and complete its topic check.'}
-          </p>
-        </div>
-        <span className={`progress-pill ${missionDone === 2 ? 'is-complete' : ''}`}>{missionDone}/2</span>
-      </div>
-
       {subject === 'english' ? (
-        <section className="card recommended-text-card">
+        <section className="card recommended-text-card section-head-text">
           <div className="section-head">
-            <div>
-              <span className="mini-kicker">Recommended text</span>
-              <h2>Read Recommended Text</h2>
-              <p className="topic-tests-intro">Wounds to Wings. 66 pages.</p>
+            <div className="">
+              <span className="mini-kicker">Recommended Novel - 2027</span>
+              <h2>Wounds To Wings</h2>
+              <p className="topic-tests-intro">Read the recommended text as approved by the official exam body.</p>
             </div>
           </div>
           <Link to="/read-recommended" className="btn btn-primary">

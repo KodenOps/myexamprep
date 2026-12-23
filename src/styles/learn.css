@@ -270,6 +270,7 @@
 
 .today-card {
   padding: 18px 19px 18px;
+  margin-top: 20px;
 }
 
 .side-card-head {
@@ -446,6 +447,10 @@
   font-weight: 800;
 }
 
+.section-head-text{
+  padding: 16px 16px;
+  margin-top: 20px;
+}
 /* ---------- Topic tests ---------- */
 .topic-tests-card {
   margin-top: 20px;
