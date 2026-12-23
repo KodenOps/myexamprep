@@ -3,7 +3,7 @@ import '@fontsource-variable/fredoka';
 import '@fontsource-variable/nunito';
 import './index.css';
 import App from './App';
-import { preloadGameOverSound } from './lib/sound';
+import { preloadGameOverSounds } from './lib/sound';
 import { initTheme } from './lib/theme';
 
 function registerServiceWorker() {
@@ -40,7 +40,7 @@ function registerServiceWorker() {
 }
 
 initTheme();
-preloadGameOverSound();
+preloadGameOverSounds();
 registerServiceWorker();
 
 createRoot(document.getElementById('root')!).render(<App />);

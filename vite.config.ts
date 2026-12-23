@@ -30,7 +30,7 @@ export default defineConfig({
       workbox: {
         // Only cache stable assets that rarely change between deployments.
         // App code, HTML, question data, syllabus PDFs and user data are not cached.
-        globPatterns: ['icons/**/*.png', 'mascots/**/*.webp', 'sounds/**/*.wav', 'assets/*.woff2'],
+        globPatterns: ['icons/**/*.png', 'mascots/**/*.webp', 'sounds/**/*.mp3', 'assets/*.woff2'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         skipWaiting: true,
