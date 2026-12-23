@@ -9,7 +9,7 @@ import {
   ListChecks,
   MessageCircle,
   Pencil,
-  PlayCircle
+  PlayCircle,
 } from 'lucide-react';
 import { TopicCheckModal } from '../components/TopicCheckModal';
 import { TopicTestModal } from '../components/TopicTestModal';
@@ -17,7 +17,7 @@ import { EmptyState, SubjectChip } from '../components/ui';
 import { BANK_BY_TOPIC, TOPIC_TEST_LENGTH, subjectQuestionCount } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
 import { getTopicVideo, youtubeEmbedUrl } from '../data/videos';
-import { activeDaysFromState, todayMission, weekActivity } from '../lib/stats';
+import { activeDaysFromState, weekActivity } from '../lib/stats';
 import { calcStreak, dayKey, humanDay, parseDayKey } from '../lib/date';
 import { useApp } from '../store/AppStore';
 import type { LearningLog, SubjectId } from '../types';
@@ -89,7 +89,6 @@ export function Learn() {
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams, state.learningLogs, state.topicAttempts, today]);
 
-  // const mission = useMemo(() => todayMission(state), [state]);
   const streak = useMemo(() => calcStreak(activeDaysFromState(state)), [state]);
   const week = useMemo(() => weekActivity(state, 7), [state]);
 
@@ -137,8 +136,6 @@ export function Learn() {
       setSaving(false);
     }
   };
-
-  // const missionDone = (mission.logDone ? 1 : 0) + (mission.checkDone ? 1 : 0);
 
   return (
     <div className="page learn-page">
