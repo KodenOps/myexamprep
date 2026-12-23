@@ -16,7 +16,7 @@ export function FlashcardCard({
   const meta = SUBJECTS[question.subject];
   const totalSeconds = flashcardSeconds(question.subject);
   const [selected, setSelected] = useState<number | null>(null);
-  const [timedOut, setTimedOut] = useState(false);
+  const [locked, setLocked] = useState(false);
   const [remaining, setRemaining] = useState(1);
   const resolvedRef = useRef(false);
   const onResultRef = useRef(onResult);
@@ -25,7 +25,7 @@ export function FlashcardCard({
   useEffect(() => {
     resolvedRef.current = false;
     setSelected(null);
-    setTimedOut(false);
+    setLocked(false);
     setRemaining(1);
     const startedAt = Date.now();
     const timer = window.setInterval(() => {
@@ -34,14 +34,14 @@ export function FlashcardCard({
       setRemaining(fraction);
       if (fraction <= 0) {
         resolvedRef.current = true;
-        setTimedOut(true);
+        setLocked(true);
         onResultRef.current('timeout');
       }
     }, 50);
     return () => window.clearInterval(timer);
   }, [question.id, totalSeconds]);
 
-  const resolved = selected !== null || timedOut;
+  const resolved = locked;
 
   const choose = (optionIndex: number) => {
     if (resolvedRef.current) return;
@@ -51,6 +51,7 @@ export function FlashcardCard({
       return;
     }
     setSelected(optionIndex);
+    setLocked(true);
     onResultRef.current('wrong');
   };
 
@@ -95,14 +96,7 @@ export function FlashcardCard({
           })}
         </div>
 
-        {resolved ? (
-          <div className="flashcard-feedback bad" role="status">
-            <strong>{timedOut ? "Time's up!" : 'Not quite. Read the tip.'}</strong>
-            <p>{question.explanation}</p>
-          </div>
-        ) : (
-          <p className="flashcard-hint">Pick an answer before the bar runs out.</p>
-        )}
+        {!resolved ? <p className="flashcard-hint">Pick an answer before the bar runs out.</p> : null}
       </div>
     </div>
   );
