@@ -13,6 +13,7 @@ import {
   Settings,
   Sun,
   Timer,
+  Video,
   Zap,
 } from 'lucide-react';
 import { dayKey } from '../lib/date';
@@ -33,6 +34,7 @@ export interface ShellContext {
 const NAV = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/learn', label: 'Learn', icon: BookOpen },
+  { to: '/aoc', label: 'AOC Hub', icon: Video },
   { to: '/flashcards', label: 'Flashcards', icon: Layers },
   { to: '/exam', label: 'Mock Exam', icon: Timer },
   { to: '/guidelines', label: 'Guidelines & Syllabus', icon: BookMarked },
@@ -183,7 +185,9 @@ export function AppShell() {
             <span>
               {item.label === 'Mock Exam'
                 ? 'Exam'
-                : item.label === 'Guidelines & Syllabus'
+                : item.label === 'AOC Hub'
+                  ? 'AOC'
+                  : item.label === 'Guidelines & Syllabus'
                   ? 'Syllabus'
                   : item.label === 'Flashcards'
                     ? 'Cards'

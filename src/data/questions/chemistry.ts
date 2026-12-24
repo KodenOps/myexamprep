@@ -1,5 +1,6 @@
 import type { Question, StaticRow } from './types';
 import { staticBank } from './helpers';
+import { extraChemistryQuestions } from './extra-chemistry';
 
 /*
  * Chemistry bank, aligned with the 2027 UTME syllabus:
@@ -170,4 +171,7 @@ const rows: StaticRow[] = [
   ['Nuclear Chemistry', 'Which isotope is commonly used to date archaeological remains?', 'Carbon-14', 'Uranium-238', 'Cobalt-60', 'Iodine-131', 'Carbon-14 is taken in by living things and decays slowly after death, so it is used for radiocarbon dating.'],
 ];
 
-export const chemistryQuestions: Question[] = staticBank('chemistry', 'chem', rows);
+export const chemistryQuestions: Question[] = [
+  ...staticBank('chemistry', 'chem', rows),
+  ...extraChemistryQuestions,
+];

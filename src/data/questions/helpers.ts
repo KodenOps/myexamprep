@@ -99,8 +99,8 @@ export function uniqueDistractors(correct: string, candidates: (string | number)
   }
   let bump = 1;
   while (result.length < 3) {
-    const text = `${correct}${' '.repeat(bump)}`.trim();
-    if (!result.includes(text)) result.push(text);
+    const text = `${correct} (alt ${bump})`;
+    if (text !== correct && !result.includes(text)) result.push(text);
     bump += 1;
   }
   return result as [string, string, string];

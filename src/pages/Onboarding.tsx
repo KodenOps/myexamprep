@@ -6,15 +6,13 @@ import {
   Check,
   Dices,
   Flame,
-  Library,
   Lock,
   Sparkles,
-  Timer,
   Trophy,
   Zap,
 } from 'lucide-react';
 import { AVATARS, OPTIONAL_SUBJECTS, SUBJECTS, SUBJECT_IDS } from '../data/subjects';
-import { QUESTION_BANK, subjectQuestionCount } from '../data/questions';
+import { subjectQuestionCount } from '../data/questions';
 import { useApp } from '../store/AppStore';
 import type { AvatarId, SubjectId, SubjectSelection } from '../types';
 import { Avatar } from '../components/ui';

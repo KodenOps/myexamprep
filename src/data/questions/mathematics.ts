@@ -1,6 +1,7 @@
 import type { Question, StaticRow } from './types';
 import { makeQuestion } from './helpers';
 import { jambMathematicsRows } from './mathematics-jamb';
+import { extraMathematicsQuestions } from './extra-mathematics';
 
 const rows: StaticRow[] = [
   // Number & Numeration
@@ -103,16 +104,19 @@ const rows: StaticRow[] = [
   ...jambMathematicsRows,
 ];
 
-export const mathematicsQuestions: Question[] = rows.map(([topic, prompt, correct, w1, w2, w3, explanation, image, imageAlt], index) =>
-  makeQuestion(
-    'mathematics',
-    `math-${String(index + 1).padStart(2, '0')}`,
-    topic,
-    prompt,
-    correct,
-    [w1, w2, w3],
-    explanation,
-    image,
-    imageAlt,
+export const mathematicsQuestions: Question[] = [
+  ...rows.map(([topic, prompt, correct, w1, w2, w3, explanation, image, imageAlt], index) =>
+    makeQuestion(
+      'mathematics',
+      `math-${String(index + 1).padStart(2, '0')}`,
+      topic,
+      prompt,
+      correct,
+      [w1, w2, w3],
+      explanation,
+      image,
+      imageAlt,
+    ),
   ),
-);
+  ...extraMathematicsQuestions,
+];

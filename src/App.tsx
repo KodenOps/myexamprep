@@ -5,6 +5,7 @@ import { Exam } from './pages/Exam';
 import { ExamResult } from './pages/ExamResult';
 import { HomePage } from './pages/Home';
 import { Learn } from './pages/Learn';
+import { Aoc } from './pages/Aoc';
 import { ReadRecommended } from './pages/ReadRecommended';
 import { Onboarding } from './pages/Onboarding';
 import { Progress } from './pages/Progress';
@@ -49,6 +50,7 @@ function AppRoutes() {
       <Route element={<AppShell />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/learn" element={<Learn />} />
+        <Route path="/aoc" element={<Aoc />} />
       <Route path="/read-recommended" element={<ReadRecommended />} />
         <Route path="/flashcards" element={<Flashcards />} />
         <Route path="/exam" element={<Exam />} />

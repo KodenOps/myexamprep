@@ -1,6 +1,7 @@
 import type { Question, StaticRow } from './types';
 import type { EnglishPaperComponent } from '../syllabus';
 import { staticBank } from './helpers';
+import { extraEnglishQuestions } from './extra-english';
 
 /*
  * Use of English bank, aligned with the 2027 UTME syllabus:
@@ -850,6 +851,7 @@ export const englishQuestions: Question[] = [
   ...tagQuestions(staticBank('english', 'ant', antonymRows), 'Antonyms'),
   ...tagQuestions(staticBank('english', 'gram', grammarRows), 'Basic grammar'),
   ...taggedOralQuestions,
+  ...extraEnglishQuestions,
 ];
 
 export const ENGLISH_EXAM_POOLS: Record<EnglishPaperComponent, Question[]> = {

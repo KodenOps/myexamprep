@@ -1,5 +1,6 @@
 import type { Question, StaticRow } from './types';
 import { staticBank } from './helpers';
+import { extraBiologyQuestions } from './extra-biology';
 
 /*
  * Biology bank, aligned with the 2027 UTME syllabus:
@@ -401,4 +402,7 @@ const rows: StaticRow[] = [
   ['Evolution & Biotechnology', 'In which food process is yeast used?', 'Baking bread', 'Extracting salt from sea water', 'Making cement', 'Purifying copper', 'Yeast ferments sugar and produces carbon dioxide, which makes bread dough rise.'],
 ];
 
-export const biologyQuestions: Question[] = staticBank('biology', 'bio', rows);
+export const biologyQuestions: Question[] = [
+  ...staticBank('biology', 'bio', rows),
+  ...extraBiologyQuestions,
+];

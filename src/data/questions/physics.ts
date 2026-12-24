@@ -1,5 +1,6 @@
 import type { Question, StaticRow } from './types';
 import { staticBank } from './helpers';
+import { extraPhysicsQuestions } from './extra-physics';
 
 /*
  * Physics bank, aligned with the 2027 UTME syllabus:
@@ -212,4 +213,7 @@ const rows: StaticRow[] = [
   ['Modern Physics & Electronics', 'The uncertainty principle states that it is impossible to determine both the...', 'position and momentum of a particle with unlimited accuracy at the same time', 'mass and charge of an electron at the same time', 'wavelength and frequency of a wave at the same time', 'energy and charge of a photon at the same time', 'Heisenberg showed that the more accurately position is known, the less accurately momentum can be known, and vice versa.'],
 ];
 
-export const physicsQuestions: Question[] = staticBank('physics', 'phy', rows);
+export const physicsQuestions: Question[] = [
+  ...staticBank('physics', 'phy', rows),
+  ...extraPhysicsQuestions,
+];
