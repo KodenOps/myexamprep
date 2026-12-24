@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-
+import '../styles/learn.css';
 const TOTAL_PAGES = 66;
 
 export function ReadRecommended() {
@@ -50,12 +50,14 @@ export function ReadRecommended() {
       className="page read-recommended-page"
       onContextMenu={(event) => event.preventDefault()}
     >
-      <header className="page-header">
+      <header className="page-header text-header">
         <div className="page-header-inner">
           <span className="eyebrow">Recommended text</span>
           <h1>Wounds to Wings</h1>
           <p>Read the recommended English text. 66 pages.</p>
-          <button
+          
+        </div>
+        <button
             type="button"
             className="back-btn"
             onClick={goBack}
@@ -63,7 +65,6 @@ export function ReadRecommended() {
           >
             <X size={16} /> Back
           </button>
-        </div>
       </header>
 
       <main ref={containerRef}>

@@ -690,9 +690,17 @@
   background: none;
   border: none;
   color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: tomato;
+  padding: 10px 10px;
   font-size: 1rem;
+  border-radius: 16px;
+  width: 100px;
+  text-align: center;
   cursor: pointer;
-  padding: 4px 8px;
 }
 
 .read-recommended-page .page-header .back-btn:focus {
@@ -701,7 +709,7 @@
 }
 
 .read-recommended-page .page-header .back-btn:hover {
-  color: var(--purple-dark);
+  color: var(--white);
 }
 
 .read-recommended-page .page-header .eyebrow {
@@ -718,7 +726,17 @@
 .read-recommended-page .read-page-block {
   margin-bottom: 20px;
 }
-
+.read-recommended-page .text-header{
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 28px;
+  border-bottom: 2px solid var(--line);
+  background: var(--paper);
+}
 .read-recommended-page .read-page-image {
   display: block;
   width: 100%;

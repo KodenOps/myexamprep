@@ -234,16 +234,16 @@ export function Onboarding() {
       <div className="onboarding onboarding-welcome">
         <div className="onboarding-top">
           {brand}
-          <span className="onboarding-note">
+          {/* <span className="onboarding-note">
             <Lock size={15} /> Username + 6-digit PIN
-          </span>
+          </span> */}
         </div>
 
         <div className="onboarding-wrap onboarding-hero">
           <div className="hero-copy">
-            <span className="hero-kicker">
+            {/* <span className="hero-kicker">
               <Sparkles size={15} /> JAMB prep, reimagined
-            </span>
+            </span> */}
             <h1 className="hero-title">
               Study for JAMB without the <span className="marker marker-lime">boring</span> parts.
             </h1>
@@ -251,7 +251,7 @@ export function Onboarding() {
               Log what you learn. Take a quick topic check. Sit full 180-question mocks. Keep your streak alive with
               Koko, Numi and the crew.
             </p>
-            <div className="hero-pills">
+            {/* <div className="hero-pills">
               <span className="hero-pill">
                 <Flame size={17} color="#e7641f" /> Daily streaks
               </span>
@@ -261,7 +261,7 @@ export function Onboarding() {
               <span className="hero-pill">
                 <Library size={17} color="#b02c7c" /> Free study guides
               </span>
-            </div>
+            </div> */}
             <div className="hero-cta-row">
               <button
                 type="button"
@@ -285,11 +285,11 @@ export function Onboarding() {
               >
                 Log in
               </button>
-              <span className="hero-cta-note">
+              {/* <span className="hero-cta-note">
                 Username + 6-digit PIN.
                 <br />
                 Your progress works on every device.
-              </span>
+              </span> */}
             </div>
           </div>
 
@@ -314,7 +314,7 @@ export function Onboarding() {
           </div>
         </div>
 
-        <div className="onboarding-stats">
+        {/* <div className="onboarding-stats">
           <span><strong>{QUESTION_BANK.length}</strong> practice questions</span>
           <span className="stat-sep" aria-hidden="true">•</span>
           <span><strong>8</strong> JAMB subjects</span>
@@ -322,7 +322,7 @@ export function Onboarding() {
           <span><strong>8</strong> downloadable guides</span>
           <span className="stat-sep" aria-hidden="true">•</span>
           <span><strong>1</strong> very good parrot</span>
-        </div>
+        </div> */}
       </div>
     );
   }
