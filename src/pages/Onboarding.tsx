@@ -16,6 +16,17 @@ import { subjectQuestionCount } from '../data/questions';
 import { useApp } from '../store/AppStore';
 import type { AvatarId, SubjectId, SubjectSelection } from '../types';
 import { Avatar } from '../components/ui';
+import {
+  btn,
+  card,
+  field,
+  fieldHint,
+  fieldLabel,
+  formError,
+  input,
+  labelRow,
+  textLink,
+} from '../lib/ui';
 
 const NAME_RE = /^[A-Za-z0-9_]{3,18}$/;
 const PIN_RE = /^[0-9]{6}$/;
@@ -27,6 +38,20 @@ function randomUsername(): string {
   const end = NAME_END[Math.floor(Math.random() * NAME_END.length)];
   return `${start}_${end}${Math.floor(Math.random() * 90 + 10)}`.slice(0, 18);
 }
+
+const onboardingScreen =
+  'min-h-screen bg-canvas px-4 pt-5 pb-10 bg-[radial-gradient(rgba(26,31,43,0.07)_1.2px,transparent_1.3px)] [background-size:24px_24px]';
+
+const avatarOptionBase =
+  'relative flex flex-col items-center gap-1.5 rounded-[18px] border-2 px-1.5 pt-2.5 pb-2 font-display text-[0.86rem] font-semibold text-ink transition-[transform,border-color,box-shadow,background-color] duration-150';
+const avatarIdle = `${avatarOptionBase} border-border-soft bg-surface-soft hover:-translate-y-0.5 hover:border-ink`;
+const avatarActive = `${avatarOptionBase} border-ink bg-primary-soft shadow-hard-sm`;
+
+const pickBase =
+  'relative flex w-full min-w-0 items-center gap-2.5 rounded-[18px] border-2 px-2.5 py-2.5 text-left text-ink transition-[transform,border-color,box-shadow,background-color] duration-150';
+const pickIdle = `${pickBase} border-border-soft bg-surface-soft hover:-translate-y-0.5 hover:border-ink`;
+const pickActive = `${pickBase} border-ink bg-primary-soft shadow-hard-sm`;
+const pickLocked = `${pickBase} cursor-default border-ink bg-lime-soft`;
 
 export function Onboarding() {
   const { signUp, logIn } = useApp();
@@ -125,40 +150,54 @@ export function Onboarding() {
   };
 
   const brand = (
-    <div className="brand onboarding-brand">
-      <img src="/favicon.svg" alt="" className="brand-logo" width={42} height={42} />
-      <span className="brand-text">
-        <span className="brand-name">MyExamPrep</span>
-        <span className="brand-tag">JAMB prep, but fun.</span>
+    <div className="flex items-center gap-2.5 px-1.5 py-0.5">
+      <img
+        src="/favicon.svg"
+        alt=""
+        className="size-[42px] shrink-0 rounded-[13px] border-2 border-ink shadow-hard-sm"
+        width={42}
+        height={42}
+      />
+      <span className="flex flex-col">
+        <span className="font-display text-[1.32rem] font-bold leading-[1.05] tracking-[-0.02em] text-ink">MyExamPrep</span>
+        <span className="mt-0.5 text-[0.72rem] font-extrabold text-ink-soft">JAMB prep, but fun.</span>
       </span>
     </div>
   );
 
   if (mode === 'login') {
     return (
-      <div className="onboarding onboarding-flow">
-        <div className="onboarding-top">
+      <div className={onboardingScreen}>
+        <div className="mx-auto flex w-full max-w-[860px] flex-wrap items-center justify-between gap-2">
           {brand}
-          <span className="onboarding-note">Welcome back</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-3 py-1.5 text-xs font-extrabold text-ink">
+            Welcome back
+          </span>
         </div>
 
-        <div className="onboarding-card onboarding-auth-card">
-          <div className="step-heading">
-            <h1>Log in to your prep pad</h1>
-            <p>Use your username and 6-digit PIN. Your progress follows you to any device.</p>
+        <div className={`${card} mx-auto mt-5 w-full max-w-[560px] p-5 sm:p-7`}>
+          <div>
+            <h1 className="font-display text-[clamp(1.8rem,4vw,2.4rem)] font-bold leading-[1.05] text-ink">
+              Log in to your prep pad
+            </h1>
+            <p className="mt-2 text-base font-medium leading-normal text-ink-soft">
+              Use your username and 6-digit PIN. Your progress follows you to any device.
+            </p>
           </div>
 
-          <form onSubmit={submitLogin} className="step-body">
-            <div className="auth-fields">
-              <div className="field">
-                <label htmlFor="login-username" className="field-label">
+          <form onSubmit={submitLogin} className="mt-5 flex flex-col gap-4">
+            <div className="flex flex-col gap-3.5">
+              <div className={field}>
+                <label htmlFor="login-username" className={fieldLabel}>
                   Your username
                 </label>
-                <div className="input-wrap">
-                  <span className="input-prefix">@</span>
+                <div className="relative flex items-center">
+                  <span className="pointer-events-none absolute left-3.5 font-display text-[1.05rem] font-semibold text-ink-faint">
+                    @
+                  </span>
                   <input
                     id="login-username"
-                    className="input input-with-prefix"
+                    className={`${input} pl-[34px]`}
                     placeholder="e.g. star_scholar"
                     value={username}
                     onChange={(event) => {
@@ -174,13 +213,13 @@ export function Onboarding() {
                 </div>
               </div>
 
-              <div className="field">
-                <label htmlFor="login-pin" className="field-label">
+              <div className={field}>
+                <label htmlFor="login-pin" className={fieldLabel}>
                   Your 6-digit PIN
                 </label>
                 <input
                   id="login-pin"
-                  className="input pin-input"
+                  className={`${input} tracking-[0.4em]`}
                   type="password"
                   placeholder="••••••"
                   value={pin}
@@ -197,15 +236,15 @@ export function Onboarding() {
             </div>
 
             {error ? (
-              <p className="form-error" role="alert">
+              <p className={formError} role="alert">
                 {error}
               </p>
             ) : null}
 
-            <div className="onboarding-actions">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <button
                 type="button"
-                className="btn btn-paper"
+                className={btn('paper')}
                 onClick={() => {
                   setMode('welcome');
                   setPin('');
@@ -215,55 +254,44 @@ export function Onboarding() {
               >
                 <ArrowLeft size={18} /> Back
               </button>
-              <button type="submit" className="btn btn-primary" disabled={saving}>
+              <button type="submit" className={btn('primary')} disabled={saving}>
                 {saving ? 'Logging in…' : <>Log in <ArrowRight size={18} /></>}
               </button>
             </div>
           </form>
         </div>
 
-        <p className="onboarding-foot">Forgot your PIN? Use a new username to start again.</p>
+        <p className="mx-auto mt-5 max-w-[560px] text-center text-sm font-bold text-ink-soft">
+          Forgot your PIN? Use a new username to start again.
+        </p>
       </div>
     );
   }
 
   if (mode === 'welcome') {
     return (
-      <div className="onboarding onboarding-welcome">
-        <div className="onboarding-top">
+      <div className={onboardingScreen}>
+        <div className="mx-auto flex w-full max-w-[1040px] flex-wrap items-center justify-between gap-2">
           {brand}
-          {/* <span className="onboarding-note">
-            <Lock size={15} /> Username + 6-digit PIN
-          </span> */}
         </div>
 
-        <div className="onboarding-wrap onboarding-hero">
-          <div className="hero-copy">
-            {/* <span className="hero-kicker">
-              <Sparkles size={15} /> JAMB prep, reimagined
-            </span> */}
-            <h1 className="hero-title">
-              Study for JAMB without the <span className="marker marker-lime">boring</span> parts.
+        <div className="mx-auto mt-8 grid w-full max-w-[1040px] items-center gap-8 lg:grid-cols-[1.05fr_1fr]">
+          <div>
+            <h1 className="font-display text-[clamp(2.2rem,5vw,3.8rem)] font-bold leading-[1.03] tracking-[-0.03em] text-ink">
+              Study for JAMB without the{' '}
+              <span className="inline-block -rotate-1 rounded-xl border-2 border-ink bg-lime px-2 pb-1 text-on-accent">
+                boring
+              </span>{' '}
+              parts.
             </h1>
-            <p className="hero-lead">
+            <p className="mt-4 max-w-[560px] text-[1.08rem] font-medium leading-normal text-ink-soft">
               Log what you learn. Take a quick topic check. Sit full 180-question mocks. Keep your streak alive with
               Koko, Numi and the crew.
             </p>
-            {/* <div className="hero-pills">
-              <span className="hero-pill">
-                <Flame size={17} color="#e7641f" /> Daily streaks
-              </span>
-              <span className="hero-pill">
-                <Timer size={17} color="#6c4cf1" /> 180-question mocks
-              </span>
-              <span className="hero-pill">
-                <Library size={17} color="#b02c7c" /> Free study guides
-              </span>
-            </div> */}
-            <div className="hero-cta-row">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                className="btn btn-primary btn-lg"
+                className={btn('primary', 'lg')}
                 onClick={() => {
                   setMode('signup');
                   setStep(1);
@@ -274,7 +302,7 @@ export function Onboarding() {
               </button>
               <button
                 type="button"
-                className="btn btn-paper btn-lg"
+                className={btn('paper', 'lg')}
                 onClick={() => {
                   setMode('login');
                   setPin('');
@@ -283,81 +311,75 @@ export function Onboarding() {
               >
                 Log in
               </button>
-              {/* <span className="hero-cta-note">
-                Username + 6-digit PIN.
-                <br />
-                Your progress works on every device.
-              </span> */}
             </div>
           </div>
 
-          <div className="hero-art">
-            <span className="blob blob-one" aria-hidden="true" />
-            <span className="blob blob-two" aria-hidden="true" />
-            <div className="hero-art-card">
+          <div className="relative mx-auto w-full max-w-[460px] py-4">
+            <span className="pointer-events-none absolute -top-6 -left-8 size-44 rounded-full border-[14px] border-primary/20" aria-hidden="true" />
+            <span className="pointer-events-none absolute -right-4 -bottom-4 size-36 rounded-full border-[14px] border-orange/30" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-[32px] border-2 border-ink bg-gradient-to-b from-purple-soft to-orange-soft p-3 shadow-hard-lg">
               <img
                 src="/mascots/hero-squad.webp"
                 alt="Koko the parrot, Numi the robot and Newton the fox jumping together"
+                className="w-full rounded-3xl object-cover"
               />
             </div>
-            <span className="float-badge fb-one">
+            <span className="absolute -top-2 right-2 inline-flex -rotate-2 items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-3 py-1.5 text-xs font-extrabold text-ink shadow-hard-sm">
               <Flame size={16} fill="#ff8a4c" /> Streak: 12 days
             </span>
-            <span className="float-badge fb-two">
+            <span className="absolute top-1/2 -left-1 inline-flex rotate-2 items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-3 py-1.5 text-xs font-extrabold text-ink shadow-hard-sm">
               <Zap size={16} fill="#ffd34e" /> Daily Spark · 10 Qs
             </span>
-            <span className="float-badge fb-three">
-              <Trophy size={16} color="#b4441b" /> 180-question mocks
+            <span className="absolute -bottom-1 left-6 inline-flex -rotate-1 items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-3 py-1.5 text-xs font-extrabold text-ink shadow-hard-sm">
+              <Trophy size={16} /> 180-question mocks
             </span>
           </div>
         </div>
-
-        {/* <div className="onboarding-stats">
-          <span><strong>{QUESTION_BANK.length}</strong> practice questions</span>
-          <span className="stat-sep" aria-hidden="true">•</span>
-          <span><strong>8</strong> JAMB subjects</span>
-          <span className="stat-sep" aria-hidden="true">•</span>
-          <span><strong>8</strong> downloadable guides</span>
-          <span className="stat-sep" aria-hidden="true">•</span>
-          <span><strong>1</strong> very good parrot</span>
-        </div> */}
       </div>
     );
   }
 
   return (
-    <div className="onboarding onboarding-flow">
-      <div className="onboarding-top">
+    <div className={onboardingScreen}>
+      <div className="mx-auto flex w-full max-w-[920px] flex-wrap items-center justify-between gap-2">
         {brand}
-        <span className="onboarding-note">Step {step} of 2</span>
+        <span className="inline-flex items-center rounded-full border-2 border-ink bg-paper px-3 py-1.5 text-xs font-extrabold text-ink">
+          Step {step} of 2
+        </span>
       </div>
 
-      <div className="onboarding-card">
-        <div className="steps-top">
-          <div className="step-dots" aria-hidden="true">
-            <span className={`step-dot ${step >= 1 ? 'active' : ''}`} />
-            <span className={`step-dot ${step >= 2 ? 'active' : ''}`} />
+      <div className={`${card} mx-auto mt-5 w-full max-w-[920px] p-5 sm:p-7`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className={`h-2.5 w-9 rounded-full border-2 border-ink ${step >= 1 ? 'bg-primary' : 'bg-surface-muted'}`} />
+            <span className={`h-2.5 w-9 rounded-full border-2 border-ink ${step >= 2 ? 'bg-primary' : 'bg-surface-muted'}`} />
           </div>
-          <span className="step-caption">{step === 1 ? 'Make it yours' : 'Build your exam combo'}</span>
+          <span className="text-xs font-extrabold uppercase tracking-wide text-ink-soft">
+            {step === 1 ? 'Make it yours' : 'Build your exam combo'}
+          </span>
         </div>
 
         {step === 1 ? (
-          <form onSubmit={goToAvatar} className="step-body">
-            <div className="step-heading">
-              <h1>Create your login</h1>
-              <p>Pick a username, a 6-digit PIN and a study buddy. No email. No password.</p>
+          <form onSubmit={goToAvatar} className="mt-5 flex flex-col gap-4">
+            <div>
+              <h1 className="font-display text-[clamp(1.8rem,4vw,2.4rem)] font-bold leading-[1.05] text-ink">
+                Create your login
+              </h1>
+              <p className="mt-2 text-base font-medium leading-normal text-ink-soft">
+                Pick a username, a 6-digit PIN and a study buddy. No email. No password.
+              </p>
             </div>
 
-            <div className="name-layout">
-              <div className="name-col">
-                <div className="field">
-                  <div className="label-row">
-                    <label htmlFor="onboarding-username" className="field-label">
+            <div className="grid gap-5 lg:grid-cols-2">
+              <div className="flex flex-col gap-4">
+                <div className={field}>
+                  <div className={labelRow}>
+                    <label htmlFor="onboarding-username" className={fieldLabel}>
                       Your username
                     </label>
                     <button
                       type="button"
-                      className="text-link as-button"
+                      className={`${textLink} border-0 bg-transparent p-0`}
                       onClick={() => {
                         setUsername(randomUsername());
                         resetError();
@@ -366,11 +388,13 @@ export function Onboarding() {
                       <Dices size={15} /> Surprise me
                     </button>
                   </div>
-                  <div className="input-wrap">
-                    <span className="input-prefix">@</span>
+                  <div className="relative flex items-center">
+                    <span className="pointer-events-none absolute left-3.5 font-display text-[1.05rem] font-semibold text-ink-faint">
+                      @
+                    </span>
                     <input
                       id="onboarding-username"
-                      className="input input-with-prefix"
+                      className={`${input} pl-[34px]`}
                       placeholder="e.g. star_scholar"
                       value={username}
                       onChange={(event) => {
@@ -384,19 +408,19 @@ export function Onboarding() {
                       autoFocus
                     />
                   </div>
-                  <div className="label-row">
-                    <span className="field-hint">3–18 letters, numbers or underscores.</span>
-                    <span className="field-hint">{username.length}/18</span>
+                  <div className={labelRow}>
+                    <span className={fieldHint}>3–18 letters, numbers or underscores.</span>
+                    <span className={fieldHint}>{username.length}/18</span>
                   </div>
                 </div>
 
-                <div className="field">
-                  <label htmlFor="onboarding-pin" className="field-label">
+                <div className={field}>
+                  <label htmlFor="onboarding-pin" className={fieldLabel}>
                     Your 6-digit PIN
                   </label>
                   <input
                     id="onboarding-pin"
-                    className="input pin-input"
+                    className={`${input} tracking-[0.4em]`}
                     type="password"
                     placeholder="••••••"
                     value={pin}
@@ -409,16 +433,16 @@ export function Onboarding() {
                     maxLength={6}
                     autoComplete="off"
                   />
-                  <span className="field-hint">You will use it to log in on any device. Keep it secret.</span>
+                  <span className={fieldHint}>You will use it to log in on any device. Keep it secret.</span>
                 </div>
 
-                <div className="field">
-                  <label htmlFor="onboarding-pin-confirm" className="field-label">
+                <div className={field}>
+                  <label htmlFor="onboarding-pin-confirm" className={fieldLabel}>
                     Confirm PIN
                   </label>
                   <input
                     id="onboarding-pin-confirm"
-                    className="input pin-input"
+                    className={`${input} tracking-[0.4em]`}
                     type="password"
                     placeholder="••••••"
                     value={confirmPin}
@@ -433,45 +457,52 @@ export function Onboarding() {
                   />
                 </div>
 
-                <div className="buddy-tip">
+                <div className="flex items-center gap-3 rounded-2xl border-2 border-line bg-surface-soft p-3">
                   <Avatar id={avatar} size={58} />
                   <div>
-                    <strong>{AVATARS.find((item) => item.id === avatar)?.name} will be your avatar</strong>
-                    <p>{AVATARS.find((item) => item.id === avatar)?.personality}</p>
+                    <strong className="font-display text-base font-semibold text-ink">
+                      {AVATARS.find((item) => item.id === avatar)?.name} will be your avatar
+                    </strong>
+                    <p className="mt-0.5 text-sm font-semibold leading-snug text-ink-soft">
+                      {AVATARS.find((item) => item.id === avatar)?.personality}
+                    </p>
                   </div>
                 </div>
               </div>
 
-              <div className="field">
-                <span className="field-label">Choose your study buddy</span>
-                <div className="avatar-grid" role="group" aria-label="Choose avatar">
-                  {AVATARS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`avatar-option ${avatar === item.id ? 'selected' : ''}`}
-                      onClick={() => setAvatar(item.id)}
-                      aria-pressed={avatar === item.id}
-                    >
-                      <Avatar id={item.id} size={62} />
-                      <span>{item.name}</span>
-                      {avatar === item.id ? (
-                        <span className="selected-check">
-                          <Check size={13} strokeWidth={3} />
-                        </span>
-                      ) : null}
-                    </button>
-                  ))}
+              <div className={field}>
+                <span className={fieldLabel}>Choose your study buddy</span>
+                <div className="grid grid-cols-4 gap-2.5" role="group" aria-label="Choose avatar">
+                  {AVATARS.map((item) => {
+                    const selected = avatar === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={selected ? avatarActive : avatarIdle}
+                        onClick={() => setAvatar(item.id)}
+                        aria-pressed={selected}
+                      >
+                        <Avatar id={item.id} size={62} />
+                        <span>{item.name}</span>
+                        {selected ? (
+                          <span className="absolute top-1 right-1 inline-flex size-6 items-center justify-center rounded-full border-2 border-ink bg-primary text-on-primary">
+                            <Check size={13} strokeWidth={3} />
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
 
-            {error ? <p className="form-error" role="alert">{error}</p> : null}
+            {error ? <p className={formError} role="alert">{error}</p> : null}
 
-            <div className="onboarding-actions">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <button
                 type="button"
-                className="btn btn-paper"
+                className={btn('paper')}
                 onClick={() => {
                   setStep(0);
                   setMode('welcome');
@@ -480,28 +511,34 @@ export function Onboarding() {
               >
                 <ArrowLeft size={18} /> Back
               </button>
-              <button type="submit" className="btn btn-primary">
+              <button type="submit" className={btn('primary')}>
                 Choose subjects <ArrowRight size={18} />
               </button>
             </div>
           </form>
         ) : (
-          <div className="step-body">
-            <div className="step-heading">
-              <h1>Pick your 3 subjects</h1>
-              <p>English is compulsory for every JAMB candidate, so it is already on your list. Choose 3 more.</p>
+          <div className="mt-5 flex flex-col gap-4">
+            <div>
+              <h1 className="font-display text-[clamp(1.8rem,4vw,2.4rem)] font-bold leading-[1.05] text-ink">
+                Pick your 3 subjects
+              </h1>
+              <p className="mt-2 text-base font-medium leading-normal text-ink-soft">
+                English is compulsory for every JAMB candidate, so it is already on your list. Choose 3 more.
+              </p>
             </div>
 
-            <div className="subject-pick-grid onboarding-subjects">
-              <div className="subject-pick locked">
-                <Avatar id={SUBJECTS.english.mascot} size={56} />
-                <div className="subject-pick-text">
-                  <h4>
+            <div className="grid gap-2.5 md:grid-cols-2">
+              <div className={pickLocked}>
+                <Avatar id={SUBJECTS.english.mascot} size={52} />
+                <div className="min-w-0 flex-1">
+                  <h4 className="flex items-center gap-1.5 font-display text-[1.02rem] font-semibold leading-tight text-ink">
                     Use of English <Lock size={13} />
                   </h4>
-                  <p>Compulsory. Koko has your back. · {subjectQuestionCount('english')} questions</p>
+                  <p className="mt-1 text-[0.78rem] font-semibold leading-snug text-ink-soft">
+                    Compulsory. Koko has your back. · {subjectQuestionCount('english')} questions
+                  </p>
                 </div>
-                <span className="pick-check">
+                <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime text-on-accent">
                   <Check size={15} strokeWidth={3} />
                 </span>
               </div>
@@ -513,18 +550,19 @@ export function Onboarding() {
                   <button
                     key={id}
                     type="button"
-                    className={`subject-pick ${selected ? 'selected' : ''}`}
-                    style={selected ? { background: meta.soft } : undefined}
+                    className={selected ? pickActive : pickIdle}
                     onClick={() => toggleSubject(id)}
                     aria-pressed={selected}
                   >
-                    <Avatar id={meta.mascot} size={56} />
-                    <div className="subject-pick-text">
-                      <h4>{meta.name}</h4>
-                      <p>{meta.mascotName}: {meta.tagline} · {subjectQuestionCount(id)} questions</p>
+                    <Avatar id={meta.mascot} size={52} />
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-display text-[1.02rem] font-semibold leading-tight text-ink">{meta.name}</h4>
+                      <p className="mt-1 text-[0.78rem] font-semibold leading-snug text-ink-soft">
+                        {meta.mascotName}: {meta.tagline} · {subjectQuestionCount(id)} questions
+                      </p>
                     </div>
                     {selected ? (
-                      <span className="pick-check">
+                      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime text-on-accent">
                         <Check size={15} strokeWidth={3} />
                       </span>
                     ) : null}
@@ -533,26 +571,31 @@ export function Onboarding() {
               })}
             </div>
 
-            <div className="pick-summary">
-              <div className="pick-pips" aria-hidden="true">
-                <span className="pick-pip filled" />
+            <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border-2 border-line bg-surface-soft p-3">
+              <div className="flex gap-1" aria-hidden="true">
+                <span className="size-3 rounded-full border-[1.5px] border-ink bg-lime" />
                 {[0, 1, 2].map((index) => (
-                  <span key={index} className={`pick-pip ${picked.length > index ? 'filled' : ''}`} />
+                  <span
+                    key={index}
+                    className={`size-3 rounded-full border-[1.5px] border-ink ${
+                      picked.length > index ? 'bg-lime' : 'bg-surface-muted'
+                    }`}
+                  />
                 ))}
               </div>
-              <span>
+              <span className="text-sm font-bold text-ink-soft">
                 {picked.length === 3
                   ? 'Your 4 subjects are set. You can change them later.'
                   : `${3 - picked.length} more subject${3 - picked.length === 1 ? '' : 's'} to pick.`}
               </span>
             </div>
 
-            {error ? <p className="form-error" role="alert">{error}</p> : null}
+            {error ? <p className={formError} role="alert">{error}</p> : null}
 
-            <div className="onboarding-actions">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <button
                 type="button"
-                className="btn btn-paper"
+                className={btn('paper')}
                 onClick={() => {
                   setStep(1);
                   resetError();
@@ -560,7 +603,12 @@ export function Onboarding() {
               >
                 <ArrowLeft size={18} /> Back
               </button>
-              <button type="button" className="btn btn-primary btn-lg" onClick={() => void finish()} disabled={picked.length !== 3 || saving}>
+              <button
+                type="button"
+                className={btn('primary', 'lg')}
+                onClick={() => void finish()}
+                disabled={picked.length !== 3 || saving}
+              >
                 {saving ? 'Creating account…' : <>Enter my prep pad <Sparkles size={19} /></>}
               </button>
             </div>
@@ -568,7 +616,7 @@ export function Onboarding() {
         )}
       </div>
 
-      <p className="onboarding-foot">
+      <p className="mx-auto mt-5 max-w-[560px] text-center text-sm font-bold text-ink-soft">
         {SUBJECT_IDS.length} subjects · {picked.length + 1} selected · progress saved to your account
       </p>
     </div>

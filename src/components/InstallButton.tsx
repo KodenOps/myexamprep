@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Download, Share } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import { Modal, ModalHead } from './ui';
+import { btn, footHint, iconBtn, modalBody, modalFoot } from '../lib/ui';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -86,31 +87,33 @@ function InstallHelp({ open, onClose, isIOS }: { open: boolean; onClose: () => v
         subtitle="Keep the app one tap away on your device."
         onClose={onClose}
         leading={
-          <span className="install-badge">
+          <span className="inline-flex size-11 items-center justify-center rounded-2xl border-2 border-ink bg-lime text-on-accent shadow-hard-sm">
             <Download size={20} />
           </span>
         }
       />
-      <div className="modal-body install-prompt-body">
+      <div className={`${modalBody} text-[0.94rem] font-semibold leading-normal text-ink-soft`}>
         {isIOS ? (
-          <div className="install-steps">
-            <span className="install-step-icon">
+          <div className="flex items-start gap-2.5 rounded-2xl border-2 border-dashed border-line bg-surface-soft p-3">
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-paper text-link">
               <Share size={20} />
             </span>
             <p>
-              On iPhone or iPad, tap the <strong>Share</strong> button, then choose <strong>Add to Home Screen</strong>.
+              On iPhone or iPad, tap the <strong className="font-extrabold text-ink">Share</strong> button, then choose{' '}
+              <strong className="font-extrabold text-ink">Add to Home Screen</strong>.
             </p>
           </div>
         ) : (
           <p>
-            Open your browser menu and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>. On a
-            computer, look for the install icon in the address bar.
+            Open your browser menu and choose <strong className="font-extrabold text-ink">Install app</strong> or{' '}
+            <strong className="font-extrabold text-ink">Add to Home Screen</strong>. On a computer, look for the install
+            icon in the address bar.
           </p>
         )}
       </div>
-      <div className="modal-foot">
-        <span className="foot-hint">Opens from your home screen.</span>
-        <button type="button" className="btn btn-primary" onClick={onClose}>
+      <div className={modalFoot}>
+        <span className={footHint}>Opens from your home screen.</span>
+        <button type="button" className={btn('primary')} onClick={onClose}>
           Got it
         </button>
       </div>
@@ -137,7 +140,7 @@ export function InstallButton({ full = false, compact = false }: { full?: boolea
       <>
         <button
           type="button"
-          className="icon-btn install-icon-btn"
+          className={`${iconBtn} size-[38px] rounded-xl shadow-[0_2px_0_var(--c-shadow)]`}
           onClick={() => void handleClick()}
           aria-label="Install app"
           title="Install app"
@@ -153,7 +156,7 @@ export function InstallButton({ full = false, compact = false }: { full?: boolea
     <>
       <button
         type="button"
-        className={`btn btn-paper btn-sm install-btn ${full ? 'btn-block' : ''}`}
+        className={btn('paper', 'sm', full)}
         onClick={() => void handleClick()}
       >
         <Download size={16} />
@@ -173,7 +176,7 @@ export function InstallPrompt() {
   useEffect(() => {
     if (installed || dismissed || (!canInstall && !isIOS) || typeof window === 'undefined') return;
     const timer = window.setTimeout(() => {
-      if (document.querySelector('.modal-backdrop')) return;
+      if (document.querySelector('[data-modal-backdrop]')) return;
       setOpen(true);
     }, 7000);
     return () => window.clearTimeout(timer);
@@ -198,39 +201,39 @@ export function InstallPrompt() {
         subtitle="Add it to your device for quick access."
         onClose={dismiss}
         leading={
-          <span className="install-badge">
+          <span className="inline-flex size-11 items-center justify-center rounded-2xl border-2 border-ink bg-lime text-on-accent shadow-hard-sm">
             <Download size={20} />
           </span>
         }
       />
-      <div className="modal-body install-prompt-body">
-        <p>
-          Install the app to open it from your home screen and keep it one tap away.
-        </p>
+      <div className={`${modalBody} text-[0.94rem] font-semibold leading-normal text-ink-soft`}>
+        <p>Install the app to open it from your home screen and keep it one tap away.</p>
         {isIOS && !canInstall ? (
-          <div className="install-steps">
-            <span className="install-step-icon">
+          <div className="flex items-start gap-2.5 rounded-2xl border-2 border-dashed border-line bg-surface-soft p-3">
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-paper text-link">
               <Share size={20} />
             </span>
             <p>
-              Tap the <strong>Share</strong> button, then choose <strong>Add to Home Screen</strong>.
+              Tap the <strong className="font-extrabold text-ink">Share</strong> button, then choose{' '}
+              <strong className="font-extrabold text-ink">Add to Home Screen</strong>.
             </p>
           </div>
         ) : null}
         {!canInstall && !isIOS ? (
           <p>
-            Open your browser menu and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>.
+            Open your browser menu and choose <strong className="font-extrabold text-ink">Install app</strong> or{' '}
+            <strong className="font-extrabold text-ink">Add to Home Screen</strong>.
           </p>
         ) : null}
       </div>
-      <div className="modal-foot">
-        <span className="foot-hint">Opens from your home screen.</span>
+      <div className={modalFoot}>
+        <span className={footHint}>Opens from your home screen.</span>
         {canInstall ? (
-          <button type="button" className="btn btn-primary" onClick={() => void install()}>
+          <button type="button" className={btn('primary')} onClick={() => void install()}>
             <Download size={16} /> Install app
           </button>
         ) : null}
-        <button type="button" className="btn btn-paper" onClick={dismiss}>
+        <button type="button" className={btn('paper')} onClick={dismiss}>
           {canInstall ? 'Not now' : 'Got it'}
         </button>
       </div>

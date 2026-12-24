@@ -14,6 +14,8 @@ export type Theme = 'light' | 'dark';
 
 export type SubjectSelection = [SubjectId, SubjectId, SubjectId, SubjectId];
 
+export type ExamMode = 'full' | 'single';
+
 export interface Profile {
   username: string;
   avatar: AvatarId;
@@ -62,7 +64,8 @@ export interface SubjectScore {
 export interface ExamAttempt {
   id: string;
   date: string;
-  subjects: SubjectSelection;
+  mode: ExamMode;
+  subjects: SubjectId[];
   answers: AnswerRecord[];
   rawScore: number;
   total: number;

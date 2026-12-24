@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   ChevronLeft,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { AOC_PLAYLIST_URL, AOC_SUBJECTS, AOC_TOTAL_VIDEOS } from '../data/aoc';
 import type { AocSubjectId } from '../data/aoc';
+import { btn, card, page, topicChip } from '../lib/ui';
 
 const STORAGE_KEY = 'myexamprep.aoc.watched.v1';
 
@@ -62,57 +63,75 @@ export function Aoc() {
     setWatched((previous) => ({ ...previous, [watchedKey]: !previous[watchedKey] }));
   }
 
-  const tabStyle = (color: string, deep: string) =>
-    ({ '--aoc-color': color, '--aoc-deep': deep }) as CSSProperties;
-
   return (
-    <div className="aoc-page" style={tabStyle(subject.color, subject.deep)}>
-      <header className="aoc-hero">
-        <div className="aoc-hero-copy">
-          <span className="aoc-eyebrow">
-            <PlayCircle size={16} /> AOC Hub
-          </span>
-          <h1>Areas of Concentration</h1>
-          <p>
-            Watch the best AOC videos for each subject, arranged like a course playlist. Get the
-            key topics, quick explanations, study tips and expected questions before you practice.
-          </p>
-          <div className="aoc-hero-actions">
-            <a className="aoc-link-btn" href={AOC_PLAYLIST_URL} target="_blank" rel="noreferrer">
-              Open full YouTube playlist <ExternalLink size={15} />
-            </a>
-            <span className="aoc-hero-stat">
-              {AOC_SUBJECTS.length} playlists · {AOC_TOTAL_VIDEOS} videos
+    <div className={page}>
+      <header className="relative overflow-hidden rounded-[26px] border-2 border-ink bg-primary p-5 text-on-primary shadow-hard-lg sm:p-7">
+        <span className="pointer-events-none absolute -top-16 -right-12 size-52 rounded-full border-[18px] border-on-primary/20" aria-hidden="true" />
+        <div className="relative flex flex-wrap items-center justify-between gap-6">
+          <div className="min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.13em] text-on-primary">
+              <PlayCircle size={16} /> AOC Hub
             </span>
+            <h1 className="mt-2 font-display text-[clamp(2rem,4.2vw,3.2rem)] font-bold leading-[1.04] tracking-[-0.03em] text-on-primary">
+              Areas of Concentration
+            </h1>
+            <p className="mt-2.5 max-w-[640px] text-[1.02rem] font-semibold leading-normal text-on-primary">
+              Watch the best AOC videos for each subject, arranged like a course playlist. Get the key topics, quick
+              explanations, study tips and expected questions before you practice.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <a
+                className="inline-flex items-center gap-2 rounded-2xl border-2 border-ink bg-lime px-4 py-2.5 font-display text-sm font-semibold text-on-accent shadow-[0_3px_0_var(--c-shadow)] transition-transform hover:-translate-y-0.5"
+                href={AOC_PLAYLIST_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open full YouTube playlist <ExternalLink size={15} />
+              </a>
+              <span className="inline-flex items-center rounded-full border-2 border-on-primary/50 bg-primary-hover px-3 py-1.5 text-xs font-extrabold text-on-primary">
+                {AOC_SUBJECTS.length} playlists · {AOC_TOTAL_VIDEOS} videos
+              </span>
+            </div>
           </div>
-        </div>
-        <div className="aoc-hero-card" aria-label="Your AOC progress">
-          <strong>{totalWatched}</strong>
-          <span>videos marked as watched</span>
-          <div className="aoc-hero-bar" aria-hidden="true">
-            <span style={{ width: `${Math.min(100, Math.round((totalWatched / AOC_TOTAL_VIDEOS) * 100))}%` }} />
+          <div className="w-full max-w-[230px] rounded-3xl border-2 border-ink bg-paper p-4 text-ink shadow-hard">
+            <strong className="block font-display text-4xl font-bold leading-none text-ink">{totalWatched}</strong>
+            <span className="mt-1 block text-sm font-extrabold text-ink">videos marked as watched</span>
+            <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full border-2 border-ink bg-surface-muted" aria-hidden="true">
+              <span
+                className="block h-full rounded-full bg-primary"
+                style={{ width: `${Math.min(100, Math.round((totalWatched / AOC_TOTAL_VIDEOS) * 100))}%` }}
+              />
+            </div>
+            <small className="mt-2 block text-xs font-bold text-ink-soft">Progress is saved on this device.</small>
           </div>
-          <small>Progress is saved on this device.</small>
         </div>
       </header>
 
-      <div className="aoc-subject-tabs" role="tablist" aria-label="AOC subject playlists">
+      <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="AOC subject playlists">
         {AOC_SUBJECTS.map((item) => {
           const count = item.videos.filter((entry) => watched[`${item.id}:${entry.id}`]).length;
+          const active = item.id === subject.id;
           return (
             <button
               key={item.id}
               type="button"
               role="tab"
-              aria-selected={item.id === subject.id}
-              className={`aoc-subject-tab ${item.id === subject.id ? 'is-active' : ''}`}
-              style={tabStyle(item.color, item.deep)}
+              aria-selected={active}
+              className={`inline-flex items-center gap-2.5 rounded-2xl border-2 px-3 py-2 text-left transition-[transform,box-shadow] duration-150 ${
+                active
+                  ? 'border-ink bg-primary-soft shadow-hard-sm'
+                  : 'border-ink bg-paper hover:-translate-y-0.5 hover:bg-surface-muted'
+              }`}
               onClick={() => selectSubject(item.id)}
             >
-              <span className="aoc-tab-dot" aria-hidden="true" />
-              <span className="aoc-tab-text">
-                <strong>{item.name}</strong>
-                <small>
+              <span
+                className="size-3 shrink-0 rounded-full border-2 border-ink"
+                style={{ background: item.color }}
+                aria-hidden="true"
+              />
+              <span className="flex flex-col">
+                <strong className="font-display text-sm font-semibold leading-tight text-ink">{item.name}</strong>
+                <small className="text-[0.7rem] font-bold text-ink-soft">
                   {item.videos.length} videos · {count} watched
                 </small>
               </span>
@@ -121,23 +140,26 @@ export function Aoc() {
         })}
       </div>
 
-      <div className="aoc-layout">
-        <aside className="aoc-playlist" aria-label={`${subject.name} playlist`}>
-          <div className="aoc-playlist-head">
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[330px_minmax(0,1fr)]">
+        <aside className={`${card} p-4 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto`} aria-label={`${subject.name} playlist`}>
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="aoc-kicker">Course playlist</span>
-              <h2>{subject.name}</h2>
+              <span className="text-[0.7rem] font-black uppercase tracking-[0.1em] text-ink-soft">Course playlist</span>
+              <h2 className="font-display text-xl font-semibold leading-tight text-ink">{subject.name}</h2>
             </div>
-            <span className="aoc-playlist-count">
+            <span className="rounded-full border-2 border-ink bg-surface-muted px-2.5 py-1 font-display text-xs font-bold text-ink">
               {subjectWatched}/{subject.videos.length}
             </span>
           </div>
-          <p className="aoc-focus">{subject.focus}</p>
-          <div className="aoc-progress" aria-label={`${progress}% watched`}>
-            <span style={{ width: `${progress}%` }} />
+          <p className="mt-2 text-sm font-semibold leading-snug text-ink-soft">{subject.focus}</p>
+          <div
+            className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full border-2 border-ink bg-surface-soft"
+            aria-label={`${progress}% watched`}
+          >
+            <span className="block h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
           </div>
 
-          <ol className="aoc-lesson-list">
+          <ol className="mt-3.5 flex flex-col gap-2">
             {subject.videos.map((item, index) => {
               const done = Boolean(watched[`${subject.id}:${item.id}`]);
               const active = index === currentIndex;
@@ -145,16 +167,25 @@ export function Aoc() {
                 <li key={item.id}>
                   <button
                     type="button"
-                    className={`aoc-lesson ${active ? 'is-active' : ''} ${done ? 'is-done' : ''}`}
+                    className={`flex w-full items-start gap-2.5 rounded-2xl border-2 p-2.5 text-left transition-colors ${
+                      active
+                        ? 'border-ink bg-primary-soft'
+                        : 'border-line bg-surface-soft hover:border-ink'
+                    }`}
                     aria-current={active ? 'true' : undefined}
                     onClick={() => selectLesson(index)}
                   >
-                    <span className="aoc-lesson-num" aria-hidden="true">
+                    <span
+                      className={`inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-ink font-display text-xs font-bold ${
+                        done ? 'bg-success text-on-success' : 'bg-paper text-ink'
+                      }`}
+                      aria-hidden="true"
+                    >
                       {done ? <Check size={15} strokeWidth={3} /> : index + 1}
                     </span>
-                    <span className="aoc-lesson-text">
-                      <strong>{item.title}</strong>
-                      <small>
+                    <span className="min-w-0 flex-1">
+                      <strong className="block text-[0.86rem] font-extrabold leading-snug text-ink">{item.title}</strong>
+                      <small className="mt-0.5 flex items-center gap-1 text-[0.72rem] font-bold text-ink-soft">
                         <Clock size={12} /> {item.duration}
                         {done ? ' · Watched' : ''}
                       </small>
@@ -166,9 +197,9 @@ export function Aoc() {
           </ol>
         </aside>
 
-        <section className="aoc-main">
-          <div className="aoc-player-card">
-            <div className="aoc-player-frame">
+        <section className="min-w-0">
+          <div className={`${card} overflow-hidden`}>
+            <div className="aspect-video w-full border-b-2 border-ink bg-black">
               <iframe
                 key={video.id}
                 src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0`}
@@ -176,35 +207,31 @@ export function Aoc() {
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
+                className="size-full"
               />
             </div>
-            <div className="aoc-player-meta">
-              <div className="aoc-player-title">
-                <span className="aoc-kicker">
-                  Lesson {currentIndex + 1} of {subject.videos.length} · {subject.name}
+            <div className="p-4 sm:p-5">
+              <span className="text-[0.7rem] font-black uppercase tracking-[0.1em] text-ink-soft">
+                Lesson {currentIndex + 1} of {subject.videos.length} · {subject.name}
+              </span>
+              <h2 className="mt-1 font-display text-xl font-semibold leading-snug text-ink">{video.title}</h2>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className={topicChip}>
+                  <Clock size={14} className="mr-1" /> {video.duration}
                 </span>
-                <h2>{video.title}</h2>
-                <div className="aoc-player-sub">
-                  <span>
-                    <Clock size={14} /> {video.duration}
+                {isWatched ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border-2 border-success bg-success-soft px-2.5 py-1 text-xs font-extrabold text-success">
+                    <Check size={13} strokeWidth={3} /> Watched
                   </span>
-                  {isWatched ? (
-                    <span className="aoc-watched-chip">
-                      <Check size={13} strokeWidth={3} /> Watched
-                    </span>
-                  ) : null}
-                </div>
+                ) : null}
               </div>
-              <div className="aoc-player-actions">
-                <button
-                  type="button"
-                  className={`btn ${isWatched ? 'btn-ghost' : 'btn-primary'} aoc-btn`}
-                  onClick={toggleWatched}
-                >
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+                <button type="button" className={btn(isWatched ? 'ghost' : 'primary', 'sm')} onClick={toggleWatched}>
                   <Check size={16} /> {isWatched ? 'Mark as not watched' : 'Mark as watched'}
                 </button>
                 <a
-                  className="aoc-icon-btn"
+                  className="inline-flex size-10 items-center justify-center rounded-[13px] border-2 border-ink bg-paper text-ink shadow-hard-sm transition-transform hover:-translate-y-0.5"
                   href={`https://www.youtube.com/watch?v=${video.id}`}
                   target="_blank"
                   rel="noreferrer"
@@ -213,10 +240,11 @@ export function Aoc() {
                   <ExternalLink size={18} />
                 </a>
               </div>
-              <div className="aoc-pager">
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-line pt-3">
                 <button
                   type="button"
-                  className="btn btn-ghost aoc-btn"
+                  className={btn('paper', 'sm')}
                   onClick={() => selectLesson(currentIndex - 1)}
                   disabled={currentIndex === 0}
                 >
@@ -224,7 +252,7 @@ export function Aoc() {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-ghost aoc-btn"
+                  className={btn('paper', 'sm')}
                   onClick={() => selectLesson(currentIndex + 1)}
                   disabled={currentIndex >= subject.videos.length - 1}
                 >
@@ -234,30 +262,36 @@ export function Aoc() {
             </div>
           </div>
 
-          <div className="aoc-guide-grid">
-            <article className="aoc-guide-card">
-              <h2>
-                <span className="aoc-guide-icon aoc-guide-icon-tips">
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <article className={`${card} p-5`}>
+              <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+                <span className="inline-flex size-9 items-center justify-center rounded-xl border-2 border-ink bg-yellow text-on-accent">
                   <Sparkles size={17} />
                 </span>
-                AOC tips & explanations
+                AOC tips &amp; explanations
               </h2>
-              <ul>
+              <ul className="mt-3 flex flex-col gap-2">
                 {subject.tips.map((tip) => (
-                  <li key={tip}>{tip}</li>
+                  <li className="flex items-start gap-2 text-[0.9rem] font-semibold leading-snug text-ink-soft" key={tip}>
+                    <span className="mt-1.5 size-2 shrink-0 rounded-full border border-ink bg-orange" aria-hidden="true" />
+                    {tip}
+                  </li>
                 ))}
               </ul>
             </article>
-            <article className="aoc-guide-card">
-              <h2>
-                <span className="aoc-guide-icon aoc-guide-icon-questions">
+            <article className={`${card} p-5`}>
+              <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+                <span className="inline-flex size-9 items-center justify-center rounded-xl border-2 border-ink bg-lime text-on-accent">
                   <Target size={17} />
                 </span>
                 Expected questions
               </h2>
-              <ul>
+              <ul className="mt-3 flex flex-col gap-2">
                 {subject.expectedQuestions.map((question) => (
-                  <li key={question}>{question}</li>
+                  <li className="flex items-start gap-2 text-[0.9rem] font-semibold leading-snug text-ink-soft" key={question}>
+                    <span className="mt-1.5 size-2 shrink-0 rounded-full border border-ink bg-primary" aria-hidden="true" />
+                    {question}
+                  </li>
                 ))}
               </ul>
             </article>

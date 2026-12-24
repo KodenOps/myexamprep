@@ -9,6 +9,20 @@ import {
 } from '../data/subjects';
 import { subjectQuestionCount } from '../data/questions';
 import { SYLLABUS, SYLLABUS_TOPIC_COUNT, type Syllabus } from '../data/syllabus';
+import {
+  btn,
+  card,
+  eyebrow,
+  footHint,
+  howTime,
+  miniKicker,
+  modalBody,
+  modalFoot,
+  page,
+  pageHeader,
+  pageSub,
+  pageTitle,
+} from '../lib/ui';
 import type { SubjectId } from '../types';
 
 const EXAM_MINUTES = Math.round(EXAM_DURATION_SECONDS / 60);
@@ -24,65 +38,70 @@ export function Guidelines() {
   const shown = filter === 'all' ? SYLLABUS : SYLLABUS.filter((entry) => entry.subject === filter);
 
   return (
-    <div className="page guidelines-page">
-      <header className="page-header">
+    <div className={page}>
+      <header className={pageHeader}>
         <div>
-          <span className="eyebrow">Official topics</span>
-          <h1>Guidelines &amp; Syllabus</h1>
-          <p>The exam rules and the 2027 JAMB topics for the subjects in this app. Pick a subject to see every topic.</p>
+          <span className={eyebrow}>Official topics</span>
+          <h1 className={pageTitle}>Guidelines &amp; Syllabus</h1>
+          <p className={pageSub}>
+            The exam rules and the 2027 JAMB topics for the subjects in this app. Pick a subject to see every topic.
+          </p>
         </div>
       </header>
 
-      <section className="guidelines-hero">
-        <span className="guidelines-blob" aria-hidden="true" />
-        <div className="guidelines-hero-copy">
-          <span className="hero-kicker">
+      <section className="relative overflow-hidden rounded-[26px] border-2 border-ink bg-primary p-5 text-on-primary shadow-hard-lg sm:p-7">
+        <span className="pointer-events-none absolute -top-16 -right-10 size-52 rounded-full border-[18px] border-on-primary/20" aria-hidden="true" />
+        <div className="relative max-w-[680px]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.12em] text-on-primary">
             <Sparkles size={15} /> 2027 syllabus
           </span>
-          <h2>Know what the examiner can ask.</h2>
-          <p>
+          <h2 className="mt-2 font-display text-[clamp(1.8rem,3.5vw,2.6rem)] font-bold leading-[1.08] text-on-primary">
+            Know what the examiner can ask.
+          </h2>
+          <p className="mt-2.5 text-[0.98rem] font-semibold leading-normal text-on-primary">
             These lists follow the JAMB UTME syllabi. Use them with the question bank: every topic below has practice
             questions in Learn.
           </p>
-          <div className="guidelines-pills">
-            <span><BookMarked size={15} /> {SYLLABUS.length} syllabi</span>
-            <span><FileCheck2 size={15} /> {SYLLABUS_TOPIC_COUNT} topic areas</span>
-            <span><Info size={15} /> {EXAM_TOTAL_QUESTIONS} questions total</span>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-on-primary/50 bg-primary-hover px-3 py-1.5 text-xs font-extrabold text-on-primary">
+              <BookMarked size={15} /> {SYLLABUS.length} syllabi
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-on-primary/50 bg-primary-hover px-3 py-1.5 text-xs font-extrabold text-on-primary">
+              <FileCheck2 size={15} /> {SYLLABUS_TOPIC_COUNT} topic areas
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-on-primary/50 bg-primary-hover px-3 py-1.5 text-xs font-extrabold text-on-primary">
+              <Info size={15} /> {EXAM_TOTAL_QUESTIONS} questions total
+            </span>
           </div>
-          <a href="#guidelines-grid" className="btn btn-ink">
+          <a href="#guidelines-grid" className={`${btn('lime')} mt-4`}>
             See the topics <ArrowRight size={17} />
           </a>
         </div>
       </section>
 
-      <section className="guidelines-rules">
-        <h2>How the exam works</h2>
-        <div className="rules-grid">
-          <div className="rule-card">
-            <span className="rule-num">01</span>
-            <h3>English is compulsory</h3>
-            <p>Use of English is on every paper. You also pick three other subjects.</p>
-          </div>
-          <div className="rule-card">
-            <span className="rule-num">02</span>
-            <h3>{EXAM_QUESTIONS_BY_SUBJECT.english} English questions</h3>
-            <p>
-              Each of your three other subjects has {EXAM_QUESTIONS_BY_SUBJECT.mathematics} questions, for{' '}
-              {EXAM_TOTAL_QUESTIONS} total.
-            </p>
-          </div>
-          <div className="rule-card">
-            <span className="rule-num">03</span>
-            <h3>{EXAM_MINUTES} minutes</h3>
-            <p>The clock starts as soon as the mock starts, and the app submits your answers at zero.</p>
-          </div>
+      <section className="mt-5">
+        <h2 className="font-display text-xl font-semibold text-ink">How the exam works</h2>
+        <div className="mt-3 grid gap-3.5 md:grid-cols-3">
+          {[
+            { n: '01', title: 'English is compulsory', text: 'Use of English is on every paper. You also pick three other subjects.' },
+            { n: '02', title: `${EXAM_QUESTIONS_BY_SUBJECT.english} English questions`, text: `Each of your three other subjects has ${EXAM_QUESTIONS_BY_SUBJECT.mathematics} questions, for ${EXAM_TOTAL_QUESTIONS} total.` },
+            { n: '03', title: `${EXAM_MINUTES} minutes`, text: 'The clock starts as soon as the exam starts, and the app submits your answers at zero.' },
+          ].map((rule) => (
+            <div className={`${card} p-4`} key={rule.n}>
+              <span className="font-display text-sm font-bold text-link">{rule.n}</span>
+              <h3 className="mt-1 font-display text-lg font-semibold text-ink">{rule.title}</h3>
+              <p className="mt-1 text-sm font-semibold leading-snug text-ink-soft">{rule.text}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      <div className="filter-row" id="guidelines-grid" role="group" aria-label="Filter syllabus by subject">
+      <div className="mt-5 flex flex-wrap gap-2" id="guidelines-grid" role="group" aria-label="Filter syllabus by subject">
         <button
           type="button"
-          className={`filter-chip ${filter === 'all' ? 'active' : ''}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm font-extrabold transition-colors ${
+            filter === 'all' ? 'border-ink bg-primary text-on-primary' : 'border-ink bg-paper text-ink hover:bg-surface-muted'
+          }`}
           onClick={() => setFilter('all')}
           aria-pressed={filter === 'all'}
         >
@@ -90,51 +109,59 @@ export function Guidelines() {
         </button>
         {SYLLABUS.map((entry) => {
           const meta = SUBJECTS[entry.subject];
+          const active = filter === entry.subject;
           return (
             <button
               key={entry.subject}
               type="button"
-              className={`filter-chip ${filter === entry.subject ? 'active' : ''}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm font-extrabold transition-colors ${
+                active ? 'border-ink bg-primary text-on-primary' : 'border-ink bg-paper text-ink hover:bg-surface-muted'
+              }`}
               onClick={() => setFilter(entry.subject)}
-              aria-pressed={filter === entry.subject}
+              aria-pressed={active}
             >
-              <i className="chip-dot" style={{ background: meta.color, borderColor: meta.deep }} />
+              <i
+                className="size-2.5 rounded-full border border-ink"
+                style={{ background: meta.color }}
+                aria-hidden="true"
+              />
               {meta.shortName}
             </button>
           );
         })}
       </div>
 
-      <div className="syllabus-grid">
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
         {shown.map((entry) => {
           const meta = SUBJECTS[entry.subject];
           return (
-            <article className="syllabus-card" key={entry.subject} style={{ background: meta.soft }}>
-              <div className="syllabus-card-head">
+            <article className={`${card} flex flex-col p-5`} key={entry.subject}>
+              <div className="flex items-center gap-3">
                 <Avatar id={meta.mascot} size={54} />
                 <div>
-                  <span className="syllabus-card-kicker">{entry.year} JAMB syllabus</span>
-                  <h2>{meta.name}</h2>
+                  <span className={miniKicker}>{entry.year} JAMB syllabus</span>
+                  <h2 className="font-display text-xl font-semibold text-ink">{meta.name}</h2>
                 </div>
               </div>
-              <p className="syllabus-card-intro">{entry.intro}</p>
-              <div className="syllabus-card-meta">
-                <span>{entry.sections.length} sections</span>
-                <span>{topicCount(entry)} topics</span>
-                <span>{subjectQuestionCount(entry.subject)} questions</span>
+              <p className="mt-3 text-sm font-semibold leading-normal text-ink-soft">{entry.intro}</p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <span className={howTime}>{entry.sections.length} sections</span>
+                <span className={howTime}>{topicCount(entry)} topics</span>
+                <span className={howTime}>{subjectQuestionCount(entry.subject)} questions</span>
               </div>
-              <ul className="syllabus-card-list">
+              <ul className="mt-3 grid flex-1 gap-1.5 text-sm font-bold text-ink">
                 {entry.sections.map((section) => (
-                  <li key={section.title} style={{ color: meta.deep }}>
+                  <li key={section.title} className="flex items-start gap-2">
+                    <span className="mt-1.5 size-2 shrink-0 rounded-full border border-ink" style={{ background: meta.color }} aria-hidden="true" />
                     {section.title}
                   </li>
                 ))}
               </ul>
-              <div className="syllabus-card-actions">
-                <button type="button" className="btn btn-ink btn-sm" onClick={() => setOpenEntry(entry)}>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" className={btn('ink', 'sm')} onClick={() => setOpenEntry(entry)}>
                   Open syllabus <ChevronDown size={16} />
                 </button>
-                <a className="btn btn-paper btn-sm" href={`/syllabus/${entry.file}`} download={`${entry.file}`}>
+                <a className={btn('paper', 'sm')} href={`/syllabus/${entry.file}`} download={entry.file}>
                   <Download size={16} /> Download
                 </a>
               </div>
@@ -143,8 +170,8 @@ export function Guidelines() {
         })}
       </div>
 
-      <p className="library-disclaimer">
-        <Info size={17} />
+      <p className="mt-4 flex items-start gap-2 text-sm font-bold leading-snug text-ink-soft">
+        <Info size={17} className="mt-0.5 shrink-0" />
         <span>
           These topics follow the JAMB UTME syllabi. Always check the current JAMB brochure and reading list for the
           final word. Mathematics, Economics, Government and Literature in English have no uploaded syllabus yet, so
@@ -166,41 +193,44 @@ export function Guidelines() {
               onClose={() => setOpenEntry(null)}
               leading={<Avatar id={SUBJECTS[openEntry.subject].mascot} size={44} />}
             />
-            <div className="modal-body syllabus-modal-body">
+            <div className={`${modalBody} max-h-[65vh] overflow-y-auto`}>
               {openEntry.paper ? (
-                <section className="paper-block">
-                  <h3>Structure of the paper</h3>
-                  <ul className="paper-list">
+                <section className="rounded-2xl border-2 border-line bg-surface-soft p-4">
+                  <h3 className="font-display text-lg font-semibold text-ink">Structure of the paper</h3>
+                  <ul className="mt-2 flex flex-col gap-1.5">
                     {openEntry.paper.map((part) => (
-                      <li key={part.component}>
+                      <li
+                        className="flex items-center justify-between gap-3 rounded-xl border-2 border-line bg-paper px-3 py-2 text-sm font-bold text-ink"
+                        key={part.component}
+                      >
                         <span>{part.component}</span>
                         <strong>{part.questions}</strong>
                       </li>
                     ))}
                   </ul>
-                  <p className="paper-total">
-                    Total <strong>{openEntry.paperTotal} questions</strong>
+                  <p className="mt-2 text-sm font-bold text-ink-soft">
+                    Total <strong className="text-ink">{openEntry.paperTotal} questions</strong>
                   </p>
                 </section>
               ) : null}
 
               {openEntry.sections.map((section) => (
-                <section className="syllabus-block" key={section.title}>
-                  <h3>{section.title}</h3>
-                  <ul className="syllabus-topics">
+                <section key={section.title}>
+                  <h3 className="font-display text-lg font-semibold text-ink">{section.title}</h3>
+                  <ul className="mt-2 flex flex-col gap-2">
                     {section.topics.map((topic) => (
-                      <li key={topic.title}>
-                        <h4>{topic.title}</h4>
-                        <p>{topic.detail}</p>
+                      <li className="rounded-2xl border-2 border-line bg-surface-soft p-3" key={topic.title}>
+                        <h4 className="font-display text-base font-semibold text-ink">{topic.title}</h4>
+                        <p className="mt-1 text-sm font-semibold leading-normal text-ink-soft">{topic.detail}</p>
                       </li>
                     ))}
                   </ul>
                 </section>
               ))}
             </div>
-            <div className="modal-foot">
-              <span className="foot-hint">PDF · worked from the uploaded {openEntry.year} syllabus</span>
-              <a className="btn btn-primary" href={`/syllabus/${openEntry.file}`} download={openEntry.file}>
+            <div className={modalFoot}>
+              <span className={footHint}>PDF · worked from the uploaded {openEntry.year} syllabus</span>
+              <a className={btn('primary')} href={`/syllabus/${openEntry.file}`} download={openEntry.file}>
                 <Download size={17} /> Download PDF
               </a>
             </div>

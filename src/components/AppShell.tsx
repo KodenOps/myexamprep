@@ -20,6 +20,7 @@ import { dayKey } from '../lib/date';
 import { useTheme } from '../lib/theme';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { overallStats } from '../lib/stats';
+import { iconBtn } from '../lib/ui';
 import { useApp } from '../store/AppStore';
 import { DailyQuizModal } from './DailyQuizModal';
 import { InstallButton, InstallPrompt } from './InstallButton';
@@ -41,6 +42,16 @@ const NAV = [
   { to: '/progress', label: 'Progress', icon: BarChart3 },
 ];
 
+const navBase =
+  'flex min-h-[46px] items-center gap-3 rounded-[15px] border-2 px-3 py-2 font-display text-[1.02rem] font-medium transition-colors duration-150';
+const navIdle = `${navBase} border-transparent text-ink-soft hover:bg-surface-muted hover:text-ink`;
+const navActive = `${navBase} border-ink bg-purple-soft font-semibold text-ink shadow-hard-sm`;
+
+const mobileBase =
+  'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[0.64rem] font-bold leading-tight whitespace-nowrap transition-colors';
+const mobileIdle = `${mobileBase} text-ink-soft hover:bg-surface-muted hover:text-ink`;
+const mobileActive = `${mobileBase} bg-primary-soft font-extrabold text-ink`;
+
 export function AppShell() {
   const { state, updateTheme } = useApp();
   const location = useLocation();
@@ -58,8 +69,6 @@ export function AppShell() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
-  if (!profile) return null;
-
   const shellContext: ShellContext = useMemo(
     () => ({
       openQuiz: () => setQuizOpen(true),
@@ -67,6 +76,8 @@ export function AppShell() {
     }),
     [],
   );
+
+  if (!profile) return null;
 
   const syncText = !isSupabaseConfigured
     ? 'Database not set up'
@@ -77,29 +88,39 @@ export function AppShell() {
         : 'Save failed';
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <Link to="/" className="brand" aria-label="MyExamPrep home">
-          <img src="/favicon.svg" alt="" className="brand-logo" width={42} height={42} />
-          <span className="brand-text">
-            <span className="brand-name">MyExamPrep</span>
-            <span className="brand-tag">JAMB prep, but fun.</span>
+    <div className="grid min-h-screen lg:grid-cols-[268px_minmax(0,1fr)]">
+      <aside className="hidden border-r-2 border-ink bg-gradient-to-b from-paper to-paper-deep px-4 pt-[22px] pb-[18px] lg:sticky lg:top-0 lg:z-30 lg:flex lg:h-screen lg:flex-col lg:gap-4 lg:overflow-y-auto">
+        <Link to="/" className="flex items-center gap-2.5 px-1.5 py-0.5" aria-label="MyExamPrep home">
+          <img
+            src="/favicon.svg"
+            alt=""
+            className="size-[42px] shrink-0 rounded-[13px] border-2 border-ink shadow-hard-sm"
+            width={42}
+            height={42}
+          />
+          <span className="flex min-w-0 flex-col">
+            <span className="font-display text-[1.32rem] font-bold leading-[1.05] tracking-[-0.02em] text-ink">MyExamPrep</span>
+            <span className="mt-0.5 text-[0.72rem] font-extrabold text-ink-soft">JAMB prep, but fun.</span>
           </span>
         </Link>
 
-        <nav className="side-nav" aria-label="Main navigation">
+        <nav className="mt-1.5 flex flex-col gap-1.5" aria-label="Main navigation">
           {NAV.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              className={({ isActive }) => (isActive ? navActive : navIdle)}
             >
-              <item.icon size={21} strokeWidth={2.4} />
+              <item.icon size={21} strokeWidth={2.4} className="shrink-0" />
               <span>{item.label}</span>
-              {item.to === '/exam' ? <span className="nav-badge">180 Qs</span> : null}
+              {item.to === '/exam' ? (
+                <span className="ml-auto inline-flex items-center rounded-full border-[1.5px] border-ink bg-lime px-1.5 py-0.5 font-display text-[0.67rem] font-semibold leading-tight whitespace-nowrap text-on-accent">
+                  180 Qs
+                </span>
+              ) : null}
               {item.to === '/learn' && stats.streak > 0 ? (
-                <span className="nav-badge nav-badge-streak">
+                <span className="ml-auto inline-flex items-center gap-0.5 rounded-full border-[1.5px] border-ink bg-pink-soft px-1.5 py-0.5 font-display text-[0.67rem] font-semibold leading-tight whitespace-nowrap text-ink">
                   <Flame size={12} /> {stats.streak}
                 </span>
               ) : null}
@@ -107,91 +128,132 @@ export function AppShell() {
           ))}
         </nav>
 
-        <div className="side-spacer" />
+        <div className="min-h-2 flex-1" />
 
-        <button type="button" className="side-quiz" onClick={() => setQuizOpen(true)}>
-          <span className="side-quiz-icon">
+        <button
+          type="button"
+          className="flex w-full items-center gap-2.5 rounded-[18px] border-2 border-ink bg-yellow-soft px-3 py-2.5 text-left shadow-hard transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:rotate-[-0.5deg] hover:shadow-hard-lg active:translate-y-0.5"
+          onClick={() => setQuizOpen(true)}
+        >
+          <span className="inline-flex size-[38px] shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-paper text-warning">
             <Zap size={21} fill="currentColor" />
           </span>
-          <span className="side-quiz-text">
-            <strong>Daily Spark</strong>
-            <small>{quizDoneToday ? 'Done today · play again' : '10 quick questions'}</small>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <strong className="font-display text-base font-semibold leading-tight text-ink">Daily Spark</strong>
+            <small className="mt-0.5 text-[0.7rem] font-extrabold leading-tight text-ink-soft">
+              {quizDoneToday ? 'Done today · play again' : '10 quick questions'}
+            </small>
           </span>
           {quizDoneToday ? (
-            <span className="side-quiz-done" aria-label="Completed today">
+            <span
+              className="inline-flex size-[26px] shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime text-on-accent"
+              aria-label="Completed today"
+            >
               <Check size={15} strokeWidth={3} />
             </span>
           ) : (
-            <ChevronRight size={19} />
+            <ChevronRight size={19} className="shrink-0 text-ink" />
           )}
         </button>
 
-        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={themeLabel}>
+        <button
+          type="button"
+          className="flex w-full items-center justify-center gap-2 rounded-[14px] border-2 border-ink bg-surface-soft px-3 py-2.5 font-display text-[0.92rem] font-semibold text-ink shadow-hard-sm transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-hard active:translate-y-px"
+          onClick={toggleTheme}
+          aria-label={themeLabel}
+        >
           {darkMode ? <Sun size={18} /> : <Moon size={18} />}
           <span>{darkMode ? 'Light mode' : 'Dark mode'}</span>
         </button>
 
         <InstallButton full />
 
-        <div className="side-profile">
+        <div className="flex items-center gap-2.5 rounded-[18px] border-2 border-ink bg-paper px-2.5 py-2.5 shadow-hard-sm">
           <Avatar id={profile.avatar} size={44} />
-          <div className="side-profile-text">
-            <strong>@{profile.username}</strong>
-            <small>
-              <span className={`sync-dot sync-${state.sync.state}`} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <strong className="truncate font-display text-[0.93rem] font-semibold text-ink">@{profile.username}</strong>
+            <small className="flex items-center gap-1.5 text-[0.68rem] font-extrabold whitespace-nowrap text-ink-soft">
+              <span
+                className={`size-2 shrink-0 rounded-full border-[1.5px] border-ink ${
+                  !isSupabaseConfigured
+                    ? 'bg-line'
+                    : state.sync.state === 'synced'
+                      ? 'bg-success'
+                      : state.sync.state === 'syncing'
+                        ? 'bg-yellow'
+                        : 'bg-danger'
+                }`}
+              />
               {syncText}
             </small>
           </div>
-          <button type="button" className="icon-btn" aria-label="Edit profile" onClick={() => setProfileOpen(true)}>
+          <button
+            type="button"
+            className={`${iconBtn} size-[34px] rounded-[11px] shadow-[0_2px_0_var(--c-shadow)]`}
+            aria-label="Edit profile"
+            onClick={() => setProfileOpen(true)}
+          >
             <Settings size={18} />
           </button>
         </div>
       </aside>
 
-      <div className="main-area">
-        <header className="mobile-topbar">
-          <Link to="/" className="mobile-brand" aria-label="MyExamPrep home">
-            <img src="/favicon.svg" alt="" width={32} height={32} />
-            <span>MyExamPrep</span>
+      <div className="min-w-0">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b-2 border-ink bg-mobile-bar px-4 py-2.5 backdrop-blur lg:hidden">
+          <Link to="/" className="flex items-center gap-2" aria-label="MyExamPrep home">
+            <img src="/favicon.svg" alt="" width={32} height={32} className="size-8 rounded-[11px] border-2 border-ink" />
+            <span className="font-display text-lg font-bold text-ink">MyExamPrep</span>
           </Link>
-          <div className="mobile-actions">
-            <Link to="/progress" className="mobile-streak" aria-label={`${stats.streak} day streak`}>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/progress"
+              className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-paper px-2.5 py-1 text-sm font-extrabold text-ink"
+              aria-label={`${stats.streak} day streak`}
+            >
               <Flame size={17} fill="#ff8a4c" /> {stats.streak}
             </Link>
-            <button type="button" className="icon-btn mobile-theme-btn" onClick={toggleTheme} aria-label={themeLabel}>
+            <button
+              type="button"
+              className={`${iconBtn} size-[38px] rounded-xl shadow-[0_2px_0_var(--c-shadow)]`}
+              onClick={toggleTheme}
+              aria-label={themeLabel}
+            >
               {darkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
             <InstallButton compact />
-            <button type="button" className="avatar-btn" onClick={() => setProfileOpen(true)} aria-label="Edit profile">
+            <button type="button" className="rounded-full" onClick={() => setProfileOpen(true)} aria-label="Edit profile">
               <Avatar id={profile.avatar} size={38} />
             </button>
           </div>
         </header>
 
-        <main className="page-content">
+        <main className="px-4 pt-5 pb-28 sm:px-6 lg:px-9 lg:pt-7 lg:pb-16">
           <Outlet context={shellContext} />
         </main>
       </div>
 
-      <nav className="mobile-nav" aria-label="Mobile navigation">
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-0.5 border-t-2 border-ink bg-mobile-bar px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden"
+        aria-label="Mobile navigation"
+      >
         {NAV.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.to === '/'}
-            className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+            className={({ isActive }) => (isActive ? mobileActive : mobileIdle)}
           >
-            <item.icon size={21} strokeWidth={2.4} />
+            <item.icon size={20} strokeWidth={2.4} />
             <span>
               {item.label === 'Mock Exam'
                 ? 'Exam'
                 : item.label === 'AOC Hub'
                   ? 'AOC'
                   : item.label === 'Guidelines & Syllabus'
-                  ? 'Syllabus'
-                  : item.label === 'Flashcards'
-                    ? 'Cards'
-                    : item.label}
+                    ? 'Syllabus'
+                    : item.label === 'Flashcards'
+                      ? 'Cards'
+                      : item.label}
             </span>
           </NavLink>
         ))}

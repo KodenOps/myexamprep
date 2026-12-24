@@ -54,8 +54,8 @@ export function sampleQuestions(pool: readonly Question[], count: number, rng: (
   return shuffle(pool, rng).slice(0, count);
 }
 
-/** Build a 180-question mock using the English paper blueprint and 40 questions per other subject. */
-export function pickExamQuestions(subjects: SubjectSelection, rng: () => number = Math.random): Question[] {
+/** Build a full mock (180 questions) or a one-subject mock (40 or 60 questions). */
+export function pickExamQuestions(subjects: readonly SubjectId[], rng: () => number = Math.random): Question[] {
   const englishPaper = SYLLABUS.find((entry) => entry.subject === 'english')?.paper;
   if (!englishPaper) throw new Error('The English exam paper blueprint is missing.');
 
@@ -102,7 +102,7 @@ export function pickExamQuestions(subjects: SubjectSelection, rng: () => number 
 }
 
 export function examSectionBounds(
-  subjects: SubjectSelection,
+  subjects: readonly SubjectId[],
   sectionIndex: number,
 ): { start: number; end: number } {
   const subject = subjects[sectionIndex];

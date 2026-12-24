@@ -231,3 +231,9 @@ export const EXAM_QUESTIONS_BY_SUBJECT: Record<SubjectId, number> = {
 export const EXAM_TOTAL_QUESTIONS =
   EXAM_QUESTIONS_BY_SUBJECT.english + EXAM_QUESTIONS_BY_SUBJECT.mathematics * 3;
 export const EXAM_DURATION_SECONDS = 120 * 60;
+
+/** Time allowed for a paper: the full 120 minutes split by question count. */
+export function examDurationForSubjects(subjects: readonly SubjectId[]): number {
+  const questionCount = subjects.reduce((sum, subject) => sum + EXAM_QUESTIONS_BY_SUBJECT[subject], 0);
+  return Math.round((EXAM_DURATION_SECONDS * questionCount) / EXAM_TOTAL_QUESTIONS);
+}

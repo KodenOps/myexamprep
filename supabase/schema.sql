@@ -84,7 +84,7 @@ create table if not exists public.exam_attempts (
   id uuid primary key,
   username_key text not null references public.profiles(username_key) on delete cascade,
   attempt_date date not null,
-  subjects text[] not null check (array_length(subjects, 1) = 4),
+  subjects text[] not null check (array_length(subjects, 1) in (1, 4)),
   answers jsonb not null default '[]'::jsonb,
   raw_score integer not null check (raw_score >= 0),
   total integer not null check (total > 0),
@@ -115,6 +115,11 @@ create table if not exists public.flashcard_sessions (
   duration_seconds integer not null default 0,
   created_at timestamptz not null default now()
 );
+
+-- Allow one-subject mock attempts after older installs already created the table.
+alter table public.exam_attempts drop constraint if exists exam_attempts_subjects_check;
+alter table public.exam_attempts
+  add constraint exam_attempts_subjects_check check (array_length(subjects, 1) in (1, 4));
 
 create index if not exists sessions_username_idx on public.sessions (username_key);
 create index if not exists learning_logs_account_idx on public.learning_logs (username_key, created_at);

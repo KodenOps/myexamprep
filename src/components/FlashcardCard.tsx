@@ -3,6 +3,15 @@ import { flashcardSeconds, type Question } from '../data/questions';
 import { SUBJECTS } from '../data/subjects';
 import { QuestionImage } from './QuestionImage';
 import { Avatar } from './ui';
+import {
+  chip,
+  optionBase,
+  optionCorrect,
+  optionDimmed,
+  optionLetter,
+  optionWrong,
+  topicChip,
+} from '../lib/ui';
 
 export type FlashcardResult = 'correct' | 'wrong' | 'timeout';
 
@@ -56,47 +65,52 @@ export function FlashcardCard({
   };
 
   return (
-    <div className="flashcard-card">
-      <div className="flashcard-timer" aria-hidden="true">
-        <span style={{ width: `${Math.max(0, remaining) * 100}%`, background: meta.color }} />
+    <div className="overflow-hidden rounded-[26px] border-2 border-ink bg-paper shadow-hard-lg">
+      <div className="h-3 w-full border-b-2 border-ink bg-surface-muted" aria-hidden="true">
+        <span
+          className="block h-full transition-[width] duration-75"
+          style={{ width: `${Math.max(0, remaining) * 100}%`, background: meta.color }}
+        />
       </div>
-      <div className="flashcard-body">
-        <div className="flashcard-top">
-          <span className="flashcard-chip" style={{ background: meta.soft, color: meta.deep, borderColor: meta.deep }}>
+      <div className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={chip}>
             <Avatar id={meta.mascot} size={24} />
             {meta.shortName}
           </span>
-          <span className="topic-chip">{question.topic}</span>
+          <span className={topicChip}>{question.topic}</span>
         </div>
 
-        <h2 className="flashcard-question">{question.prompt}</h2>
+        <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink sm:text-2xl">{question.prompt}</h2>
         <QuestionImage question={question} />
 
-        <div className="flashcard-options" role="group" aria-label="Flashcard options">
+        <div className="mt-4 flex flex-col gap-2.5" role="group" aria-label="Flashcard options">
           {question.options.map((option, optionIndex) => {
-            let className = 'flashcard-option';
+            let stateClass = '';
             if (resolved) {
-              if (optionIndex === question.answer) className += ' correct';
-              else if (optionIndex === selected) className += ' wrong';
-              else className += ' dimmed';
+              if (optionIndex === question.answer) stateClass = optionCorrect;
+              else if (optionIndex === selected) stateClass = optionWrong;
+              else stateClass = optionDimmed;
             }
             return (
               <button
                 key={optionIndex}
                 type="button"
-                className={className}
+                className={`${optionBase} ${stateClass}`}
                 onClick={() => choose(optionIndex)}
                 disabled={resolved}
                 aria-pressed={selected === optionIndex}
               >
-                <span className="option-letter">{String.fromCharCode(65 + optionIndex)}</span>
-                <span className="option-text">{option}</span>
+                <span className={optionLetter}>{String.fromCharCode(65 + optionIndex)}</span>
+                <span>{option}</span>
               </button>
             );
           })}
         </div>
 
-        {!resolved ? <p className="flashcard-hint">Pick an answer before the bar runs out.</p> : null}
+        {!resolved ? (
+          <p className="mt-3 text-center text-sm font-bold text-ink-soft">Pick an answer before the bar runs out.</p>
+        ) : null}
       </div>
     </div>
   );

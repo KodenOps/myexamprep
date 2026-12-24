@@ -14,6 +14,7 @@ import type {
   AvatarId,
   DailyQuizAttempt,
   ExamAttempt,
+  ExamMode,
   FlashcardSession,
   FlashcardStats,
   LearningLog,
@@ -105,7 +106,12 @@ interface AppContextValue {
     answers: AnswerRecord[];
     score: number;
   }) => Promise<TopicAttempt>;
-  recordExamAttempt: (subjects: SubjectSelection, answers: AnswerRecord[], durationSeconds: number) => Promise<ExamAttempt>;
+  recordExamAttempt: (
+    mode: ExamMode,
+    subjects: SubjectId[],
+    answers: AnswerRecord[],
+    durationSeconds: number,
+  ) => Promise<ExamAttempt>;
   recordQuizAttempt: (answers: AnswerRecord[]) => Promise<DailyQuizAttempt>;
   recordFlashcardSession: (input: {
     subjects: SubjectId[];
@@ -366,7 +372,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const recordExamAttempt = useCallback(
-    async (subjects: SubjectSelection, answers: AnswerRecord[], durationSeconds: number): Promise<ExamAttempt> => {
+    async (
+      mode: ExamMode,
+      subjects: SubjectId[],
+      answers: AnswerRecord[],
+      durationSeconds: number,
+    ): Promise<ExamAttempt> => {
       const perSubject: SubjectScore[] = subjects.map((subject) => {
         const relevant = answers.filter((answer) => QUESTION_MAP.get(answer.questionId)?.subject === subject);
         const correct = relevant.filter((answer) => answer.correct).length;
@@ -377,11 +388,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const attempt: ExamAttempt = {
         id: newId(),
         date: dayKey(),
+        mode,
         subjects,
         answers,
         rawScore: correct,
         total: answers.length,
-        scaledScore: perSubject.reduce((sum, item) => sum + item.scaled, 0),
+        scaledScore:
+          mode === 'single'
+            ? (perSubject[0]?.scaled ?? 0)
+            : perSubject.reduce((sum, item) => sum + item.scaled, 0),
         perSubject,
         durationSeconds: Math.max(0, Math.round(durationSeconds)),
         createdAt: new Date().toISOString(),

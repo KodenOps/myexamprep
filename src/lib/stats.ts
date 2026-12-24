@@ -40,7 +40,9 @@ export function overallStats(state: AppState): OverallStats {
   const streak = calcStreak(activeDays);
   const answers = allAnswers(state);
   const correct = answers.filter((answer) => answer.correct).length;
-  const examScores = state.examAttempts.map((attempt) => attempt.scaledScore);
+  const fullExamScores = state.examAttempts
+    .filter((attempt) => attempt.mode !== 'single')
+    .map((attempt) => attempt.scaledScore);
   const quizScores = state.quizAttempts.map((attempt) => Math.round((attempt.score / attempt.total) * 100));
   return {
     answered: answers.length,
@@ -49,7 +51,7 @@ export function overallStats(state: AppState): OverallStats {
     streak: streak.current,
     longestStreak: streak.longest,
     examsTaken: state.examAttempts.length,
-    bestExam: examScores.length ? Math.max(...examScores) : 0,
+    bestExam: fullExamScores.length ? Math.max(...fullExamScores) : 0,
     topicChecks: state.topicAttempts.length,
     quizzesTaken: state.quizAttempts.length,
     bestQuiz: quizScores.length ? Math.max(...quizScores) : 0,

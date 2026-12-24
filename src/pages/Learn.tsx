@@ -19,13 +19,39 @@ import { SUBJECTS } from '../data/subjects';
 import { getTopicVideo, youtubeEmbedUrl } from '../data/videos';
 import { activeDaysFromState, weekActivity } from '../lib/stats';
 import { calcStreak, dayKey, humanDay, parseDayKey } from '../lib/date';
+import {
+  badgeChecked,
+  badgePending,
+  btn,
+  card,
+  eyebrow,
+  field,
+  fieldHint,
+  fieldLabel,
+  formError,
+  formNote,
+  howTime,
+  input,
+  labelRow,
+  miniKicker,
+  page,
+  pageHeader,
+  pageSub,
+  pageTitle,
+  sectionHead,
+  sectionTitle,
+  textLink,
+  textarea,
+  topicChip,
+  topicIntro,
+} from '../lib/ui';
 import { useApp } from '../store/AppStore';
 import type { LearningLog, SubjectId } from '../types';
 
 const CONFIDENCE = [
-  { id: 'shaky', label: 'Still shaky', color: '#ff9a8f' },
+  { id: 'shaky', label: 'Still shaky', color: '#ffb3a8' },
   { id: 'okay', label: 'Getting there', color: '#ffd34e' },
-  { id: 'solid', label: 'I have got this', color: '#7fdb8f' },
+  { id: 'solid', label: 'I have got this', color: '#8fe6a0' },
 ] as const;
 
 const CONFIDENCE_LABEL: Record<LearningLog['confidence'], string> = {
@@ -138,47 +164,49 @@ export function Learn() {
   };
 
   return (
-    <div className="page learn-page">
-      <header className="page-header">
+    <div className={page}>
+      <header className={pageHeader}>
         <div>
-          <span className="eyebrow">Daily streak</span>
-          <h1>My Learning</h1>
-          <p>Watch a tutorial, test yourself, then explain what you learned to Mimi in your own words.</p>
+          <span className={eyebrow}>Daily streak</span>
+          <h1 className={pageTitle}>My Learning</h1>
+          <p className={pageSub}>
+            Watch a tutorial, test yourself, then explain what you learned to Mimi in your own words.
+          </p>
         </div>
       </header>
 
       {subject === 'english' ? (
-        <section className="card recommended-text-card section-head-text">
-          <div className="section-head">
-            <div className="">
-              <span className="mini-kicker">Recommended Novel - 2027</span>
-              <h2>Wounds To Wings</h2>
-              <p className="topic-tests-intro">Read the recommended text as approved by the official exam body.</p>
-            </div>
+        <section className={`${card} mb-5 flex flex-wrap items-center justify-between gap-4 p-5`}>
+          <div>
+            <span className={miniKicker}>Recommended Novel - 2027</span>
+            <h2 className={sectionTitle}>Wounds To Wings</h2>
+            <p className={topicIntro}>Read the recommended text as approved by the official exam body.</p>
           </div>
-          <Link to="/read-recommended" className="btn btn-primary">
+          <Link to="/read-recommended" className={btn('primary')}>
             Read now
           </Link>
         </section>
       ) : null}
 
-      <section className="card learn-tutorial-card" id="learn-tutorial">
-        <div className="section-head">
+      <section className={`${card} p-5 sm:p-6`} id="learn-tutorial">
+        <div className={sectionHead}>
           <div>
-            <span className="mini-kicker">
+            <span className={miniKicker}>
               <PlayCircle size={15} /> Learn a topic
             </span>
-            <h2>Watch a tutorial, then test yourself</h2>
-            <p className="topic-tests-intro">
+            <h2 className={sectionTitle}>Watch a tutorial, then test yourself</h2>
+            <p className={topicIntro}>
               Pick a subject, pick a topic, watch the video and take a topic test of up to {TOPIC_TEST_LENGTH} questions.
             </p>
           </div>
-          <span className="how-time">{meta.topics.length} topics · {subjectQuestionCount(subject)} questions</span>
+          <span className={howTime}>
+            {meta.topics.length} topics · {subjectQuestionCount(subject)} questions
+          </span>
         </div>
 
-        <div className="form-row">
-          <span className="field-label">Subject</span>
-          <div className="subject-tabs" role="group" aria-label="Subject">
+        <div className="flex flex-col gap-2.5">
+          <span className={fieldLabel}>Subject</span>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label="Subject">
             {profile.subjects.map((id) => {
               const item = SUBJECTS[id];
               const selected = subject === id;
@@ -186,12 +214,20 @@ export function Learn() {
                 <button
                   key={id}
                   type="button"
-                  className={`subject-tab ${selected ? 'selected' : ''}`}
-                  style={selected ? { background: item.soft } : undefined}
+                  className={`flex items-center gap-2 rounded-2xl border-2 px-3 py-2.5 font-display text-[0.95rem] font-semibold transition-[transform,box-shadow] duration-150 ${
+                    selected
+                      ? 'border-ink bg-primary-soft text-ink shadow-hard-sm'
+                      : 'border-line bg-surface-soft text-ink hover:-translate-y-0.5 hover:border-ink'
+                  }`}
                   onClick={() => chooseSubject(id)}
                   aria-pressed={selected}
                 >
-                  <img src={`/mascots/${item.mascot}.webp`} alt="" loading="lazy" />
+                  <img
+                    src={`/mascots/${item.mascot}.webp`}
+                    alt=""
+                    loading="lazy"
+                    className="size-8 rounded-lg border-2 border-ink bg-paper object-cover"
+                  />
                   <span>{item.shortName}</span>
                 </button>
               );
@@ -199,14 +235,14 @@ export function Learn() {
           </div>
         </div>
 
-        <div className="form-row tutorial-topic-row">
-          <label htmlFor="learn-topic" className="field-label">
+        <div className="mt-4 flex flex-col gap-2.5">
+          <label htmlFor="learn-topic" className={fieldLabel}>
             Topic
           </label>
-          <div className="select-wrap">
+          <div className="relative flex items-center">
             <select
               id="learn-topic"
-              className="input select-input"
+              className={`${input} cursor-pointer appearance-none pr-11`}
               value={topic}
               onChange={(event) => setTopic(event.target.value)}
             >
@@ -216,33 +252,36 @@ export function Learn() {
                 </option>
               ))}
             </select>
-            <ChevronDown size={18} aria-hidden="true" />
+            <ChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute right-3.5 text-ink-soft" />
           </div>
-          <span className="field-hint">{topicQuestionCount} practice questions on this topic in the bank.</span>
+          <span className={fieldHint}>{topicQuestionCount} practice questions on this topic in the bank.</span>
         </div>
 
         {embedUrl ? (
-          <div className="video-frame">
+          <div className="mt-4 aspect-video w-full overflow-hidden rounded-2xl border-2 border-ink bg-black">
             <iframe
               src={embedUrl}
               title={`${meta.name} tutorial: ${topic}`}
               loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              className="size-full"
             />
           </div>
         ) : (
-          <div className="video-empty">
+          <div className="mt-4 flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line bg-surface-soft p-8 text-center text-ink-soft">
             <PlayCircle size={30} />
-            <strong>No tutorial video for this topic yet.</strong>
-            <span>Pick another topic while we add more videos.</span>
+            <strong className="font-display text-base font-semibold text-ink">
+              No tutorial video for this topic yet.
+            </strong>
+            <span className="text-sm font-semibold">Pick another topic while we add more videos.</span>
           </div>
         )}
 
-        <div className="tutorial-actions">
-          <div className="tutorial-actions-text">
-            <strong>{topic}</strong>
-            <span>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t-2 border-line pt-4">
+          <div className="flex flex-col">
+            <strong className="font-display text-base font-semibold text-ink">{topic}</strong>
+            <span className="text-sm font-semibold text-ink-soft">
               {topicQuestionCount === 0
                 ? 'No questions yet'
                 : `${topicTestSize} question${topicTestSize === 1 ? '' : 's'} in this test`}
@@ -250,7 +289,7 @@ export function Learn() {
           </div>
           <button
             type="button"
-            className="btn btn-primary"
+            className={btn('primary')}
             onClick={() => setTestTopic(topic)}
             disabled={topicQuestionCount === 0}
           >
@@ -259,67 +298,83 @@ export function Learn() {
         </div>
       </section>
 
-      <div className="learn-overview">
-        <section className="card streak-mini-card">
-          <div className="streak-mini-head">
+      <div className="mt-5 grid gap-4 lg:grid-cols-2">
+        <section className={`${card} p-5`}>
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="mini-kicker">
+              <span className={miniKicker}>
                 <Flame size={15} /> Current streak
               </span>
-              <div className="streak-mini-number">
-                {streak.current} <span>{streak.current === 1 ? 'day' : 'days'}</span>
+              <div className="mt-1 font-display text-4xl font-bold leading-none text-ink">
+                {streak.current} <span className="text-lg font-semibold text-ink-soft">{streak.current === 1 ? 'day' : 'days'}</span>
               </div>
             </div>
-            <span className="streak-mini-flame">
+            <span className="inline-flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-orange-soft">
               <Flame size={27} fill="#ff8a4c" />
             </span>
           </div>
-          <div className="week-dots on-paper" aria-label="Last seven days">
-            {week.map((day) => (
-              <div className="week-day" key={day.date}>
-                <span
-                  className={`week-dot ${day.active ? 'active' : ''} ${day.date === today ? 'today' : ''}`}
-                  title={humanDay(day.date)}
-                >
-                  {day.active ? <Check size={16} strokeWidth={3} /> : parseDayKey(day.date).getDate()}
-                </span>
-                <span className="week-name">
-                  {parseDayKey(day.date).toLocaleDateString('en-NG', { weekday: 'narrow' })}
-                </span>
-              </div>
-            ))}
+          <div className="mt-4 flex justify-between gap-1.5" aria-label="Last seven days">
+            {week.map((day) => {
+              const active = day.active;
+              const isToday = day.date === today;
+              return (
+                <div className="flex flex-col items-center gap-1" key={day.date}>
+                  <span
+                    className={`inline-flex size-9 items-center justify-center rounded-full border-2 text-sm font-extrabold ${
+                      active
+                        ? 'border-ink bg-success text-on-success'
+                        : isToday
+                          ? 'border-primary bg-primary-soft text-ink'
+                          : 'border-line bg-surface-soft text-ink-soft'
+                    }`}
+                    title={humanDay(day.date)}
+                  >
+                    {active ? <Check size={16} strokeWidth={3} /> : parseDayKey(day.date).getDate()}
+                  </span>
+                  <span className="text-xs font-extrabold text-ink-soft">
+                    {parseDayKey(day.date).toLocaleDateString('en-NG', { weekday: 'narrow' })}
+                  </span>
+                </div>
+              );
+            })}
           </div>
-          <div className="streak-mini-foot">
+          <div className="mt-4 flex items-center justify-between border-t-2 border-line pt-3 text-sm font-bold text-ink-soft">
             <span>Longest streak</span>
-            <strong>
+            <strong className="text-ink">
               {streak.longest} {streak.longest === 1 ? 'day' : 'days'}
             </strong>
           </div>
         </section>
 
-        <section className="card today-card">
-          <div className="side-card-head">
+        <section className={`${card} p-5`}>
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="mini-kicker">Today&apos;s log</span>
-              <h3>{logsToday.length === 0 ? 'Nothing yet' : `${logsToday.length} note${logsToday.length === 1 ? '' : 's'} saved`}</h3>
+              <span className={miniKicker}>Today&apos;s log</span>
+              <h3 className="mt-1 font-display text-xl font-semibold text-ink">
+                {logsToday.length === 0 ? 'Nothing yet' : `${logsToday.length} note${logsToday.length === 1 ? '' : 's'} saved`}
+              </h3>
             </div>
-            <span className="count-badge">{logsToday.length}</span>
+            <span className="inline-flex min-w-9 items-center justify-center rounded-full border-2 border-ink bg-yellow px-2.5 py-1 font-display text-sm font-bold text-on-accent">
+              {logsToday.length}
+            </span>
           </div>
 
           {logsToday.length === 0 ? (
-            <div className="side-empty">
-              <img src="/mascots/numi.webp" alt="" loading="lazy" />
-              <p>Your first note today unlocks a topic check. Write a few lines and see what you remember.</p>
+            <div className="mt-3 flex items-center gap-3 rounded-2xl border-2 border-dashed border-line bg-surface-soft p-3.5">
+              <img src="/mascots/numi.webp" alt="" loading="lazy" className="size-16 shrink-0 rounded-2xl border-2 border-ink object-cover" />
+              <p className="text-sm font-semibold leading-snug text-ink-soft">
+                Your first note today unlocks a topic check. Write a few lines and see what you remember.
+              </p>
             </div>
           ) : (
-            <div className="today-list">
+            <div className="mt-3 flex flex-col gap-2.5">
               {logsToday.map((log) => {
                 const attempt = attemptForLog(log.id);
                 return (
-                  <div className={`log-entry ${attempt ? 'checked' : ''}`} key={log.id}>
-                    <div className="log-entry-head">
+                  <div className="rounded-2xl border-2 border-line bg-surface-soft p-3.5" key={log.id}>
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <SubjectChip subject={log.subject} />
-                      <span className={`badge ${attempt ? 'badge-checked' : 'badge-pending'}`}>
+                      <span className={attempt ? badgeChecked : badgePending}>
                         {attempt ? (
                           <>
                             <CheckCircle2 size={13} /> Checked {attempt.score}/{attempt.total}
@@ -329,10 +384,10 @@ export function Learn() {
                         )}
                       </span>
                     </div>
-                    <h4>{log.topic}</h4>
-                    <p>{log.learned}</p>
+                    <h4 className="mt-2 font-display text-base font-semibold text-ink">{log.topic}</h4>
+                    <p className="mt-1 text-sm font-semibold leading-snug text-ink-soft">{log.learned}</p>
                     {!attempt ? (
-                      <button type="button" className="btn btn-sm btn-primary btn-block" onClick={() => setActiveLog(log)}>
+                      <button type="button" className={`${btn('primary', 'sm', true)} mt-3`} onClick={() => setActiveLog(log)}>
                         Take topic check <ArrowRight size={16} />
                       </button>
                     ) : null}
@@ -344,33 +399,40 @@ export function Learn() {
         </section>
       </div>
 
-      <section className="card topic-tests-card">
-        <div className="section-head">
+      <section className={`${card} mt-5 p-5 sm:p-6`}>
+        <div className={sectionHead}>
           <div>
-            <span className="mini-kicker">
+            <span className={miniKicker}>
               <ListChecks size={15} /> Topic tests
             </span>
-            <h2>{meta.name} topic tests</h2>
-            <p className="topic-tests-intro">
+            <h2 className={sectionTitle}>{meta.name} topic tests</h2>
+            <p className={topicIntro}>
               Pick a topic and answer up to {TOPIC_TEST_LENGTH} questions on it. Your score shows as a percentage out of 100%.
             </p>
           </div>
-          <span className="how-time">{meta.topics.length} topics · {subjectQuestionCount(subject)} questions</span>
+          <span className={howTime}>
+            {meta.topics.length} topics · {subjectQuestionCount(subject)} questions
+          </span>
         </div>
 
-        <div className="topic-test-grid">
+        <div className="grid gap-2.5 md:grid-cols-2">
           {meta.topics.map((item) => {
             const count = BANK_BY_TOPIC.get(`${subject}::${item}`)?.length ?? 0;
             const size = Math.min(count, TOPIC_TEST_LENGTH);
             return (
-              <div className="topic-test-row" key={item}>
-                <div className="topic-test-text">
-                  <h3>{item}</h3>
-                  <span>{count === 0 ? 'No questions yet' : `${size} question${size === 1 ? '' : 's'}`}</span>
+              <div
+                className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border-2 border-line bg-surface-soft p-3"
+                key={item}
+              >
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-display text-base font-semibold leading-snug text-ink">{item}</h3>
+                  <span className="text-xs font-bold text-ink-soft">
+                    {count === 0 ? 'No questions yet' : `${size} question${size === 1 ? '' : 's'}`}
+                  </span>
                 </div>
                 <button
                   type="button"
-                  className="btn btn-sm btn-primary"
+                  className={btn('primary', 'sm')}
                   onClick={() => setTestTopic(item)}
                   disabled={count === 0}
                 >
@@ -382,13 +444,13 @@ export function Learn() {
         </div>
       </section>
 
-      <section className="card journal-card">
-        <div className="section-head">
+      <section className={`${card} mt-5 p-5 sm:p-6`}>
+        <div className={sectionHead}>
           <div>
-            <span className="mini-kicker">Your notes</span>
-            <h2>Learning journal</h2>
+            <span className={miniKicker}>Your notes</span>
+            <h2 className={sectionTitle}>Learning journal</h2>
           </div>
-          <span className="how-time">
+          <span className={howTime}>
             {state.learningLogs.length} {state.learningLogs.length === 1 ? 'note' : 'notes'} in total
           </span>
         </div>
@@ -400,22 +462,25 @@ export function Learn() {
             text="Log one small idea below. Koko will help you turn it into a topic check and lock in your streak."
           />
         ) : (
-          <div className="journal-list">
+          <div className="flex flex-col gap-2.5">
             {journal.map((log) => {
               const attempt = attemptForLog(log.id);
               return (
-                <article className="journal-item" key={log.id}>
-                  <div className="journal-date">
-                    <strong>{humanDay(log.date)}</strong>
-                    <span>
+                <article
+                  className="flex flex-wrap gap-3 rounded-2xl border-2 border-line bg-surface-soft p-3.5 sm:flex-nowrap"
+                  key={log.id}
+                >
+                  <div className="min-w-[84px] shrink-0 sm:border-r-2 sm:border-line sm:pr-3">
+                    <strong className="block font-display text-sm font-semibold text-ink">{humanDay(log.date)}</strong>
+                    <span className="text-xs font-bold text-ink-soft">
                       {new Date(log.createdAt).toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
-                  <div className="journal-body">
-                    <div className="journal-top">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <SubjectChip subject={log.subject} />
-                      <span className="journal-topic">{log.topic}</span>
-                      <span className={`badge ${attempt ? 'badge-checked' : 'badge-pending'}`}>
+                      <span className={topicChip}>{log.topic}</span>
+                      <span className={attempt ? badgeChecked : badgePending}>
                         {attempt
                           ? `Checked ${attempt.score}/${attempt.total}`
                           : log.date === today
@@ -423,8 +488,10 @@ export function Learn() {
                             : 'Not checked'}
                       </span>
                     </div>
-                    <p className="journal-note">{log.learned}</p>
-                    <span className="confidence-tag">{CONFIDENCE_LABEL[log.confidence]}</span>
+                    <p className="mt-2 text-sm font-semibold leading-normal text-ink">{log.learned}</p>
+                    <span className="mt-1.5 inline-block text-xs font-bold text-ink-soft">
+                      {CONFIDENCE_LABEL[log.confidence]}
+                    </span>
                   </div>
                 </article>
               );
@@ -433,44 +500,44 @@ export function Learn() {
         )}
       </section>
 
-      <section className="card log-card daily-log-card" id="daily-log">
-        <div className="card-heading mimi-heading">
-          <span className="mini-kicker">
-            <Pencil size={15} /> Daily log
+      <section className={`${card} mt-5 p-5 sm:p-6`} id="daily-log">
+        <span className={miniKicker}>
+          <Pencil size={15} /> Daily log
+        </span>
+        <div className="mt-2 flex items-start gap-3">
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl border-2 border-ink bg-primary text-on-primary">
+            <MessageCircle size={24} />
           </span>
-          <div className="mimi-title-row">
-            <span className="mimi-badge" aria-hidden="true">
-              <MessageCircle size={24} />
-            </span>
-            <div>
-              <h2>Explain what you learned to Mimi in your own words</h2>
-              <p>Mimi is listening. If you can say it simply, you understand it.</p>
-            </div>
+          <div>
+            <h2 className="font-display text-xl font-semibold leading-snug text-ink sm:text-2xl">
+              Explain what you learned to Mimi in your own words
+            </h2>
+            <p className="mt-1 text-sm font-semibold text-ink-soft">
+              Mimi is listening. If you can say it simply, you understand it.
+            </p>
           </div>
         </div>
 
-        <form onSubmit={(event) => void handleSubmit(event)} className="log-form" noValidate>
-          <div className="log-context">
-            <span className="field-label">Logging about</span>
-            <div className="log-context-chips">
-              <SubjectChip subject={subject} />
-              <span className="topic-chip">{topic}</span>
-              <button type="button" className="text-link as-button" onClick={scrollToTutorial}>
-                Change
-              </button>
-            </div>
+        <form onSubmit={(event) => void handleSubmit(event)} className="mt-4 flex flex-col gap-4" noValidate>
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border-2 border-line bg-surface-soft p-3">
+            <span className={fieldLabel}>Logging about</span>
+            <SubjectChip subject={subject} />
+            <span className={topicChip}>{topic}</span>
+            <button type="button" className={`${textLink} border-0 bg-transparent p-0`} onClick={scrollToTutorial}>
+              Change
+            </button>
           </div>
 
-          <div className="form-row">
-            <div className="label-row">
-              <label htmlFor="learn-note" className="field-label">
+          <div className={field}>
+            <div className={labelRow}>
+              <label htmlFor="learn-note" className={fieldLabel}>
                 What did you learn?
               </label>
-              <span className="field-hint">{learned.trim().length}/500</span>
+              <span className={fieldHint}>{learned.trim().length}/500</span>
             </div>
             <textarea
               id="learn-note"
-              className="input textarea"
+              className={textarea}
               placeholder={`e.g. ${PLACEHOLDERS[subject]}`}
               value={learned}
               onChange={(event) => {
@@ -482,31 +549,38 @@ export function Learn() {
             />
           </div>
 
-          <div className="form-row">
-            <span className="field-label">How confident do you feel?</span>
-            <div className="confidence-row" role="group" aria-label="Confidence">
-              {CONFIDENCE.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`confidence-btn ${confidence === item.id ? 'selected' : ''}`}
-                  style={confidence === item.id ? { background: item.color } : undefined}
-                  onClick={() => setConfidence(item.id)}
-                  aria-pressed={confidence === item.id}
-                >
-                  <span className="confidence-dot" style={{ background: item.color }} />
-                  {item.label}
-                </button>
-              ))}
+          <div className={field}>
+            <span className={fieldLabel}>How confident do you feel?</span>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Confidence">
+              {CONFIDENCE.map((item) => {
+                const selected = confidence === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`inline-flex items-center gap-2 rounded-2xl border-2 px-3.5 py-2 font-display text-sm font-semibold transition-[transform,box-shadow] duration-150 ${
+                      selected
+                        ? 'border-ink text-on-accent shadow-hard-sm'
+                        : 'border-line bg-surface-soft text-ink hover:border-ink'
+                    }`}
+                    style={selected ? { background: item.color } : undefined}
+                    onClick={() => setConfidence(item.id)}
+                    aria-pressed={selected}
+                  >
+                    <span className="size-3 rounded-full border-[1.5px] border-ink" style={{ background: item.color }} />
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {error ? <p className="form-error" role="alert">{error}</p> : null}
+          {error ? <p className={formError} role="alert">{error}</p> : null}
 
-          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={saving}>
+          <button type="submit" className={btn('primary', 'lg', true)} disabled={saving}>
             {saving ? 'Saving…' : <>Save &amp; take topic check <ArrowRight size={20} /></>}
           </button>
-          <p className="form-note">
+          <p className={formNote}>
             <Flame size={15} /> One log + one topic check = today counts toward your streak.
           </p>
         </form>

@@ -7,6 +7,7 @@ import { pickFlashcardQuestion, subjectQuestionCount, type Question } from '../d
 import { SUBJECTS } from '../data/subjects';
 import { formatClock } from '../lib/date';
 import { playGameOverSound } from '../lib/sound';
+import { btn, card, iconBtn, miniKicker, modalBody, modalFoot, topicChip } from '../lib/ui';
 import { useApp } from '../store/AppStore';
 import type { SubjectId } from '../types';
 
@@ -220,75 +221,82 @@ export function Flashcards() {
   const meta = question ? SUBJECTS[question.subject] : null;
 
   return (
-    <div className="flashcards-screen">
-      <header className="flashcards-topbar">
-        <button type="button" className="icon-btn flashcards-close" onClick={() => void closePage()} aria-label="Close flashcards">
+    <div className="fixed inset-0 z-[60] overflow-y-auto bg-canvas px-4 pt-4 pb-8 sm:px-6">
+      <header className="mx-auto flex max-w-3xl flex-wrap items-center gap-2.5">
+        <button type="button" className={iconBtn} onClick={() => void closePage()} aria-label="Close flashcards">
           <X size={20} />
         </button>
-        <div className="flashcards-title">
+        <div className="inline-flex items-center gap-1.5 font-display text-lg font-semibold text-ink">
           <Layers size={18} /> Flashcards
         </div>
         {pool ? (
-          <div className="flashcards-stats" aria-label="Flashcard session">
-            <span className="flashcard-stat">
-              <strong>{score}</strong> score
+          <div className="ml-auto flex flex-wrap items-center gap-1.5" aria-label="Flashcard session">
+            <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-paper px-2.5 py-1 text-xs font-bold text-ink-soft">
+              <strong className="text-ink">{score}</strong> score
             </span>
-            <span className="flashcard-stat">
-              <strong>{answered}</strong> answered
+            <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-paper px-2.5 py-1 text-xs font-bold text-ink-soft">
+              <strong className="text-ink">{answered}</strong> answered
             </span>
-            <span className="flashcard-stat">
-              <Trophy size={14} /> <strong>{bestScore}</strong> best
+            <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-paper px-2.5 py-1 text-xs font-bold text-ink-soft">
+              <Trophy size={14} /> <strong className="text-ink">{bestScore}</strong> best
             </span>
           </div>
         ) : (
-          <div className="flashcards-stats" aria-label="Flashcard records">
-            <span className="flashcard-stat">
-              <strong>{state.flashcards.answered}</strong> answered
+          <div className="ml-auto flex flex-wrap items-center gap-1.5" aria-label="Flashcard records">
+            <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-paper px-2.5 py-1 text-xs font-bold text-ink-soft">
+              <strong className="text-ink">{state.flashcards.answered}</strong> answered
             </span>
-            <span className="flashcard-stat">
-              <Trophy size={14} /> <strong>{state.flashcards.highScore}</strong> best
+            <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-paper px-2.5 py-1 text-xs font-bold text-ink-soft">
+              <Trophy size={14} /> <strong className="text-ink">{state.flashcards.highScore}</strong> best
             </span>
           </div>
         )}
       </header>
 
       {!pool ? (
-        <div className="flashcards-picker">
-          <div className="flashcards-picker-head">
-            <span className="mini-kicker">
+        <div className="mx-auto mt-6 max-w-3xl">
+          <div className="text-center">
+            <span className={miniKicker}>
               <Target size={15} /> Pick a pool
             </span>
-            <h2>What do you want to practice?</h2>
-            <p>Pick one subject, or mix all four subjects. Maths cards give 40 seconds. Other cards give 20 seconds.</p>
+            <h2 className="mt-1 font-display text-[clamp(1.7rem,3.5vw,2.4rem)] font-bold leading-tight text-ink">
+              What do you want to practice?
+            </h2>
+            <p className="mx-auto mt-2 max-w-[560px] text-base font-semibold leading-normal text-ink-soft">
+              Pick one subject, or mix all four subjects. Maths cards give 40 seconds. Other cards give 20 seconds.
+            </p>
           </div>
 
-          <div className="flashcards-pool-grid">
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {pools.map((item) => {
               const single = item.ids.length === 1 ? SUBJECTS[item.ids[0]] : null;
               return (
                 <button
                   key={item.key}
                   type="button"
-                  className={`flashcards-pool-card ${single ? '' : 'mixed'}`}
-                  style={
-                    single
-                      ? { background: single.soft, borderColor: single.deep }
-                      : { background: 'var(--purple-soft)', borderColor: 'var(--purple)' }
-                  }
+                  className={`${card} flex w-full items-center gap-3 p-4 text-left transition-[transform,box-shadow] duration-150 hover:-translate-y-1 ${
+                    single ? 'bg-paper' : 'bg-purple-soft'
+                  }`}
                   onClick={() => startPool(item)}
                 >
-                  <span className="flashcards-pool-icon">
-                    {single ? <Avatar id={single.mascot} size={46} /> : <Layers size={26} />}
+                  <span className="shrink-0">
+                    {single ? (
+                      <Avatar id={single.mascot} size={46} />
+                    ) : (
+                      <span className="inline-flex size-12 items-center justify-center rounded-2xl border-2 border-ink bg-paper text-ink">
+                        <Layers size={26} />
+                      </span>
+                    )}
                   </span>
-                  <span className="flashcards-pool-text">
-                    <strong>{item.label}</strong>
-                    <small>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block font-display text-lg font-semibold text-ink">{item.label}</strong>
+                    <small className="mt-0.5 block text-xs font-bold leading-snug text-ink-soft">
                       {single
                         ? `${single.topics.length} topics · ${subjectQuestionCount(single.id)} questions`
                         : `All ${profile.subjects.length} subjects · ${profile.subjects.reduce((sum, id) => sum + subjectQuestionCount(id), 0)} questions`}
                     </small>
                   </span>
-                  <span className="flashcards-pool-go">
+                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime text-on-accent">
                     <Play size={16} fill="currentColor" />
                   </span>
                 </button>
@@ -296,33 +304,35 @@ export function Flashcards() {
             })}
           </div>
 
-          <p className="flashcards-picker-note">
+          <p className="mx-auto mt-4 max-w-[620px] text-center text-sm font-semibold leading-normal text-ink-soft">
             Answer a card correctly and the next card comes at once. If time runs out or you miss a card, the round ends
             with your score and time tips.
           </p>
         </div>
       ) : question && meta ? (
-        <div className="flashcards-stage">
-          <div className="flashcards-card-wrap">
-            <div className="flashcards-pool-tag">
-              <span className="topic-chip">{pool.label}</span>
-              <span className="flashcards-pool-hint">A correct answer moves to the next card at once.</span>
-            </div>
-            <FlashcardCard key={`${question.id}-${round}`} question={question} onResult={handleResult} />
-            {saving ? <p className="flashcards-save-note" role="status">Saving your round…</p> : null}
-            {!gameOver && saveError ? (
-              <div className="flashcards-save-error" role="alert">
-                <span>{saveError}</span>
-                <button type="button" className="btn btn-sm btn-primary" onClick={() => void closePage()} disabled={saving}>
-                  Try again
-                </button>
-              </div>
-            ) : null}
+        <div className="mx-auto mt-5 max-w-2xl">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span className={topicChip}>{pool.label}</span>
+            <span className="text-xs font-bold text-ink-soft">A correct answer moves to the next card at once.</span>
           </div>
+          <FlashcardCard key={`${question.id}-${round}`} question={question} onResult={handleResult} />
+          {saving ? (
+            <p className="mt-2.5 text-center text-sm font-bold text-ink-soft" role="status">
+              Saving your round…
+            </p>
+          ) : null}
+          {!gameOver && saveError ? (
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-danger bg-danger-soft p-3 text-sm font-bold text-danger" role="alert">
+              <span>{saveError}</span>
+              <button type="button" className={btn('primary', 'sm')} onClick={() => void closePage()} disabled={saving}>
+                Try again
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
-      <div className="flashcards-endless-note">
+      <div className="mt-4 text-center text-xs font-bold text-ink-soft">
         {pool ? `${pool.label} · correct answers move you on` : 'Endless flashcards'}
       </div>
 
@@ -339,39 +349,43 @@ export function Flashcards() {
               subtitle="Here is how this round went."
               onClose={() => void closePage()}
               leading={
-                <span className="flashcard-over-badge">
+                <span className="inline-flex size-11 items-center justify-center rounded-2xl border-2 border-ink bg-yellow text-on-accent">
                   <ShieldAlert size={22} />
                 </span>
               }
             />
-            <div className="modal-body flashcard-over-body">
-              <div className="flashcard-over-score">
-                <span>Your score</span>
-                <strong>{gameOver.score}</strong>
-                <small>{gameOver.score === 1 ? 'correct card' : 'correct cards'}</small>
+            <div className={modalBody}>
+              <div className="rounded-2xl border-2 border-ink bg-surface-soft p-4 text-center">
+                <span className="text-xs font-extrabold uppercase tracking-wide text-ink-soft">Your score</span>
+                <strong className="mt-1 block font-display text-5xl font-bold leading-none text-ink">{gameOver.score}</strong>
+                <small className="mt-1 block text-sm font-bold text-ink-soft">
+                  {gameOver.score === 1 ? 'correct card' : 'correct cards'}
+                </small>
               </div>
 
-              <div className="flashcard-over-stats">
-                <div>
-                  <Target size={17} />
-                  <span>Questions answered</span>
-                  <strong>{gameOver.answered}</strong>
+              <div className="grid gap-2 sm:grid-cols-3">
+                <div className="rounded-2xl border-2 border-line bg-surface-soft p-3 text-center">
+                  <Target size={17} className="mx-auto text-ink-soft" />
+                  <span className="mt-1 block text-xs font-bold text-ink-soft">Questions answered</span>
+                  <strong className="block font-display text-lg font-bold text-ink">{gameOver.answered}</strong>
                 </div>
-                <div>
-                  <Clock size={17} />
-                  <span>Time played</span>
-                  <strong>{formatClock(gameOver.durationSeconds)}</strong>
+                <div className="rounded-2xl border-2 border-line bg-surface-soft p-3 text-center">
+                  <Clock size={17} className="mx-auto text-ink-soft" />
+                  <span className="mt-1 block text-xs font-bold text-ink-soft">Time played</span>
+                  <strong className="block font-display text-lg font-bold text-ink">{formatClock(gameOver.durationSeconds)}</strong>
                 </div>
-                <div>
-                  <Trophy size={17} />
-                  <span>Best score</span>
-                  <strong>{Math.max(state.flashcards.highScore, gameOver.score)}</strong>
+                <div className="rounded-2xl border-2 border-line bg-surface-soft p-3 text-center">
+                  <Trophy size={17} className="mx-auto text-ink-soft" />
+                  <span className="mt-1 block text-xs font-bold text-ink-soft">Best score</span>
+                  <strong className="block font-display text-lg font-bold text-ink">
+                    {Math.max(state.flashcards.highScore, gameOver.score)}
+                  </strong>
                 </div>
               </div>
 
-              <div className="flashcard-tips">
-                <strong>Time management tips</strong>
-                <ul>
+              <div className="rounded-2xl border-2 border-line bg-surface-soft p-3.5">
+                <strong className="font-display text-base font-semibold text-ink">Time management tips</strong>
+                <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-4 text-sm font-semibold leading-snug text-ink-soft">
                   {gameOverTips(gameOver.score, gameOver.answered, gameOver.durationSeconds).map((tip, index) => (
                     <li key={index}>{tip}</li>
                   ))}
@@ -379,24 +393,24 @@ export function Flashcards() {
               </div>
 
               {saveError ? (
-                <div className="flashcards-save-error" role="alert">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-danger bg-danger-soft p-3 text-sm font-bold text-danger" role="alert">
                   <span>{saveError}</span>
-                  <button type="button" className="btn btn-sm btn-primary" onClick={retrySave} disabled={saving}>
+                  <button type="button" className={btn('primary', 'sm')} onClick={retrySave} disabled={saving}>
                     Try again
                   </button>
                 </div>
               ) : null}
             </div>
-            <div className="modal-foot flashcard-over-foot">
+            <div className={modalFoot}>
               <button
                 type="button"
-                className="btn btn-primary"
+                className={btn('primary')}
                 onClick={() => poolRef.current && startPool(poolRef.current)}
                 disabled={saving}
               >
                 <RotateCcw size={16} /> Play again
               </button>
-              <button type="button" className="btn btn-paper" onClick={() => void closePage()}>
+              <button type="button" className={btn('paper')} onClick={() => void closePage()}>
                 Go home
               </button>
             </div>

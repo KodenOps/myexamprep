@@ -324,18 +324,25 @@ export async function pullStateFromCloud(username: string): Promise<CloudSnapsho
       }))
       .reverse(),
     examAttempts: (examRes.data ?? [])
-      .map((row: Row) => ({
-        id: String(row.id),
-        date: String(row.attempt_date),
-        subjects: row.subjects as SubjectSelection,
-        answers: asAnswers(row.answers),
-        rawScore: Number(row.raw_score),
-        total: Number(row.total),
-        scaledScore: Number(row.scaled_score),
-        perSubject: (Array.isArray(row.per_subject) ? row.per_subject : []) as SubjectScore[],
-        durationSeconds: Number(row.duration_seconds),
-        createdAt: String(row.created_at),
-      }))
+      .map((row: Row) => {
+        const attemptSubjects = (Array.isArray(row.subjects) ? row.subjects : []) as SubjectId[];
+        const perSubject = (Array.isArray(row.per_subject) ? row.per_subject : []) as SubjectScore[];
+        const single =
+          perSubject.length === 1 || attemptSubjects.length === 1;
+        return {
+          id: String(row.id),
+          date: String(row.attempt_date),
+          mode: single ? ('single' as const) : ('full' as const),
+          subjects: single && perSubject.length > 0 ? [perSubject[0].subject] : attemptSubjects,
+          answers: asAnswers(row.answers),
+          rawScore: Number(row.raw_score),
+          total: Number(row.total),
+          scaledScore: Number(row.scaled_score),
+          perSubject,
+          durationSeconds: Number(row.duration_seconds),
+          createdAt: String(row.created_at),
+        };
+      })
       .reverse(),
     quizAttempts: (quizRes.data ?? [])
       .map((row: Row) => ({

@@ -3,6 +3,22 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { AVATAR_MAP, SUBJECTS } from '../data/subjects';
 import type { AvatarId, SubjectId } from '../types';
+import {
+  chip,
+  emptyArt,
+  emptyState,
+  emptyText,
+  emptyTitle,
+  iconBtn,
+  modalBackdrop,
+  modalHead,
+  modalPanel,
+  modalSizes,
+  modalSub,
+  modalTitle,
+  progressFill,
+  progressTrack,
+} from '../lib/ui';
 
 export function Avatar({
   id,
@@ -18,17 +34,17 @@ export function Avatar({
   const meta = AVATAR_MAP[id];
   return (
     <span
-      className={`avatar ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-ink ${className}`}
       style={{ width: size, height: size, background: meta.color, ...style }}
     >
-      <img src={meta.image} alt={`${meta.name} avatar`} loading="lazy" />
+      <img src={meta.image} alt={`${meta.name} avatar`} loading="lazy" className="size-full object-cover" />
     </span>
   );
 }
 
 export function ProgressBar({
   value,
-  color = 'var(--purple)',
+  color = 'var(--c-primary)',
   className = '',
 }: {
   value: number;
@@ -37,8 +53,8 @@ export function ProgressBar({
 }) {
   const safe = Math.max(0, Math.min(100, Math.round(value)));
   return (
-    <div className={`progress-track ${className}`} role="progressbar" aria-valuenow={safe} aria-valuemin={0} aria-valuemax={100}>
-      <span className="progress-fill" style={{ width: `${safe}%`, background: color }} />
+    <div className={`${progressTrack} ${className}`} role="progressbar" aria-valuenow={safe} aria-valuemin={0} aria-valuemax={100}>
+      <span className={progressFill} style={{ width: `${safe}%`, background: color }} />
     </div>
   );
 }
@@ -46,11 +62,12 @@ export function ProgressBar({
 export function SubjectChip({ subject, subtle = false }: { subject: SubjectId; subtle?: boolean }) {
   const meta = SUBJECTS[subject];
   return (
-    <span
-      className={`chip subject-chip ${subtle ? 'subject-chip-subtle' : ''}`}
-      style={subtle ? { color: meta.deep, borderColor: meta.color } : { background: meta.soft, color: meta.deep, borderColor: meta.deep }}
-    >
-      <span className="chip-dot" style={{ background: meta.color, borderColor: meta.deep }} />
+    <span className={`${chip} ${subtle ? '' : 'bg-surface-soft'}`}>
+      <span
+        className="size-2.5 shrink-0 rounded-full border border-ink"
+        style={{ background: meta.color }}
+        aria-hidden="true"
+      />
       {meta.shortName}
     </span>
   );
@@ -101,12 +118,13 @@ export function Modal({
 
   return createPortal(
     <div
-      className="modal-backdrop"
+      data-modal-backdrop=""
+      className={modalBackdrop}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && dismissible) onClose();
       }}
     >
-      <div className={`modal modal-${size}`} role="dialog" aria-modal="true" aria-label={label}>
+      <div className={`${modalPanel} ${modalSizes[size]}`} role="dialog" aria-modal="true" aria-label={label}>
         {children}
       </div>
     </div>,
@@ -126,14 +144,14 @@ export function ModalHead({
   leading?: ReactNode;
 }) {
   return (
-    <div className="modal-head">
-      {leading ? <div className="modal-head-leading">{leading}</div> : null}
-      <div className="modal-head-text">
-        <h2 className="modal-title">{title}</h2>
-        {subtitle ? <p className="modal-sub">{subtitle}</p> : null}
+    <div className={modalHead}>
+      {leading ? <div className="shrink-0">{leading}</div> : null}
+      <div className="min-w-0 flex-1">
+        <h2 className={modalTitle}>{title}</h2>
+        {subtitle ? <p className={modalSub}>{subtitle}</p> : null}
       </div>
       {onClose ? (
-        <button type="button" className="icon-btn modal-close" aria-label="Close dialog" onClick={onClose}>
+        <button type="button" className={`${iconBtn} size-9 rounded-xl`} aria-label="Close dialog" onClick={onClose}>
           <X size={20} strokeWidth={2.5} />
         </button>
       ) : null}
@@ -160,11 +178,13 @@ export function Confetti({ count = 38 }: { count?: number }) {
   );
 
   return (
-    <div className="confetti-layer" aria-hidden="true">
+    <div className="pointer-events-none absolute inset-0 z-[6] overflow-hidden" aria-hidden="true">
       {pieces.map((piece, index) => (
         <span
           key={index}
-          className={`confetti-piece ${piece.round ? 'round' : ''}`}
+          className={`absolute -top-[18px] border-[1.5px] border-ink [animation-fill-mode:forwards] [animation-name:confettiFall] [animation-timing-function:cubic-bezier(0.2,0.65,0.4,1)] ${
+            piece.round ? 'rounded-full' : 'rounded-[3px]'
+          }`}
           style={
             {
               left: `${piece.left}%`,
@@ -194,16 +214,16 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="empty-state">
+    <div className={emptyState}>
       {image ? (
-        <span className="empty-art">
-          <img src={image} alt="" loading="lazy" />
+        <span className={emptyArt}>
+          <img src={image} alt="" loading="lazy" className="size-full object-cover" />
         </span>
       ) : null}
       <div>
-        <h3>{title}</h3>
-        <p>{text}</p>
-        {action ? <div className="empty-action">{action}</div> : null}
+        <h3 className={emptyTitle}>{title}</h3>
+        <p className={emptyText}>{text}</p>
+        {action ? <div className="mt-3">{action}</div> : null}
       </div>
     </div>
   );

@@ -6,6 +6,18 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import { useApp } from '../store/AppStore';
 import type { AvatarId, SubjectId, SubjectSelection } from '../types';
 import { Avatar, Modal, ModalHead } from './ui';
+import { btn, field, fieldHint, fieldLabel, formError, input, labelRow, modalBody, modalFoot } from '../lib/ui';
+
+const avatarOptionBase =
+  'relative flex flex-col items-center gap-1.5 rounded-[18px] border-2 px-1.5 pt-2.5 pb-2 font-display text-[0.86rem] font-semibold text-ink transition-[transform,border-color,box-shadow,background-color] duration-150';
+const avatarIdle = `${avatarOptionBase} border-border-soft bg-surface-soft hover:-translate-y-0.5 hover:border-ink`;
+const avatarActive = `${avatarOptionBase} border-ink bg-primary-soft shadow-hard-sm`;
+
+const pickBase =
+  'relative flex w-full min-w-0 items-center gap-2.5 rounded-[18px] border-2 px-2.5 py-2.5 text-left text-ink transition-[transform,border-color,box-shadow,background-color] duration-150';
+const pickIdle = `${pickBase} border-border-soft bg-surface-soft hover:-translate-y-0.5 hover:border-ink`;
+const pickActive = `${pickBase} border-ink bg-primary-soft shadow-hard-sm`;
+const pickLocked = `${pickBase} cursor-default border-ink bg-lime-soft`;
 
 export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, updateProfile, logOut } = useApp();
@@ -83,60 +95,67 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
         subtitle="Change your avatar or subject combination."
         onClose={onClose}
       />
-      <div className="modal-body profile-body">
-        <div className="field">
-          <span className="field-label">Username</span>
-          <div className="input-wrap">
-            <span className="input-prefix">@</span>
+      <div className={`${modalBody} max-h-[68vh] overflow-y-auto`}>
+        <div className={field}>
+          <span className={fieldLabel}>Username</span>
+          <div className="relative flex items-center">
+            <span className="pointer-events-none absolute left-3.5 font-display text-[1.05rem] font-semibold text-ink-faint">@</span>
             <input
               id="profile-username"
-              className="input input-with-prefix"
+              className={`${input} pl-[34px]`}
               value={profile.username}
               readOnly
               spellCheck={false}
             />
           </div>
-          <span className="field-hint">Your username is your login. It cannot be changed.</span>
+          <span className={fieldHint}>Your username is your login. It cannot be changed.</span>
         </div>
 
-        <div className="field">
-          <span className="field-label">Pick your avatar</span>
-          <div className="avatar-grid avatar-grid-compact" role="group" aria-label="Choose avatar">
-            {AVATARS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`avatar-option ${avatar === item.id ? 'selected' : ''}`}
-                onClick={() => setAvatar(item.id)}
-                aria-pressed={avatar === item.id}
-              >
-                <Avatar id={item.id} size={56} />
-                <span>{item.name}</span>
-                {avatar === item.id ? (
-                  <span className="selected-check">
-                    <Check size={13} strokeWidth={3} />
-                  </span>
-                ) : null}
-              </button>
-            ))}
+        <div className={field}>
+          <span className={fieldLabel}>Pick your avatar</span>
+          <div className="grid grid-cols-4 gap-2" role="group" aria-label="Choose avatar">
+            {AVATARS.map((item) => {
+              const selected = avatar === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={selected ? avatarActive : avatarIdle}
+                  onClick={() => setAvatar(item.id)}
+                  aria-pressed={selected}
+                >
+                  <Avatar id={item.id} size={56} />
+                  <span>{item.name}</span>
+                  {selected ? (
+                    <span className="absolute top-1 right-1 inline-flex size-6 items-center justify-center rounded-full border-2 border-ink bg-primary text-on-primary">
+                      <Check size={13} strokeWidth={3} />
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="field">
-          <div className="label-row">
-            <span className="field-label">Your 4 JAMB subjects</span>
-            <span className="pick-count">{picked.length + 1} of 4</span>
+        <div className={field}>
+          <div className={labelRow}>
+            <span className={fieldLabel}>Your 4 JAMB subjects</span>
+            <span className="rounded-full border-2 border-ink bg-lime-soft px-2.5 py-1 text-xs font-black text-ink">
+              {picked.length + 1} of 4
+            </span>
           </div>
-          <div className="subject-pick-grid">
-            <div className="subject-pick locked">
+          <div className="grid gap-2.5 md:grid-cols-2">
+            <div className={pickLocked}>
               <Avatar id={SUBJECTS.english.mascot} size={52} />
-              <div className="subject-pick-text">
-                <h4>
+              <div className="min-w-0 flex-1">
+                <h4 className="flex items-center gap-1.5 font-display text-[1.02rem] font-semibold leading-tight text-ink">
                   English <Lock size={13} />
                 </h4>
-                <p>Compulsory for every JAMB candidate. · {subjectQuestionCount('english')} questions</p>
+                <p className="mt-1 text-[0.78rem] font-semibold leading-snug text-ink-soft">
+                  Compulsory for every JAMB candidate. · {subjectQuestionCount('english')} questions
+                </p>
               </div>
-              <span className="pick-check">
+              <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime text-on-accent">
                 <Check size={15} strokeWidth={3} />
               </span>
             </div>
@@ -147,18 +166,19 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
                 <button
                   key={id}
                   type="button"
-                  className={`subject-pick ${selected ? 'selected' : ''}`}
-                  style={selected ? { background: meta.soft } : undefined}
+                  className={selected ? pickActive : pickIdle}
                   onClick={() => toggleSubject(id)}
                   aria-pressed={selected}
                 >
                   <Avatar id={meta.mascot} size={52} />
-                  <div className="subject-pick-text">
-                    <h4>{meta.shortName}</h4>
-                    <p>{meta.mascotName}: {meta.tagline} · {subjectQuestionCount(id)} questions</p>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="font-display text-[1.02rem] font-semibold leading-tight text-ink">{meta.shortName}</h4>
+                    <p className="mt-1 text-[0.78rem] font-semibold leading-snug text-ink-soft">
+                      {meta.mascotName}: {meta.tagline} · {subjectQuestionCount(id)} questions
+                    </p>
                   </div>
                   {selected ? (
-                    <span className="pick-check">
+                    <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime text-on-accent">
                       <Check size={15} strokeWidth={3} />
                     </span>
                   ) : null}
@@ -168,22 +188,22 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
           </div>
         </div>
 
-        {error ? <p className="form-error" role="alert">{error}</p> : null}
+        {error ? <p className={formError} role="alert">{error}</p> : null}
 
-        <div className="profile-device">
-          <span className="profile-device-icon">
+        <div className="flex items-start gap-2.5 rounded-2xl border-2 border-dashed border-border-soft bg-surface-soft p-3 text-sm leading-snug text-ink-soft">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-paper text-link">
             {isSupabaseConfigured ? <Cloud size={18} /> : <CloudOff size={18} />}
           </span>
-          <div>
-            <strong>{syncLabel}</strong>
-            <p>
-              Logged in as <code>@{profile.username}</code>. Your progress is saved to your account. Log in on any device
+          <div className="min-w-0">
+            <strong className="font-extrabold text-ink">{syncLabel}</strong>
+            <p className="mt-0.5 font-semibold">
+              Logged in as <code className="rounded-md border border-line bg-paper px-1.5 py-0.5 text-xs font-extrabold text-ink">@{profile.username}</code>. Your progress is saved to your account. Log in on any device
               with your username and PIN.
             </p>
-            {state.sync.state === 'syncing' ? <RefreshCw size={14} className="spin" aria-hidden="true" /> : null}
+            {state.sync.state === 'syncing' ? <RefreshCw size={14} className="mt-1 animate-[spin_1s_linear_infinite]" aria-hidden="true" /> : null}
             <button
               type="button"
-              className="btn btn-paper btn-sm profile-logout-btn"
+              className={`${btn('paper', 'sm')} mt-2.5`}
               onClick={() => void handleLogout()}
               disabled={saving}
             >
@@ -192,11 +212,11 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
           </div>
         </div>
       </div>
-      <div className="modal-foot">
-        <button type="button" className="btn btn-paper" onClick={onClose} disabled={saving}>
+      <div className={modalFoot}>
+        <button type="button" className={btn('paper')} onClick={onClose} disabled={saving}>
           Cancel
         </button>
-        <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={saving}>
+        <button type="button" className={btn('primary')} onClick={() => void save()} disabled={saving}>
           {saving ? 'Saving…' : 'Save profile'}
         </button>
       </div>
