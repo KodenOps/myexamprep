@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -36,6 +37,7 @@ export function Aoc() {
   );
   const [activeId, setActiveId] = useState<AocSubjectId>(profile.subjects[0] ?? 'english');
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [listOpen, setListOpen] = useState(false);
   const [watched, setWatched] = useState<Record<string, boolean>>(loadWatched);
 
   useEffect(() => {
@@ -63,6 +65,7 @@ export function Aoc() {
 
   useEffect(() => {
     setCurrentIndex(0);
+    setListOpen(false);
   }, [subject.id]);
 
   const video = subject.videos[currentIndex] ?? subject.videos[0];
@@ -78,10 +81,12 @@ export function Aoc() {
   function selectSubject(id: AocSubjectId) {
     setActiveId(id);
     setCurrentIndex(0);
+    setListOpen(false);
   }
 
   function selectLesson(index: number) {
     setCurrentIndex(Math.min(Math.max(index, 0), subject.videos.length - 1));
+    setListOpen(false);
   }
 
   function toggleWatched() {
@@ -132,7 +137,11 @@ export function Aoc() {
         </div>
       </header>
 
-      <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="AOC subject playlists">
+      <div
+        className="mt-5 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap"
+        role="tablist"
+        aria-label="AOC subject playlists"
+      >
         {availableSubjects.map((item) => {
           const count = item.videos.filter((entry) => watched[`${item.id}:${entry.id}`]).length;
           const active = item.id === subject.id;
@@ -142,7 +151,7 @@ export function Aoc() {
               type="button"
               role="tab"
               aria-selected={active}
-              className={`inline-flex items-center gap-2.5 rounded-2xl border-2 px-3 py-2 text-left transition-[transform,box-shadow] duration-150 ${
+              className={`flex h-full min-w-0 items-center gap-2.5 rounded-2xl border-2 px-3 py-2.5 text-left transition-[transform,box-shadow] duration-150 ${
                 active
                   ? 'border-ink bg-primary-soft shadow-hard-sm'
                   : 'border-ink bg-paper hover:-translate-y-0.5 hover:bg-surface-muted'
@@ -154,9 +163,9 @@ export function Aoc() {
                 style={{ background: item.color }}
                 aria-hidden="true"
               />
-              <span className="flex flex-col">
+              <span className="flex min-w-0 flex-col">
                 <strong className="font-display text-sm font-semibold leading-tight text-ink">{item.name}</strong>
-                <small className="text-[0.7rem] font-bold text-ink-soft">
+                <small className="text-[0.68rem] font-bold leading-snug text-ink-soft min-[360px]:text-[0.7rem]">
                   {item.videos.length} videos · {count} watched
                 </small>
               </span>
@@ -166,7 +175,7 @@ export function Aoc() {
       </div>
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[330px_minmax(0,1fr)]">
-        <aside className={`${card} p-4 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto`} aria-label={`${subject.name} playlist`}>
+        <aside className={`${card} p-4 lg:sticky lg:top-5`} aria-label={`${subject.name} playlist`}>
           <div className="flex items-start justify-between gap-2">
             <div>
               <span className="text-[0.7rem] font-black uppercase tracking-[0.1em] text-ink-soft">Course playlist</span>
@@ -184,42 +193,67 @@ export function Aoc() {
             <span className="block h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
           </div>
 
-          <ol className="mt-3.5 flex flex-col gap-2">
-            {subject.videos.map((item, index) => {
-              const done = Boolean(watched[`${subject.id}:${item.id}`]);
-              const active = index === currentIndex;
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className={`flex w-full items-start gap-2.5 rounded-2xl border-2 p-2.5 text-left transition-colors ${
-                      active
-                        ? 'border-ink bg-primary-soft'
-                        : 'border-line bg-surface-soft hover:border-ink'
-                    }`}
-                    aria-current={active ? 'true' : undefined}
-                    onClick={() => selectLesson(index)}
-                  >
-                    <span
-                      className={`inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-ink font-display text-xs font-bold ${
-                        done ? 'bg-success text-on-success' : 'bg-paper text-ink'
+          <button
+            type="button"
+            className="mt-3 flex w-full items-center justify-between gap-2 rounded-2xl border-2 border-ink bg-surface-soft px-3 py-2.5 text-left transition-colors hover:bg-primary-soft"
+            onClick={() => setListOpen((value) => !value)}
+            aria-expanded={listOpen}
+            aria-controls="aoc-lesson-list"
+          >
+            <span className="inline-flex min-w-0 items-center gap-2 font-display text-sm font-semibold text-ink">
+              <PlayCircle size={16} className="shrink-0" /> Video list
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold text-ink-soft">
+              {listOpen ? 'Hide' : 'Show'} {subject.videos.length}
+              <ChevronDown
+                size={16}
+                className={`transition-transform duration-150 ${listOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </span>
+          </button>
+
+          {listOpen ? (
+            <ol
+              id="aoc-lesson-list"
+              className="mt-3 flex max-h-[min(55vh,420px)] flex-col gap-2 overflow-y-auto pr-1"
+            >
+              {subject.videos.map((item, index) => {
+                const done = Boolean(watched[`${subject.id}:${item.id}`]);
+                const active = index === currentIndex;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className={`flex w-full items-start gap-2.5 rounded-2xl border-2 p-2.5 text-left transition-colors ${
+                        active
+                          ? 'border-ink bg-primary-soft'
+                          : 'border-line bg-surface-soft hover:border-ink'
                       }`}
-                      aria-hidden="true"
+                      aria-current={active ? 'true' : undefined}
+                      onClick={() => selectLesson(index)}
                     >
-                      {done ? <Check size={15} strokeWidth={3} /> : index + 1}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <strong className="block text-[0.86rem] font-extrabold leading-snug text-ink">{item.title}</strong>
-                      <small className="mt-0.5 flex items-center gap-1 text-[0.72rem] font-bold text-ink-soft">
-                        <Clock size={12} /> {item.duration}
-                        {done ? ' · Watched' : ''}
-                      </small>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+                      <span
+                        className={`inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-ink font-display text-xs font-bold ${
+                          done ? 'bg-success text-on-success' : 'bg-paper text-ink'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {done ? <Check size={15} strokeWidth={3} /> : index + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <strong className="block text-[0.86rem] font-extrabold leading-snug text-ink">{item.title}</strong>
+                        <small className="mt-0.5 flex items-center gap-1 text-[0.72rem] font-bold text-ink-soft">
+                          <Clock size={12} /> {item.duration}
+                          {done ? ' · Watched' : ''}
+                        </small>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : null}
         </aside>
 
         <section className="min-w-0">
