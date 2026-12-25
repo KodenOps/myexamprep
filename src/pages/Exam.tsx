@@ -330,30 +330,32 @@ export function Exam() {
                 <Link
                   to={`/exam/results/${attempt.id}`}
                   key={attempt.id}
-                  className="flex flex-wrap items-center gap-3.5 rounded-[20px] border-2 border-ink bg-surface-soft p-3.5 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-hard sm:flex-nowrap"
+                  className="flex flex-col gap-3 rounded-[20px] border-2 border-ink bg-surface-soft p-3.5 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-hard sm:flex-row sm:flex-nowrap sm:items-center sm:gap-3.5"
                 >
-                  <div className="min-w-[84px] text-center font-display text-2xl font-bold leading-none text-ink">
-                    {attempt.scaledScore}
-                    <span className="text-sm font-semibold text-ink-soft">/{single ? '100' : '400'}</span>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <strong className="font-display text-base font-semibold text-ink">
-                        {humanDayFull(attempt.date)}
-                      </strong>
-                      <span className={badge}>{single ? 'Single subject' : 'Full exam'}</span>
-                      <span className="text-xs font-extrabold text-ink-soft">{grade.label}</span>
+                  <div className="flex min-w-0 items-center gap-3 sm:flex-1">
+                    <div className="min-w-[64px] shrink-0 text-center font-display text-2xl font-bold leading-none text-ink sm:min-w-[84px]">
+                      {attempt.scaledScore}
+                      <span className="text-sm font-semibold text-ink-soft">/{single ? '100' : '400'}</span>
                     </div>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {attempt.subjects.map((subject) => (
-                        <SubjectChip key={subject} subject={subject} subtle />
-                      ))}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <strong className="font-display text-base font-semibold text-ink">
+                          {humanDayFull(attempt.date)}
+                        </strong>
+                        <span className={badge}>{single ? 'Single subject' : 'Full exam'}</span>
+                        <span className="text-xs font-extrabold text-ink-soft">{grade.label}</span>
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {attempt.subjects.map((subject) => (
+                          <SubjectChip key={subject} subject={subject} subtle />
+                        ))}
+                      </div>
+                      <p className="mt-1.5 text-[0.82rem] font-bold text-ink-soft">
+                        Raw score {attempt.rawScore}/{attempt.total} · {formatClock(attempt.durationSeconds)} used
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-[0.82rem] font-bold text-ink-soft">
-                      Raw score {attempt.rawScore}/{attempt.total} · {formatClock(attempt.durationSeconds)} used
-                    </p>
                   </div>
-                  <span className={`${textLink} ml-auto`}>
+                  <span className={`${textLink} shrink-0 self-end sm:ml-auto sm:self-auto`}>
                     Review answers <ChevronRight size={16} />
                   </span>
                 </Link>

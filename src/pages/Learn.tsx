@@ -313,14 +313,14 @@ export function Learn() {
               <Flame size={27} fill="#ff8a4c" />
             </span>
           </div>
-          <div className="mt-4 flex justify-between gap-1.5" aria-label="Last seven days">
+          <div className="mt-4 grid grid-cols-7 gap-1 sm:gap-1.5" aria-label="Last seven days">
             {week.map((day) => {
               const active = day.active;
               const isToday = day.date === today;
               return (
-                <div className="flex flex-col items-center gap-1" key={day.date}>
+                <div className="flex min-w-0 flex-col items-center gap-1" key={day.date}>
                   <span
-                    className={`inline-flex size-9 items-center justify-center rounded-full border-2 text-sm font-extrabold ${
+                    className={`inline-flex size-7 items-center justify-center rounded-full border-2 text-xs font-extrabold sm:size-9 sm:text-sm ${
                       active
                         ? 'border-ink bg-success text-on-success'
                         : isToday

@@ -472,7 +472,7 @@ export function Onboarding() {
 
               <div className={field}>
                 <span className={fieldLabel}>Choose your study buddy</span>
-                <div className="grid grid-cols-4 gap-2.5" role="group" aria-label="Choose avatar">
+                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4" role="group" aria-label="Choose avatar">
                   {AVATARS.map((item) => {
                     const selected = avatar === item.id;
                     return (

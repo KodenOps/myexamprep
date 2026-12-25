@@ -9,9 +9,10 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
-import { AOC_PLAYLIST_URL, AOC_SUBJECTS, AOC_TOTAL_VIDEOS } from '../data/aoc';
+import { AOC_PLAYLIST_URL, AOC_SUBJECTS } from '../data/aoc';
 import type { AocSubjectId } from '../data/aoc';
 import { btn, card, page, topicChip } from '../lib/ui';
+import { useApp } from '../store/AppStore';
 
 const STORAGE_KEY = 'myexamprep.aoc.watched.v1';
 
@@ -27,7 +28,13 @@ function loadWatched(): Record<string, boolean> {
 }
 
 export function Aoc() {
-  const [activeId, setActiveId] = useState<AocSubjectId>('english');
+  const { state } = useApp();
+  const profile = state.profile!;
+  const availableSubjects = useMemo(
+    () => AOC_SUBJECTS.filter((item) => item.id !== 'general' && profile.subjects.includes(item.id)),
+    [profile.subjects],
+  );
+  const [activeId, setActiveId] = useState<AocSubjectId>(profile.subjects[0] ?? 'english');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [watched, setWatched] = useState<Record<string, boolean>>(loadWatched);
 
@@ -40,15 +47,33 @@ export function Aoc() {
   }, [watched]);
 
   const subject = useMemo(
-    () => AOC_SUBJECTS.find((item) => item.id === activeId) ?? AOC_SUBJECTS[0],
-    [activeId],
+    () => availableSubjects.find((item) => item.id === activeId) ?? availableSubjects[0],
+    [activeId, availableSubjects],
   );
+  const totalVideos = useMemo(
+    () => availableSubjects.reduce((sum, item) => sum + item.videos.length, 0),
+    [availableSubjects],
+  );
+
+  useEffect(() => {
+    if (!availableSubjects.some((item) => item.id === activeId)) {
+      setActiveId(availableSubjects[0]?.id ?? 'english');
+    }
+  }, [activeId, availableSubjects]);
+
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [subject.id]);
+
   const video = subject.videos[currentIndex] ?? subject.videos[0];
   const watchedKey = `${subject.id}:${video.id}`;
   const isWatched = Boolean(watched[watchedKey]);
   const subjectWatched = subject.videos.filter((item) => watched[`${subject.id}:${item.id}`]).length;
   const progress = Math.round((subjectWatched / subject.videos.length) * 100);
-  const totalWatched = Object.keys(watched).filter((key) => watched[key]).length;
+  const totalWatched = availableSubjects.reduce(
+    (sum, item) => sum + item.videos.filter((entry) => watched[`${item.id}:${entry.id}`]).length,
+    0,
+  );
 
   function selectSubject(id: AocSubjectId) {
     setActiveId(id);
@@ -67,8 +92,8 @@ export function Aoc() {
     <div className={page}>
       <header className="relative overflow-hidden rounded-[26px] border-2 border-ink bg-primary p-5 text-on-primary shadow-hard-lg sm:p-7">
         <span className="pointer-events-none absolute -top-16 -right-12 size-52 rounded-full border-[18px] border-on-primary/20" aria-hidden="true" />
-        <div className="relative flex flex-wrap items-center justify-between gap-6">
-          <div className="min-w-0 flex-1">
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
+          <div className="min-w-0 w-full sm:flex-1">
             <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.13em] text-on-primary">
               <PlayCircle size={16} /> AOC Hub
             </span>
@@ -89,17 +114,17 @@ export function Aoc() {
                 Open full YouTube playlist <ExternalLink size={15} />
               </a>
               <span className="inline-flex items-center rounded-full border-2 border-on-primary/50 bg-primary-hover px-3 py-1.5 text-xs font-extrabold text-on-primary">
-                {AOC_SUBJECTS.length} playlists · {AOC_TOTAL_VIDEOS} videos
+                {availableSubjects.length} playlists · {totalVideos} videos
               </span>
             </div>
           </div>
-          <div className="w-full max-w-[230px] rounded-3xl border-2 border-ink bg-paper p-4 text-ink shadow-hard">
+          <div className="w-full rounded-3xl border-2 border-ink bg-paper p-4 text-ink shadow-hard sm:max-w-[230px]">
             <strong className="block font-display text-4xl font-bold leading-none text-ink">{totalWatched}</strong>
             <span className="mt-1 block text-sm font-extrabold text-ink">videos marked as watched</span>
             <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full border-2 border-ink bg-surface-muted" aria-hidden="true">
               <span
                 className="block h-full rounded-full bg-primary"
-                style={{ width: `${Math.min(100, Math.round((totalWatched / AOC_TOTAL_VIDEOS) * 100))}%` }}
+                style={{ width: `${totalVideos > 0 ? Math.min(100, Math.round((totalWatched / totalVideos) * 100)) : 0}%` }}
               />
             </div>
             <small className="mt-2 block text-xs font-bold text-ink-soft">Progress is saved on this device.</small>
@@ -108,7 +133,7 @@ export function Aoc() {
       </header>
 
       <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="AOC subject playlists">
-        {AOC_SUBJECTS.map((item) => {
+        {availableSubjects.map((item) => {
           const count = item.videos.filter((entry) => watched[`${item.id}:${entry.id}`]).length;
           const active = item.id === subject.id;
           return (

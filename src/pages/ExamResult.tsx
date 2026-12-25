@@ -75,7 +75,9 @@ export function ExamResult() {
         <Link to="/exam" className="inline-flex items-center gap-1.5 text-sm font-extrabold text-link hover:underline">
           <ArrowLeft size={16} /> Exam lobby
         </Link>
-        <span className={`${eyebrow} mt-3`}>{single ? 'Subject exam result' : 'Full exam result'}</span>
+        <div className="mt-3">
+          <span className={eyebrow}>{single ? 'Subject exam result' : 'Full exam result'}</span>
+        </div>
         <h1 className={pageTitle}>{grade.title}</h1>
         <p className={pageSub}>
           {humanDayLong(attempt.date)} · {attempt.subjects.map((subject) => SUBJECTS[subject].shortName).join(' · ')}
@@ -84,8 +86,8 @@ export function ExamResult() {
 
       <section className="relative overflow-hidden rounded-[26px] border-2 border-ink bg-paper p-5 shadow-hard-lg sm:p-7">
         {pct >= 50 ? <Confetti count={42} /> : null}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
-          <div className="min-w-0 flex-1">
+        <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6">
+          <div className="w-full min-w-0 sm:flex-1">
             <span className="text-[0.72rem] font-black uppercase tracking-[0.13em] text-link">
               {single ? 'SCORE OUT OF 100' : 'JAMB-STYLE ESTIMATE'}
             </span>

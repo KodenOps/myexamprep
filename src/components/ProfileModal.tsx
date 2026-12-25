@@ -113,7 +113,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
 
         <div className={field}>
           <span className={fieldLabel}>Pick your avatar</span>
-          <div className="grid grid-cols-4 gap-2" role="group" aria-label="Choose avatar">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="group" aria-label="Choose avatar">
             {AVATARS.map((item) => {
               const selected = avatar === item.id;
               return (

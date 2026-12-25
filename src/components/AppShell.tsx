@@ -48,7 +48,7 @@ const navIdle = `${navBase} border-transparent text-ink-soft hover:bg-surface-mu
 const navActive = `${navBase} border-ink bg-purple-soft font-semibold text-ink shadow-hard-sm`;
 
 const mobileBase =
-  'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[0.64rem] font-bold leading-tight whitespace-nowrap transition-colors';
+  'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[0.55rem] font-bold leading-tight whitespace-nowrap transition-colors min-[360px]:text-[0.6rem] sm:px-1 sm:text-[0.64rem]';
 const mobileIdle = `${mobileBase} text-ink-soft hover:bg-surface-muted hover:text-ink`;
 const mobileActive = `${mobileBase} bg-primary-soft font-extrabold text-ink`;
 
@@ -202,7 +202,7 @@ export function AppShell() {
         <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b-2 border-ink bg-mobile-bar px-4 py-2.5 backdrop-blur lg:hidden">
           <Link to="/" className="flex items-center gap-2" aria-label="MyExamPrep home">
             <img src="/favicon.svg" alt="" width={32} height={32} className="size-8 rounded-[11px] border-2 border-ink" />
-            <span className="font-display text-lg font-bold text-ink">MyExamPrep</span>
+            <span className="hidden font-display text-lg font-bold text-ink sm:inline">MyExamPrep</span>
           </Link>
           <div className="flex items-center gap-2">
             <Link

@@ -34,16 +34,16 @@ export const emptyTitle = 'mb-1.5 font-display text-[1.25rem] font-semibold text
 export const emptyText = 'max-w-[520px] text-[0.95rem] leading-normal text-ink-soft';
 
 export const modalBackdrop = 'fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/65 p-4 backdrop-blur-[2px]';
-export const modalPanel = 'relative my-auto max-h-[92vh] w-full overflow-y-auto rounded-[26px] border-2 border-ink bg-paper text-ink shadow-hard-lg animate-pop-in';
+export const modalPanel = 'relative my-auto flex max-h-[92vh] w-full flex-col overflow-hidden rounded-[26px] border-2 border-ink bg-paper text-ink shadow-hard-lg animate-pop-in';
 export const modalSizes = {
   sm: 'max-w-[460px]',
   md: 'max-w-[680px]',
   lg: 'max-w-[880px]',
   xl: 'max-w-[1000px]',
 } as const;
-export const modalHead = 'flex items-start gap-3 border-b-2 border-line p-5 sm:p-6';
-export const modalBody = 'flex flex-col gap-4 p-5 sm:p-5';
-export const modalFoot = 'flex flex-wrap items-center justify-end gap-2.5 border-t-2 border-line p-5 sm:px-6';
+export const modalHead = 'flex shrink-0 items-start gap-3 border-b-2 border-line p-5 sm:p-6';
+export const modalBody = 'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 sm:p-5';
+export const modalFoot = 'flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t-2 border-line p-5 sm:px-6';
 export const modalTitle = 'font-display text-xl font-semibold leading-tight text-ink';
 export const modalSub = 'mt-1 text-[0.88rem] font-semibold text-ink-soft';
 
@@ -75,11 +75,11 @@ const btnVariants: Record<BtnVariant, string> = {
 
 export function btn(variant: BtnVariant = 'paper', size: BtnSize = 'md', block = false): string {
   const base =
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap border-2 text-center font-display font-semibold leading-[1.15] transition-[transform,box-shadow,background-color] duration-150 hover:-translate-y-0.5 active:translate-y-[3px] disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0';
+    'inline-flex min-w-0 items-center justify-center gap-2 border-2 text-center font-display font-semibold leading-[1.15] transition-[transform,box-shadow,background-color] duration-150 hover:-translate-y-0.5 active:translate-y-[3px] disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0';
   const sizePart = btnSizes[size];
   const variantPart = btnVariants[variant];
   const shadowPart = variant === 'ghost' ? 'shadow-none hover:translate-y-0 active:translate-y-px' : btnShadows[size];
-  return [base, sizePart, variantPart, shadowPart, block ? 'w-full' : ''].filter(Boolean).join(' ');
+  return [base, sizePart, variantPart, shadowPart, block ? 'w-full' : 'whitespace-nowrap'].filter(Boolean).join(' ');
 }
 
 export const optionBase = 'flex w-full items-start gap-3 rounded-2xl border-2 border-ink bg-paper px-4 py-3 text-left text-base font-semibold leading-snug text-ink shadow-[0_2px_0_var(--c-shadow)] transition-colors duration-150 hover:bg-primary-soft disabled:cursor-default';
