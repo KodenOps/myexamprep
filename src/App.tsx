@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { AppProvider, useApp } from './store/AppStore';
+import { Admin } from './pages/Admin';
 import { Exam } from './pages/Exam';
 import { ExamResult } from './pages/ExamResult';
 import { HomePage } from './pages/Home';
@@ -68,6 +69,7 @@ function AppRoutes() {
         <Route path="/guidelines" element={<Guidelines />} />
         <Route path="/textbooks" element={<Navigate to="/guidelines" replace />} />
         <Route path="/progress" element={<Progress />} />
+        <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

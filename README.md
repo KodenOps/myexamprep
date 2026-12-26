@@ -13,6 +13,8 @@
 - **Username + PIN login** — create an account with a username, a 6-digit PIN, an avatar and 4 subjects. Log in on any device to get the same profile and progress. No email is needed.
 - **Daily Spark pop-up** — 10 questions across the learner's 4 subjects, shown once per day on Home, with instant feedback and a recorded score.
 - **Topic tests** — a section on Learn lists every topic of the selected subject. Each test asks up to 10 questions from that topic only and ends with a score out of 100%. If a topic has fewer than 10 questions, the test uses all of them.
+- **Tutorial videos** — every topic on Learn has a YouTube tutorial, with a subject-level fallback when a topic has no exact match. AOC also has a video playlist for all 25 subjects.
+- **Admin panel** — learners have the `learner` role. An admin can open `/admin` to see sign-ups, logins, page views, learning logs, topic checks, exam attempts, Daily Sparks, flashcard sessions and syllabus downloads, and can change another account's role.
 - **Guidelines & Syllabus** — the exam rules plus the full 2027 JAMB topic list for Use of English, Biology, Chemistry and Physics, in-app and free. Each subject has a one-tap PDF download.
 - **Progress page** — streak calendar, subject mastery, mock exam history, Daily Spark history and topic-check history.
 - **PWA** — installable service worker that caches only stable assets, manifest, maskable icons and bundled fonts.
@@ -78,7 +80,7 @@ src/
     syllabus.ts     2027 JAMB syllabus topics per subject
     subjects.ts     Subjects, mascots, constants
   lib/              Date/streak, session, stats, Supabase, sync
-  pages/            Onboarding, Home, Learn, Exam, ExamResult, Guidelines, Progress
+  pages/            Onboarding, Home, Learn, Aoc, Exam, ExamResult, Guidelines, Progress, Admin
   store/            AppStore (loads and saves all user data through Supabase)
   styles/           Design system and page styles
 supabase/
@@ -118,7 +120,7 @@ supabase/
 Supabase is required. All user data lives in the database: profile, theme choice, install prompt choice, quiz prompt date, learning logs, topic checks, mock exams, Daily Sparks and flashcard sessions.
 
 1. Create a free Supabase project.
-2. Open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql). It creates `profiles`, `sessions`, `learning_logs`, `topic_attempts`, `exam_attempts`, `daily_quiz_attempts`, and `flashcard_sessions`, plus the `sign_up`, `log_in`, `log_out` and `request_session_profile` functions and row-level security so an account can only read and write its own rows. Run the script again after schema updates.
+2. Open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql). It creates `profiles`, `sessions`, `activity_events`, `learning_logs`, `topic_attempts`, `exam_attempts`, `daily_quiz_attempts`, and `flashcard_sessions`, plus the `sign_up`, `log_in`, `log_out`, `request_session_profile`, `admin_bootstrap_state`, `claim_admin`, `admin_overview` and `admin_set_role` functions and row-level security so an account can only read and write its own rows. It also adds the `learner`/`admin` role to `profiles`. Run the script again after schema updates.
 3. Copy `.env.example` to `.env` and fill in:
 
 ```bash
@@ -129,6 +131,10 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 4. Restart the dev server or rebuild. Add the same two values to the deployment environment (for example, Vercel project settings).
 
 On load, `AppStore` checks the saved session token and reads the profile and records for that account from Supabase. Each change writes to the database before the screen shows it as saved. If a request fails, the screen shows an error and lets the user try again. No user data is stored in localStorage or the service worker cache.
+
+### Admin panel
+
+Every account starts with the `learner` role. Open `/admin` while no admin exists to claim the first admin account. After that, an admin can open the panel from the sidebar or the profile menu and change other accounts between `learner` and `admin`. Admin data is read through SECURITY DEFINER functions that check `is_admin()`; PIN hashes and session tokens are never returned. Admins cannot demote themselves.
 
 > The schema uses the public anon key with session-scoped RLS. A 6-digit PIN is short, so use this for low-stakes learning records, not for sensitive data.
 

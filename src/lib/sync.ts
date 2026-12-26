@@ -35,6 +35,14 @@ export interface SignUpInput {
   subjects: SubjectSelection;
 }
 
+export interface ActivityEventInput {
+  id: string;
+  type: string;
+  summary: string;
+  detail?: Record<string, unknown>;
+  createdAt: string;
+}
+
 /** Usernames are case-insensitive. The database key is always lower case. */
 export function accountKey(username: string): string {
   return username.trim().toLowerCase();
@@ -104,6 +112,19 @@ export async function saveInstallPromptDismissed(usernameKey: string): Promise<v
     .from('profiles')
     .update({ install_prompt_dismissed: true, updated_at: new Date().toISOString() })
     .eq('username_key', usernameKey);
+  if (error) throw new Error(error.message);
+}
+
+export async function insertActivityEvent(usernameKey: string, event: ActivityEventInput): Promise<void> {
+  const supabase = requireClient();
+  const { error } = await supabase.from('activity_events').insert({
+    id: event.id,
+    username_key: usernameKey,
+    event_type: event.type,
+    summary: event.summary,
+    detail: event.detail ?? {},
+    created_at: event.createdAt,
+  });
   if (error) throw new Error(error.message);
 }
 
@@ -217,6 +238,7 @@ function rowToProfile(row: Row): Profile {
     username: String(row.username),
     avatar: row.avatar as AvatarId,
     subjects: row.subjects as SubjectSelection,
+    role: row.role === 'admin' ? 'admin' : 'learner',
     theme,
     installPromptDismissed: Boolean(row.install_prompt_dismissed),
     createdAt: String(row.created_at),
@@ -247,13 +269,25 @@ export async function pullStateFromCloud(username: string): Promise<CloudSnapsho
   if (!supabase) return null;
   const usernameKey = accountKey(username);
 
-  const { data: profileRow, error: profileError } = await supabase
+  const baseProfileColumns =
+    'username_key, username, avatar, subjects, theme, install_prompt_dismissed, quiz_prompt_date, flashcards_answered, flashcards_high_score, created_at, updated_at';
+  const primary = await supabase
     .from('profiles')
-    .select(
-      'username_key, username, avatar, subjects, theme, install_prompt_dismissed, quiz_prompt_date, flashcards_answered, flashcards_high_score, created_at, updated_at',
-    )
+    .select(`role, ${baseProfileColumns}`)
     .eq('username_key', usernameKey)
     .maybeSingle();
+  let profileRow: Row | null = (primary.data as Row | null) ?? null;
+  let profileError = primary.error;
+  if (profileError && (profileError.code === '42703' || /role/i.test(profileError.message))) {
+    // Keep the app usable until the updated schema adds the role column.
+    const fallback = await supabase
+      .from('profiles')
+      .select(baseProfileColumns)
+      .eq('username_key', usernameKey)
+      .maybeSingle();
+    profileRow = (fallback.data as Row | null) ?? null;
+    profileError = fallback.error;
+  }
   if (profileError) throw new Error(profileError.message);
   if (!profileRow) return null;
 

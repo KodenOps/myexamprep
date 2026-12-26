@@ -1,4 +1,5 @@
 import type { SubjectId } from '../types';
+import { EXTRA_AOC_SUBJECTS } from './aoc-extra';
 
 export type AocSubjectId = SubjectId | 'general';
 
@@ -22,7 +23,7 @@ export interface AocSubject {
 
 const v = (id: string, title: string, duration: string): AocVideo => ({ id, title, duration });
 
-export const AOC_SUBJECTS: AocSubject[] = [
+const BASE_AOC_SUBJECTS: AocSubject[] = [
   {
     id: 'english',
     name: 'Use of English',
@@ -363,6 +364,8 @@ export const AOC_SUBJECTS: AocSubject[] = [
     ],
   },
 ];
+
+export const AOC_SUBJECTS: AocSubject[] = [...BASE_AOC_SUBJECTS, ...EXTRA_AOC_SUBJECTS];
 
 export const AOC_SUBJECT_MAP = Object.fromEntries(
   AOC_SUBJECTS.map((subject) => [subject.id, subject]),

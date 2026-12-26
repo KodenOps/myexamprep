@@ -11,6 +11,7 @@ import {
   Layers,
   Moon,
   Settings,
+  ShieldCheck,
   Sun,
   Timer,
   Video,
@@ -52,8 +53,22 @@ const mobileBase =
 const mobileIdle = `${mobileBase} text-ink-soft hover:bg-surface-muted hover:text-ink`;
 const mobileActive = `${mobileBase} bg-primary-soft font-extrabold text-ink`;
 
+function pageLabel(pathname: string): string {
+  if (pathname === '/') return 'Home';
+  if (pathname === '/learn') return 'Learn';
+  if (pathname === '/aoc') return 'AOC Hub';
+  if (pathname === '/flashcards') return 'Flashcards';
+  if (pathname === '/exam') return 'Exam lobby';
+  if (pathname.startsWith('/exam/results/')) return 'Exam result';
+  if (pathname === '/guidelines') return 'Guidelines & Syllabus';
+  if (pathname === '/progress') return 'Progress';
+  if (pathname === '/read-recommended') return 'Recommended novel';
+  if (pathname === '/admin') return 'Admin panel';
+  return 'App page';
+}
+
 export function AppShell() {
-  const { state, updateTheme } = useApp();
+  const { state, updateTheme, trackEvent } = useApp();
   const location = useLocation();
   const [quizOpen, setQuizOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -67,7 +82,11 @@ export function AppShell() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [location.pathname]);
+    if (!state.profile) return;
+    void trackEvent('page_view', `Visited ${pageLabel(location.pathname)}`, {
+      path: `${location.pathname}${location.search}`,
+    });
+  }, [location.pathname, location.search, state.profile?.username, trackEvent]);
 
   const shellContext: ShellContext = useMemo(
     () => ({
@@ -78,6 +97,10 @@ export function AppShell() {
   );
 
   if (!profile) return null;
+
+  const navItems = profile.role === 'admin'
+    ? [...NAV, { to: '/admin', label: 'Admin', icon: ShieldCheck }]
+    : NAV;
 
   const syncText = !isSupabaseConfigured
     ? 'Database not set up'
@@ -105,7 +128,7 @@ export function AppShell() {
         </Link>
 
         <nav className="mt-1.5 flex flex-col gap-1.5" aria-label="Main navigation">
-          {NAV.map((item) => (
+          {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -236,7 +259,7 @@ export function AppShell() {
         className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-0.5 border-t-2 border-ink bg-mobile-bar px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden"
         aria-label="Mobile navigation"
       >
-        {NAV.map((item) => (
+        {navItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

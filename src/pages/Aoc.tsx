@@ -31,7 +31,7 @@ function loadWatched(): Record<string, boolean> {
 }
 
 export function Aoc() {
-  const { state } = useApp();
+  const { state, trackEvent } = useApp();
   const profile = state.profile!;
   const availableSubjects = useMemo<AocSubject[]>(
     () =>
@@ -109,8 +109,14 @@ export function Aoc() {
   }
 
   function toggleWatched() {
-    if (!watchedKey) return;
-    setWatched((previous) => ({ ...previous, [watchedKey]: !previous[watchedKey] }));
+    if (!watchedKey || !video) return;
+    const next = !watched[watchedKey];
+    setWatched((previous) => ({ ...previous, [watchedKey]: next }));
+    void trackEvent(
+      next ? 'video_watched' : 'video_unwatched',
+      `${subject.name}: ${video.title}`,
+      { subject: subject.id, videoId: video.id, videoTitle: video.title },
+    );
   }
 
   return (
@@ -135,6 +141,11 @@ export function Aoc() {
                 href={AOC_PLAYLIST_URL}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() =>
+                  void trackEvent('playlist_opened', 'Opened the full AOC YouTube playlist', {
+                    url: AOC_PLAYLIST_URL,
+                  })
+                }
               >
                 Open full YouTube playlist <ExternalLink size={15} />
               </a>
@@ -320,6 +331,13 @@ export function Aoc() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Open this video on YouTube"
+                  onClick={() =>
+                    void trackEvent('video_opened', `${subject.name}: ${video.title}`, {
+                      subject: subject.id,
+                      videoId: video.id,
+                      videoTitle: video.title,
+                    })
+                  }
                 >
                   <ExternalLink size={18} />
                 </a>

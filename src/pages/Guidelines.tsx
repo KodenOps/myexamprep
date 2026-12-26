@@ -33,7 +33,7 @@ function topicCount(entry: Syllabus) {
 }
 
 export function Guidelines() {
-  const { state } = useApp();
+  const { state, trackEvent } = useApp();
   const profile = state.profile!;
   const mySyllabus = profile.subjects
     .map((subject) => SYLLABUS_MAP[subject])
@@ -174,10 +174,30 @@ export function Guidelines() {
                 ))}
               </ul>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button type="button" className={btn('ink', 'sm')} onClick={() => setOpenEntry(entry)}>
+                <button
+                  type="button"
+                  className={btn('ink', 'sm')}
+                  onClick={() => {
+                    setOpenEntry(entry);
+                    void trackEvent('syllabus_opened', `Opened ${meta.name} syllabus`, {
+                      subject: entry.subject,
+                      file: entry.file,
+                    });
+                  }}
+                >
                   Open syllabus <ChevronDown size={16} />
                 </button>
-                <a className={btn('paper', 'sm')} href={`/syllabus/${entry.file}`} download={entry.file}>
+                <a
+                  className={btn('paper', 'sm')}
+                  href={`/syllabus/${entry.file}`}
+                  download={entry.file}
+                  onClick={() =>
+                    void trackEvent('syllabus_downloaded', `Downloaded ${meta.name} syllabus PDF`, {
+                      subject: entry.subject,
+                      file: entry.file,
+                    })
+                  }
+                >
                   <Download size={16} /> Download
                 </a>
               </div>
@@ -245,7 +265,17 @@ export function Guidelines() {
             </div>
             <div className={modalFoot}>
               <span className={footHint}>Exact official JAMB IBASS PDF · {openEntry.year}</span>
-              <a className={btn('primary')} href={`/syllabus/${openEntry.file}`} download={openEntry.file}>
+              <a
+                className={btn('primary')}
+                href={`/syllabus/${openEntry.file}`}
+                download={openEntry.file}
+                onClick={() =>
+                  void trackEvent('syllabus_downloaded', `Downloaded ${SUBJECTS[openEntry.subject].name} syllabus PDF`, {
+                    subject: openEntry.subject,
+                    file: openEntry.file,
+                  })
+                }
+              >
                 <Download size={17} /> Download PDF
               </a>
             </div>

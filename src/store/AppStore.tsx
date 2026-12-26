@@ -27,11 +27,13 @@ import type {
   TopicAttempt,
 } from '../types';
 import { QUESTION_MAP } from '../data/questions';
+import { SUBJECTS } from '../data/subjects';
 import { dayKey } from '../lib/date';
 import { getSession, setSession } from '../lib/session';
 import { isSupabaseConfigured } from '../lib/supabase';
 import {
   accountKey,
+  insertActivityEvent,
   insertExamAttempt,
   insertFlashcardSession,
   insertLearningLog,
@@ -121,6 +123,7 @@ interface AppContextValue {
     durationSeconds: number;
   }) => Promise<FlashcardSession>;
   markQuizPrompted: (date: string) => Promise<void>;
+  trackEvent: (type: string, summary: string, detail?: Record<string, unknown>) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -184,6 +187,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!profile) throw new Error('You are logged out. Log in and try again.');
     return accountKey(profile.username);
   }, []);
+
+  const trackEvent = useCallback(
+    async (type: string, summary: string, detail: Record<string, unknown> = {}) => {
+      const profile = stateRef.current.profile;
+      if (!profile) return;
+      try {
+        await insertActivityEvent(accountKey(profile.username), {
+          id: newId(),
+          type,
+          summary: summary.slice(0, 500),
+          detail,
+          createdAt: new Date().toISOString(),
+        });
+      } catch (error) {
+        // Activity history is helpful, but it must never block the learner's action.
+        console.warn('Could not save activity event.', error);
+      }
+    },
+    [],
+  );
 
   const load = useCallback(async () => {
     setStatus('loading');
@@ -302,8 +325,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const current = stateRef.current;
       if (!current.profile) return;
       applyState({ ...current, profile: { ...current.profile, ...fields } });
+      void trackEvent(
+        'profile_updated',
+        `Updated subjects: ${input.subjects.map((subject) => SUBJECTS[subject].shortName).join(', ')}`,
+        { avatar: input.avatar, subjects: input.subjects },
+      );
     },
-    [applyState, runWrite],
+    [applyState, runWrite, trackEvent],
   );
 
   const updateTheme = useCallback(
@@ -313,8 +341,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const current = stateRef.current;
       if (!current.profile) return;
       applyState({ ...current, profile: { ...current.profile, theme } });
+      void trackEvent('theme_changed', `Switched to ${theme} mode`, { theme });
     },
-    [applyState, currentKey, runWrite],
+    [applyState, currentKey, runWrite, trackEvent],
   );
 
   const dismissInstallPrompt = useCallback(async () => {
@@ -323,7 +352,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const current = stateRef.current;
     if (!current.profile) return;
     applyState({ ...current, profile: { ...current.profile, installPromptDismissed: true } });
-  }, [applyState, currentKey, runWrite]);
+    void trackEvent('install_prompt_dismissed', 'Dismissed the install app prompt');
+  }, [applyState, currentKey, runWrite, trackEvent]);
 
   const addLearningLog = useCallback(
     async (input: LearningLogInput): Promise<LearningLog> => {
@@ -339,9 +369,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await runWrite(() => insertLearningLog(log, currentKey()));
       const current = stateRef.current;
       applyState({ ...current, learningLogs: [...current.learningLogs, log].slice(-250) });
+      void trackEvent('learning_log', `Logged ${SUBJECTS[input.subject].name}: ${input.topic}`, {
+        subject: input.subject,
+        topic: input.topic,
+        confidence: input.confidence,
+      });
       return log;
     },
-    [applyState, currentKey, runWrite],
+    [applyState, currentKey, runWrite, trackEvent],
   );
 
   const recordTopicAttempt = useCallback(
@@ -366,9 +401,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await runWrite(() => insertTopicAttempt(attempt, currentKey()));
       const current = stateRef.current;
       applyState({ ...current, topicAttempts: [...current.topicAttempts, attempt].slice(-200) });
+      void trackEvent('topic_attempt', `${SUBJECTS[input.subject].name}: ${input.topic} check ${input.score}/${input.answers.length}`, {
+        subject: input.subject,
+        topic: input.topic,
+        score: input.score,
+        total: input.answers.length,
+      });
       return attempt;
     },
-    [applyState, currentKey, runWrite],
+    [applyState, currentKey, runWrite, trackEvent],
   );
 
   const recordExamAttempt = useCallback(
@@ -404,9 +445,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await runWrite(() => insertExamAttempt(attempt, currentKey()));
       const current = stateRef.current;
       applyState({ ...current, examAttempts: [...current.examAttempts, attempt].slice(-30) });
+      void trackEvent(
+        'exam_attempt',
+        mode === 'full'
+          ? `Full exam: ${attempt.scaledScore}/400`
+          : `${SUBJECTS[subjects[0]].name} exam: ${attempt.scaledScore}/100`,
+        { mode, subjects, scaledScore: attempt.scaledScore, rawScore: attempt.rawScore, total: attempt.total },
+      );
       return attempt;
     },
-    [applyState, currentKey, runWrite],
+    [applyState, currentKey, runWrite, trackEvent],
   );
 
   const recordQuizAttempt = useCallback(
@@ -422,9 +470,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await runWrite(() => insertQuizAttempt(attempt, currentKey()));
       const current = stateRef.current;
       applyState({ ...current, quizAttempts: [...current.quizAttempts, attempt].slice(-120) });
+      void trackEvent('daily_quiz', `Daily Spark: ${attempt.score}/${attempt.total}`, {
+        score: attempt.score,
+        total: attempt.total,
+      });
       return attempt;
     },
-    [applyState, currentKey, runWrite],
+    [applyState, currentKey, runWrite, trackEvent],
   );
 
   const recordFlashcardSession = useCallback(
@@ -461,9 +513,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
           sessions: [...current.flashcards.sessions, session].slice(-50),
         },
       });
+      void trackEvent('flashcard_session', `Flashcards (${input.label}): ${session.score}/${session.answered}`, {
+        label: input.label,
+        subjects: input.subjects,
+        score: session.score,
+        answered: session.answered,
+        durationSeconds: session.durationSeconds,
+      });
       return session;
     },
-    [applyState, currentKey, runWrite],
+    [applyState, currentKey, runWrite, trackEvent],
   );
 
   const markQuizPrompted = useCallback(
@@ -494,6 +553,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       recordQuizAttempt,
       recordFlashcardSession,
       markQuizPrompted,
+      trackEvent,
     }),
     [
       state,
@@ -512,6 +572,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       recordQuizAttempt,
       recordFlashcardSession,
       markQuizPrompted,
+      trackEvent,
     ],
   );
 

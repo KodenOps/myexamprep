@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Check, Cloud, CloudOff, Lock, LogOut, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Check, Cloud, CloudOff, Lock, LogOut, RefreshCw, ShieldCheck, User } from 'lucide-react';
 import { AVATARS, OPTIONAL_SUBJECTS, SUBJECTS } from '../data/subjects';
 import { subjectQuestionCount } from '../data/questions';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -109,6 +110,32 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
             />
           </div>
           <span className={fieldHint}>Your username is your login. It cannot be changed.</span>
+        </div>
+
+        <div className={field}>
+          <span className={fieldLabel}>Account role</span>
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border-2 border-line bg-surface-soft p-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-paper text-ink">
+                {profile.role === 'admin' ? <ShieldCheck size={18} /> : <User size={18} />}
+              </span>
+              <div className="min-w-0">
+                <strong className="block font-display text-base font-semibold text-ink">
+                  {profile.role === 'admin' ? 'Admin' : 'Learner'}
+                </strong>
+                <span className="text-xs font-semibold text-ink-soft">
+                  {profile.role === 'admin'
+                    ? 'You can view every account and activity in the admin panel.'
+                    : 'You can learn, practice and track your progress.'}
+                </span>
+              </div>
+            </div>
+            {profile.role === 'admin' ? (
+              <Link to="/admin" onClick={onClose} className={btn('primary', 'sm')}>
+                Open admin panel
+              </Link>
+            ) : null}
+          </div>
         </div>
 
         <div className={field}>

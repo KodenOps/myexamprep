@@ -29,6 +29,8 @@ export type AvatarId = 'koko' | 'numi' | 'newton' | 'kemi' | 'bibi' | 'moni' | '
 
 export type Theme = 'light' | 'dark';
 
+export type UserRole = 'learner' | 'admin';
+
 export type SubjectSelection = [SubjectId, SubjectId, SubjectId, SubjectId];
 
 export type ExamMode = 'full' | 'single';
@@ -37,6 +39,7 @@ export interface Profile {
   username: string;
   avatar: AvatarId;
   subjects: SubjectSelection;
+  role: UserRole;
   theme: Theme | null;
   installPromptDismissed: boolean;
   createdAt: string;
