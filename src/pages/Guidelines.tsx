@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, BookMarked, ChevronDown, Download, FileCheck2, Info, Sparkles } from 'lucide-react';
 import { Avatar, Modal, ModalHead } from '../components/ui';
 import {
@@ -40,6 +40,14 @@ export function Guidelines() {
     .filter((entry): entry is Syllabus => Boolean(entry));
   const [filter, setFilter] = useState<SubjectId | 'all'>('all');
   const [openEntry, setOpenEntry] = useState<Syllabus | null>(null);
+
+  // Keep the page in sync when the profile subjects change.
+  useEffect(() => {
+    setFilter('all');
+    setOpenEntry((current) =>
+      current && profile.subjects.includes(current.subject) ? current : null,
+    );
+  }, [profile.subjects]);
 
   const activeFilter = filter !== 'all' && mySyllabus.some((entry) => entry.subject === filter) ? filter : 'all';
   const shown = activeFilter === 'all' ? mySyllabus : mySyllabus.filter((entry) => entry.subject === activeFilter);

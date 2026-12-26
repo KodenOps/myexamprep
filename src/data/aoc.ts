@@ -1,13 +1,6 @@
-export type AocSubjectId =
-  | 'english'
-  | 'mathematics'
-  | 'physics'
-  | 'chemistry'
-  | 'biology'
-  | 'economics'
-  | 'government'
-  | 'literature'
-  | 'general';
+import type { SubjectId } from '../types';
+
+export type AocSubjectId = SubjectId | 'general';
 
 export interface AocVideo {
   id: string;
@@ -373,7 +366,7 @@ export const AOC_SUBJECTS: AocSubject[] = [
 
 export const AOC_SUBJECT_MAP = Object.fromEntries(
   AOC_SUBJECTS.map((subject) => [subject.id, subject]),
-) as Record<AocSubjectId, AocSubject>;
+) as Partial<Record<AocSubjectId, AocSubject>>;
 
 export const AOC_PLAYLIST_URL =
   'https://www.youtube.com/playlist?list=PLYrtVi_mzfHEc1kxm7sVP023iEEP2oue-';

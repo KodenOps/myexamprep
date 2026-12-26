@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Check,
   ChevronDown,
@@ -10,8 +11,9 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
-import { AOC_PLAYLIST_URL, AOC_SUBJECTS } from '../data/aoc';
-import type { AocSubjectId } from '../data/aoc';
+import { AOC_PLAYLIST_URL, AOC_SUBJECT_MAP } from '../data/aoc';
+import type { AocSubject, AocSubjectId } from '../data/aoc';
+import { SUBJECTS } from '../data/subjects';
 import { btn, card, page, topicChip } from '../lib/ui';
 import { useApp } from '../store/AppStore';
 
@@ -31,16 +33,27 @@ function loadWatched(): Record<string, boolean> {
 export function Aoc() {
   const { state } = useApp();
   const profile = state.profile!;
-  const availableSubjects = useMemo(
-    () => AOC_SUBJECTS.filter((item) => item.id !== 'general' && profile.subjects.some((subject) => subject === item.id)),
+  const availableSubjects = useMemo<AocSubject[]>(
+    () =>
+      profile.subjects.map((id) => {
+        const existing = AOC_SUBJECT_MAP[id];
+        if (existing && existing.id !== 'general') return existing;
+        const meta = SUBJECTS[id];
+        return {
+          id,
+          name: meta.name,
+          shortName: meta.shortName,
+          color: meta.color,
+          deep: meta.deep,
+          focus: meta.blurb,
+          tips: [],
+          expectedQuestions: [],
+          videos: [],
+        };
+      }),
     [profile.subjects],
   );
-  const [activeId, setActiveId] = useState<AocSubjectId>(() => {
-    const first = AOC_SUBJECTS.find(
-      (item) => item.id !== 'general' && profile.subjects.some((subject) => subject === item.id),
-    );
-    return first?.id ?? 'english';
-  });
+  const [activeId, setActiveId] = useState<AocSubjectId>(() => profile.subjects[0] ?? 'english');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [listOpen, setListOpen] = useState(false);
   const [watched, setWatched] = useState<Record<string, boolean>>(loadWatched);
@@ -74,10 +87,10 @@ export function Aoc() {
   }, [subject.id]);
 
   const video = subject.videos[currentIndex] ?? subject.videos[0];
-  const watchedKey = `${subject.id}:${video.id}`;
-  const isWatched = Boolean(watched[watchedKey]);
+  const watchedKey = video ? `${subject.id}:${video.id}` : '';
+  const isWatched = watchedKey ? Boolean(watched[watchedKey]) : false;
   const subjectWatched = subject.videos.filter((item) => watched[`${subject.id}:${item.id}`]).length;
-  const progress = Math.round((subjectWatched / subject.videos.length) * 100);
+  const progress = subject.videos.length > 0 ? Math.round((subjectWatched / subject.videos.length) * 100) : 0;
   const totalWatched = availableSubjects.reduce(
     (sum, item) => sum + item.videos.filter((entry) => watched[`${item.id}:${entry.id}`]).length,
     0,
@@ -90,11 +103,13 @@ export function Aoc() {
   }
 
   function selectLesson(index: number) {
+    if (subject.videos.length === 0) return;
     setCurrentIndex(Math.min(Math.max(index, 0), subject.videos.length - 1));
     setListOpen(false);
   }
 
   function toggleWatched() {
+    if (!watchedKey) return;
     setWatched((previous) => ({ ...previous, [watchedKey]: !previous[watchedKey] }));
   }
 
@@ -124,7 +139,7 @@ export function Aoc() {
                 Open full YouTube playlist <ExternalLink size={15} />
               </a>
               <span className="inline-flex items-center rounded-full border-2 border-on-primary/50 bg-primary-hover px-3 py-1.5 text-xs font-extrabold text-on-primary">
-                {availableSubjects.length} playlists · {totalVideos} videos
+                {availableSubjects.length} subjects · {totalVideos} videos
               </span>
             </div>
           </div>
@@ -171,7 +186,7 @@ export function Aoc() {
               <span className="flex min-w-0 flex-col">
                 <strong className="font-display text-sm font-semibold leading-tight text-ink">{item.name}</strong>
                 <small className="text-[0.68rem] font-bold leading-snug text-ink-soft min-[360px]:text-[0.7rem]">
-                  {item.videos.length} videos · {count} watched
+                  {item.videos.length === 0 ? 'Videos coming soon' : `${item.videos.length} videos · ${count} watched`}
                 </small>
               </span>
             </button>
@@ -187,7 +202,7 @@ export function Aoc() {
               <h2 className="font-display text-xl font-semibold leading-tight text-ink">{subject.name}</h2>
             </div>
             <span className="rounded-full border-2 border-ink bg-surface-muted px-2.5 py-1 font-display text-xs font-bold text-ink">
-              {subjectWatched}/{subject.videos.length}
+              {subject.videos.length > 0 ? `${subjectWatched}/${subject.videos.length}` : 'Soon'}
             </span>
           </div>
           <p className="mt-2 text-sm font-semibold leading-snug text-ink-soft">{subject.focus}</p>
@@ -198,27 +213,29 @@ export function Aoc() {
             <span className="block h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
           </div>
 
-          <button
-            type="button"
-            className="mt-3 flex w-full items-center justify-between gap-2 rounded-2xl border-2 border-ink bg-surface-soft px-3 py-2.5 text-left transition-colors hover:bg-primary-soft"
-            onClick={() => setListOpen((value) => !value)}
-            aria-expanded={listOpen}
-            aria-controls="aoc-lesson-list"
-          >
-            <span className="inline-flex min-w-0 items-center gap-2 font-display text-sm font-semibold text-ink">
-              <PlayCircle size={16} className="shrink-0" /> Video list
-            </span>
-            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold text-ink-soft">
-              {listOpen ? 'Hide' : 'Show'} {subject.videos.length}
-              <ChevronDown
-                size={16}
-                className={`transition-transform duration-150 ${listOpen ? 'rotate-180' : ''}`}
-                aria-hidden="true"
-              />
-            </span>
-          </button>
+          {subject.videos.length > 0 ? (
+            <>
+              <button
+                type="button"
+                className="mt-3 flex w-full items-center justify-between gap-2 rounded-2xl border-2 border-ink bg-surface-soft px-3 py-2.5 text-left transition-colors hover:bg-primary-soft"
+                onClick={() => setListOpen((value) => !value)}
+                aria-expanded={listOpen}
+                aria-controls="aoc-lesson-list"
+              >
+                <span className="inline-flex min-w-0 items-center gap-2 font-display text-sm font-semibold text-ink">
+                  <PlayCircle size={16} className="shrink-0" /> Video list
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold text-ink-soft">
+                  {listOpen ? 'Hide' : 'Show'} {subject.videos.length}
+                  <ChevronDown
+                    size={16}
+                    className={`transition-transform duration-150 ${listOpen ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
 
-          {listOpen ? (
+              {listOpen ? (
             <ol
               id="aoc-lesson-list"
               className="mt-3 flex max-h-[min(55vh,420px)] flex-col gap-2 overflow-y-auto pr-1"
@@ -258,10 +275,13 @@ export function Aoc() {
                 );
               })}
             </ol>
+              ) : null}
+            </>
           ) : null}
         </aside>
 
         <section className="min-w-0">
+          {video ? (
           <div className={`${card} overflow-hidden`}>
             <div className="aspect-video w-full border-b-2 border-ink bg-black">
               <iframe
@@ -325,7 +345,20 @@ export function Aoc() {
               </div>
             </div>
           </div>
+          ) : (
+            <div className={`${card} flex flex-col items-center gap-2 p-8 text-center text-ink-soft`}>
+              <PlayCircle size={34} />
+              <h2 className="font-display text-xl font-semibold text-ink">
+                AOC videos for {subject.name} are coming soon.
+              </h2>
+              <p className="max-w-[460px] text-sm font-semibold leading-normal">{subject.focus}</p>
+              <Link to={`/learn?subject=${subject.id}`} className={`${btn('primary', 'sm')} mt-2`}>
+                Study this subject <ChevronRight size={16} />
+              </Link>
+            </div>
+          )}
 
+          {subject.tips.length > 0 || subject.expectedQuestions.length > 0 ? (
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <article className={`${card} p-5`}>
               <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
@@ -360,6 +393,7 @@ export function Aoc() {
               </ul>
             </article>
           </div>
+          ) : null}
         </section>
       </div>
     </div>
