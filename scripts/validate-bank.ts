@@ -94,6 +94,14 @@ for (const subject of SUBJECT_IDS.filter((subject) => subject !== 'english')) {
   }
 }
 
+for (const subject of SUBJECT_IDS) {
+  if (!SYLLABUS.some((entry) => entry.subject === subject)) fail(`no syllabus for ${subject}`);
+}
+for (const entry of SYLLABUS) {
+  const pdfPath = join(process.cwd(), 'public', 'syllabus', entry.file);
+  if (!existsSync(pdfPath)) fail(`syllabus PDF missing: public/syllabus/${entry.file}`);
+}
+
 const englishPaper = SYLLABUS.find((entry) => entry.subject === 'english');
 if (!englishPaper?.paper) {
   fail('English paper blueprint is missing');

@@ -8,7 +8,7 @@ import {
   SUBJECTS,
 } from '../data/subjects';
 import { subjectQuestionCount } from '../data/questions';
-import { SYLLABUS, SYLLABUS_TOPIC_COUNT, type Syllabus } from '../data/syllabus';
+import { SYLLABUS_MAP, type Syllabus } from '../data/syllabus';
 import {
   btn,
   card,
@@ -23,6 +23,7 @@ import {
   pageSub,
   pageTitle,
 } from '../lib/ui';
+import { useApp } from '../store/AppStore';
 import type { SubjectId } from '../types';
 
 const EXAM_MINUTES = Math.round(EXAM_DURATION_SECONDS / 60);
@@ -32,10 +33,17 @@ function topicCount(entry: Syllabus) {
 }
 
 export function Guidelines() {
+  const { state } = useApp();
+  const profile = state.profile!;
+  const mySyllabus = profile.subjects
+    .map((subject) => SYLLABUS_MAP[subject])
+    .filter((entry): entry is Syllabus => Boolean(entry));
   const [filter, setFilter] = useState<SubjectId | 'all'>('all');
   const [openEntry, setOpenEntry] = useState<Syllabus | null>(null);
 
-  const shown = filter === 'all' ? SYLLABUS : SYLLABUS.filter((entry) => entry.subject === filter);
+  const activeFilter = filter !== 'all' && mySyllabus.some((entry) => entry.subject === filter) ? filter : 'all';
+  const shown = activeFilter === 'all' ? mySyllabus : mySyllabus.filter((entry) => entry.subject === activeFilter);
+  const myTopicCount = mySyllabus.reduce((sum, entry) => sum + topicCount(entry), 0);
 
   return (
     <div className={page}>
@@ -44,7 +52,7 @@ export function Guidelines() {
           <span className={eyebrow}>Official topics</span>
           <h1 className={pageTitle}>Guidelines &amp; Syllabus</h1>
           <p className={pageSub}>
-            The exam rules and the 2027 JAMB topics for the subjects in this app. Pick a subject to see every topic.
+            The exam rules and the 2027 JAMB topics for your four profile subjects. Pick a subject to see every topic.
           </p>
         </div>
       </header>
@@ -59,15 +67,15 @@ export function Guidelines() {
             Know what the examiner can ask.
           </h2>
           <p className="mt-2.5 text-[0.98rem] font-semibold leading-normal text-on-primary">
-            These lists follow the JAMB UTME syllabi. Use them with the question bank: every topic below has practice
-            questions in Learn.
+            These lists follow the JAMB UTME syllabi for your four subjects. Use them with the question bank: every
+            topic below has practice questions in Learn.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-on-primary/50 bg-primary-hover px-3 py-1.5 text-xs font-extrabold text-on-primary">
-              <BookMarked size={15} /> {SYLLABUS.length} syllabi
+              <BookMarked size={15} /> {mySyllabus.length} syllabi
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-on-primary/50 bg-primary-hover px-3 py-1.5 text-xs font-extrabold text-on-primary">
-              <FileCheck2 size={15} /> {SYLLABUS_TOPIC_COUNT} topic areas
+              <FileCheck2 size={15} /> {myTopicCount} topic areas
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-on-primary/50 bg-primary-hover px-3 py-1.5 text-xs font-extrabold text-on-primary">
               <Info size={15} /> {EXAM_TOTAL_QUESTIONS} questions total
@@ -100,16 +108,16 @@ export function Guidelines() {
         <button
           type="button"
           className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-sm font-extrabold transition-colors ${
-            filter === 'all' ? 'border-ink bg-primary text-on-primary' : 'border-ink bg-paper text-ink hover:bg-surface-muted'
+            activeFilter === 'all' ? 'border-ink bg-primary text-on-primary' : 'border-ink bg-paper text-ink hover:bg-surface-muted'
           }`}
           onClick={() => setFilter('all')}
-          aria-pressed={filter === 'all'}
+          aria-pressed={activeFilter === 'all'}
         >
-          All subjects <span>{SYLLABUS.length}</span>
+          Your subjects <span>{mySyllabus.length}</span>
         </button>
-        {SYLLABUS.map((entry) => {
+        {mySyllabus.map((entry) => {
           const meta = SUBJECTS[entry.subject];
-          const active = filter === entry.subject;
+          const active = activeFilter === entry.subject;
           return (
             <button
               key={entry.subject}
@@ -173,9 +181,8 @@ export function Guidelines() {
       <p className="mt-4 flex items-start gap-2 text-sm font-bold leading-snug text-ink-soft">
         <Info size={17} className="mt-0.5 shrink-0" />
         <span>
-          These topics follow the JAMB UTME syllabi. Always check the current JAMB brochure and reading list for the
-          final word. Mathematics, Economics, Government and Literature in English have no uploaded syllabus yet, so
-          they are not listed here.
+          The download button gives you the exact official JAMB IBASS PDF, unchanged. Always check the current JAMB
+          brochure and reading list for the final word.
         </span>
       </p>
 
@@ -229,7 +236,7 @@ export function Guidelines() {
               ))}
             </div>
             <div className={modalFoot}>
-              <span className={footHint}>PDF · worked from the uploaded {openEntry.year} syllabus</span>
+              <span className={footHint}>Exact official JAMB IBASS PDF · {openEntry.year}</span>
               <a className={btn('primary')} href={`/syllabus/${openEntry.file}`} download={openEntry.file}>
                 <Download size={17} /> Download PDF
               </a>

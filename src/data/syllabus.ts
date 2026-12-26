@@ -1,4 +1,5 @@
 import type { SubjectId } from '../types';
+import { EXTRA_SYLLABUS } from './syllabus-extra';
 
 export interface SyllabusTopic {
   title: string;
@@ -41,7 +42,7 @@ export interface Syllabus {
   note?: string;
 }
 
-export const SYLLABUS: Syllabus[] = [
+const BASE_SYLLABUS: Syllabus[] = [
   {
     subject: 'english',
     year: '2027',
@@ -634,6 +635,8 @@ export const SYLLABUS: Syllabus[] = [
     ],
   },
 ];
+
+export const SYLLABUS: Syllabus[] = [...BASE_SYLLABUS, ...EXTRA_SYLLABUS];
 
 export const SYLLABUS_MAP: Record<string, Syllabus> = Object.fromEntries(
   SYLLABUS.map((entry) => [entry.subject, entry]),

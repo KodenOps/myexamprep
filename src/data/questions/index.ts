@@ -15,6 +15,28 @@ import { biologyQuestions } from './biology';
 import { economicsQuestions } from './economics';
 import { governmentQuestions } from './government';
 import { literatureQuestions } from './literature';
+import economicsBank from './banks/economics.json';
+import governmentBank from './banks/government.json';
+import literatureBank from './banks/literature.json';
+import commerceBank from './banks/commerce.json';
+import principles_of_accountsBank from './banks/principles-of-accounts.json';
+import christian_religious_studiesBank from './banks/christian-religious-studies.json';
+import islamic_studiesBank from './banks/islamic-studies.json';
+import geographyBank from './banks/geography.json';
+import historyBank from './banks/history.json';
+import agricultural_scienceBank from './banks/agricultural-science.json';
+import fine_artsBank from './banks/fine-arts.json';
+import computer_studiesBank from './banks/computer-studies.json';
+import frenchBank from './banks/french.json';
+import hausaBank from './banks/hausa.json';
+import igboBank from './banks/igbo.json';
+import yorubaBank from './banks/yoruba.json';
+import arabicBank from './banks/arabic.json';
+import musicBank from './banks/music.json';
+import home_economicsBank from './banks/home-economics.json';
+import physical_health_educationBank from './banks/physical-health-education.json';
+
+const extraBank = (data: unknown): Question[] => data as Question[];
 
 export const QUESTION_BANK: Question[] = [
   ...englishQuestions,
@@ -25,6 +47,26 @@ export const QUESTION_BANK: Question[] = [
   ...economicsQuestions,
   ...governmentQuestions,
   ...literatureQuestions,
+  ...extraBank(economicsBank),
+  ...extraBank(governmentBank),
+  ...extraBank(literatureBank),
+  ...extraBank(commerceBank),
+  ...extraBank(principles_of_accountsBank),
+  ...extraBank(christian_religious_studiesBank),
+  ...extraBank(islamic_studiesBank),
+  ...extraBank(geographyBank),
+  ...extraBank(historyBank),
+  ...extraBank(agricultural_scienceBank),
+  ...extraBank(fine_artsBank),
+  ...extraBank(computer_studiesBank),
+  ...extraBank(frenchBank),
+  ...extraBank(hausaBank),
+  ...extraBank(igboBank),
+  ...extraBank(yorubaBank),
+  ...extraBank(arabicBank),
+  ...extraBank(musicBank),
+  ...extraBank(home_economicsBank),
+  ...extraBank(physical_health_educationBank),
 ];
 
 export const QUESTION_MAP: Map<string, Question> = new Map(QUESTION_BANK.map((q) => [q.id, q]));

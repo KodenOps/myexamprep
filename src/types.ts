@@ -6,7 +6,24 @@ export type SubjectId =
   | 'biology'
   | 'economics'
   | 'government'
-  | 'literature';
+  | 'literature'
+  | 'commerce'
+  | 'principles-of-accounts'
+  | 'christian-religious-studies'
+  | 'islamic-studies'
+  | 'geography'
+  | 'history'
+  | 'agricultural-science'
+  | 'fine-arts'
+  | 'computer-studies'
+  | 'french'
+  | 'hausa'
+  | 'igbo'
+  | 'yoruba'
+  | 'arabic'
+  | 'music'
+  | 'home-economics'
+  | 'physical-health-education';
 
 export type AvatarId = 'koko' | 'numi' | 'newton' | 'kemi' | 'bibi' | 'moni' | 'zuri' | 'tobi';
 

@@ -317,7 +317,7 @@ export function HomePage() {
           <img src="/mascots/zuri.webp" alt="" loading="lazy" className="pointer-events-none absolute right-3 bottom-12 size-20 rounded-2xl border-2 border-ink bg-paper object-cover max-sm:hidden" />
           <h3 className="mt-3 font-display text-xl font-semibold text-ink">Guidelines &amp; Syllabus</h3>
           <p className="mt-1.5 max-w-[75%] text-[0.9rem] font-semibold leading-normal text-ink-soft max-sm:max-w-none">
-            The 2027 JAMB topics for English, Biology, Chemistry and Physics. Free.
+            The 2027 JAMB topics for {profile.subjects.map((id) => SUBJECTS[id].shortName).join(', ')}. Free.
           </p>
           <Link to="/guidelines" className={`${btn('ink', 'sm')} mt-3.5`}>
             See the topics <ArrowRight size={16} />

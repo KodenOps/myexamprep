@@ -5,7 +5,7 @@ import type { SubjectId } from '../types';
  * Each subject maps a topic name to a YouTube watch link.
  * Update a link here to change the video shown on the Learn page.
  */
-export const TOPIC_VIDEOS: Record<SubjectId, Record<string, string>> = {
+export const TOPIC_VIDEOS: Partial<Record<SubjectId, Record<string, string>>> = {
   english: {
     "Sentence Interpretation": "https://www.youtube.com/watch?v=a71fmIWcIYE",
     "Comprehension": "https://www.youtube.com/watch?v=6Rqy1rXfE3s",

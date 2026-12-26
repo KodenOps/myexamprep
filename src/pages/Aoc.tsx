@@ -32,10 +32,15 @@ export function Aoc() {
   const { state } = useApp();
   const profile = state.profile!;
   const availableSubjects = useMemo(
-    () => AOC_SUBJECTS.filter((item) => item.id !== 'general' && profile.subjects.includes(item.id)),
+    () => AOC_SUBJECTS.filter((item) => item.id !== 'general' && profile.subjects.some((subject) => subject === item.id)),
     [profile.subjects],
   );
-  const [activeId, setActiveId] = useState<AocSubjectId>(profile.subjects[0] ?? 'english');
+  const [activeId, setActiveId] = useState<AocSubjectId>(() => {
+    const first = AOC_SUBJECTS.find(
+      (item) => item.id !== 'general' && profile.subjects.some((subject) => subject === item.id),
+    );
+    return first?.id ?? 'english';
+  });
   const [currentIndex, setCurrentIndex] = useState(0);
   const [listOpen, setListOpen] = useState(false);
   const [watched, setWatched] = useState<Record<string, boolean>>(loadWatched);
