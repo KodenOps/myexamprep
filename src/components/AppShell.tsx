@@ -10,7 +10,10 @@ import {
   BookMarked,
   Layers,
   Moon,
+  MoreHorizontal,
   Settings,
+  Swords,
+  X,
   ShieldCheck,
   Sun,
   Timer,
@@ -37,6 +40,7 @@ const NAV = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/learn', label: 'Learn', icon: BookOpen },
   { to: '/aoc', label: 'AOC Hub', icon: Video },
+  { to: '/duel', label: 'Duel Arena', icon: Swords },
   { to: '/flashcards', label: 'Flashcards', icon: Layers },
   { to: '/exam', label: 'Mock Exam', icon: Timer },
   { to: '/guidelines', label: 'Guidelines & Syllabus', icon: BookMarked },
@@ -53,10 +57,25 @@ const mobileBase =
 const mobileIdle = `${mobileBase} text-ink-soft hover:bg-surface-muted hover:text-ink`;
 const mobileActive = `${mobileBase} bg-primary-soft font-extrabold text-ink`;
 
+const MOBILE_PRIMARY = ['/', '/learn', '/duel', '/flashcards', '/exam'];
+
+const MOBILE_LABELS: Record<string, string> = {
+  '/': 'Home',
+  '/learn': 'Learn',
+  '/duel': 'Duel',
+  '/aoc': 'AOC',
+  '/flashcards': 'Cards',
+  '/exam': 'Exam',
+  '/guidelines': 'Syllabus',
+  '/progress': 'Progress',
+  '/admin': 'Admin',
+};
+
 function pageLabel(pathname: string): string {
   if (pathname === '/') return 'Home';
   if (pathname === '/learn') return 'Learn';
   if (pathname === '/aoc') return 'AOC Hub';
+  if (pathname === '/duel') return 'Duel arena';
   if (pathname === '/flashcards') return 'Flashcards';
   if (pathname === '/exam') return 'Exam lobby';
   if (pathname.startsWith('/exam/results/')) return 'Exam result';
@@ -72,6 +91,7 @@ export function AppShell() {
   const location = useLocation();
   const [quizOpen, setQuizOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const { theme, toggleTheme } = useTheme(state.profile?.theme ?? null, updateTheme);
   const darkMode = theme === 'dark';
   const themeLabel = darkMode ? 'Switch to light mode' : 'Switch to dark mode';
@@ -79,6 +99,19 @@ export function AppShell() {
   const profile = state.profile;
   const stats = useMemo(() => overallStats(state), [state]);
   const quizDoneToday = state.quizAttempts.some((attempt) => attempt.date === dayKey());
+
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [moreOpen]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -101,6 +134,12 @@ export function AppShell() {
   const navItems = profile.role === 'admin'
     ? [...NAV, { to: '/admin', label: 'Admin', icon: ShieldCheck }]
     : NAV;
+
+  const mobilePrimary = navItems.filter((item) => MOBILE_PRIMARY.includes(item.to));
+  const mobileExtra = navItems.filter((item) => !MOBILE_PRIMARY.includes(item.to));
+  const extraActive = mobileExtra.some((item) =>
+    item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to),
+  );
 
   const syncText = !isSupabaseConfigured
     ? 'Database not set up'
@@ -255,11 +294,59 @@ export function AppShell() {
         </main>
       </div>
 
+      {moreOpen ? (
+        <div className="fixed inset-0 z-40 flex flex-col justify-end lg:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"
+            aria-label="Close more navigation"
+            onClick={() => setMoreOpen(false)}
+          />
+          <div
+            className="relative z-10 mx-2 mb-[calc(62px+env(safe-area-inset-bottom))] rounded-[22px] border-2 border-ink bg-paper p-3 shadow-hard-lg animate-pop-in"
+            role="menu"
+            aria-label="More navigation"
+          >
+            <div className="mb-2 flex items-center justify-between gap-2 px-1">
+              <strong className="font-display text-base font-semibold text-ink">More pages</strong>
+              <button
+                type="button"
+                className={`${iconBtn} size-[34px] rounded-[11px]`}
+                aria-label="Close more navigation"
+                onClick={() => setMoreOpen(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {mobileExtra.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  role="menuitem"
+                  onClick={() => setMoreOpen(false)}
+                  className={({ isActive }) =>
+                    `flex items-center gap-2.5 rounded-2xl border-2 px-3 py-2.5 font-display text-sm font-semibold transition-colors ${
+                      isActive
+                        ? 'border-ink bg-primary-soft text-ink shadow-hard-sm'
+                        : 'border-line bg-surface-soft text-ink-soft'
+                    }`
+                  }
+                >
+                  <item.icon size={19} strokeWidth={2.4} className="shrink-0" />
+                  <span className="truncate">{MOBILE_LABELS[item.to] ?? item.label}</span>
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       <nav
         className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-0.5 border-t-2 border-ink bg-mobile-bar px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden"
         aria-label="Mobile navigation"
       >
-        {navItems.map((item) => (
+        {mobilePrimary.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -267,19 +354,21 @@ export function AppShell() {
             className={({ isActive }) => (isActive ? mobileActive : mobileIdle)}
           >
             <item.icon size={20} strokeWidth={2.4} />
-            <span>
-              {item.label === 'Mock Exam'
-                ? 'Exam'
-                : item.label === 'AOC Hub'
-                  ? 'AOC'
-                  : item.label === 'Guidelines & Syllabus'
-                    ? 'Syllabus'
-                    : item.label === 'Flashcards'
-                      ? 'Cards'
-                      : item.label}
-            </span>
+            <span>{MOBILE_LABELS[item.to] ?? item.label}</span>
           </NavLink>
         ))}
+        {mobileExtra.length > 0 ? (
+          <button
+            type="button"
+            className={extraActive && !moreOpen ? mobileActive : mobileIdle}
+            aria-haspopup="menu"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((open) => !open)}
+          >
+            <MoreHorizontal size={20} strokeWidth={2.4} />
+            <span>More</span>
+          </button>
+        ) : null}
       </nav>
 
       <DailyQuizModal open={quizOpen} onClose={() => setQuizOpen(false)} />

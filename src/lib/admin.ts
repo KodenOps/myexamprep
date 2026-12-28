@@ -9,6 +9,7 @@ import type {
   UserRole,
 } from '../types';
 import { getSupabaseClient } from './supabase';
+import { parseDuelSettings, type DuelSettings } from './duel';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
@@ -116,6 +117,60 @@ export interface AdminFlashcardSession {
   createdAt: string;
 }
 
+export interface AdminDuelRoom {
+  id: string;
+  code: string;
+  hostKey: string;
+  subject: SubjectId;
+  status: 'waiting' | 'playing' | 'finished' | 'cancelled';
+  questionCount: number;
+  secondsPerQuestion: number;
+  basePoints: number;
+  speedBonus: number;
+  questions: { id: string; answer: number }[];
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+}
+
+export interface AdminDuelPlayer {
+  roomId: string;
+  usernameKey: string;
+  joinedAt: string;
+}
+
+export interface AdminDuelInvite {
+  id: string;
+  roomId: string;
+  fromKey: string;
+  toKey: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface AdminDuelAnswer {
+  roomId: string;
+  usernameKey: string;
+  questionIndex: number;
+  selected: number | null;
+  ms: number;
+  correct: boolean;
+  points: number;
+  createdAt: string;
+}
+
+export interface AdminDuelResult {
+  id: string;
+  roomId: string;
+  usernameKey: string;
+  subject: SubjectId;
+  score: number;
+  correct: number;
+  total: number;
+  placement: number;
+  playedAt: string;
+}
+
 export interface AdminOverview {
   generatedAt: string;
   stats: AdminStats;
@@ -127,6 +182,12 @@ export interface AdminOverview {
   examAttempts: AdminExamAttempt[];
   quizAttempts: AdminQuizAttempt[];
   flashcardSessions: AdminFlashcardSession[];
+  duelSettings: DuelSettings;
+  duelRooms: AdminDuelRoom[];
+  duelPlayers: AdminDuelPlayer[];
+  duelInvites: AdminDuelInvite[];
+  duelAnswers: AdminDuelAnswer[];
+  duelResults: AdminDuelResult[];
 }
 
 function requireClient() {
@@ -170,6 +231,12 @@ export async function fetchAdminOverview(): Promise<AdminOverview> {
     examAttempts: list<AdminExamAttempt>(payload.examAttempts),
     quizAttempts: list<AdminQuizAttempt>(payload.quizAttempts),
     flashcardSessions: list<AdminFlashcardSession>(payload.flashcardSessions),
+    duelSettings: parseDuelSettings(payload.duelSettings),
+    duelRooms: list<AdminDuelRoom>(payload.duelRooms),
+    duelPlayers: list<AdminDuelPlayer>(payload.duelPlayers),
+    duelInvites: list<AdminDuelInvite>(payload.duelInvites),
+    duelAnswers: list<AdminDuelAnswer>(payload.duelAnswers),
+    duelResults: list<AdminDuelResult>(payload.duelResults),
   };
 }
 
@@ -185,6 +252,19 @@ export async function claimFirstAdmin(): Promise<boolean> {
   const { data, error } = await supabase.rpc('claim_admin');
   if (error) throw new Error(error.message);
   return Boolean(data);
+}
+
+export async function updateDuelSettings(settings: DuelSettings): Promise<DuelSettings> {
+  const supabase = requireClient();
+  const { data, error } = await supabase.rpc('admin_update_duel_settings', {
+    p_subjects: settings.enabledSubjects,
+    p_question_count: settings.questionCount,
+    p_seconds_per_question: settings.secondsPerQuestion,
+    p_base_points: settings.basePoints,
+    p_speed_bonus: settings.speedBonus,
+  });
+  if (error) throw new Error(error.message);
+  return parseDuelSettings(data);
 }
 
 export async function setUserRole(username: string, role: UserRole): Promise<{ usernameKey: string; role: UserRole }> {

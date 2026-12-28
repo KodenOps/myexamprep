@@ -10,21 +10,25 @@ import {
   Layers,
   Lock,
   RefreshCw,
+  Save,
   Search,
   ShieldCheck,
+  Swords,
   Target,
   Timer,
+  Trophy,
   Users,
   Zap,
 } from 'lucide-react';
 import { Avatar, SubjectChip } from '../components/ui';
-import { AVATAR_MAP, SUBJECTS } from '../data/subjects';
+import { AVATAR_MAP, SUBJECT_LIST, SUBJECTS } from '../data/subjects';
 import {
   canClaimFirstAdmin,
   claimFirstAdmin,
   fetchAdminOverview,
   normalizeMode,
   setUserRole,
+  updateDuelSettings,
   type AdminActivity,
   type AdminExamAttempt,
   type AdminLearningLog,
@@ -53,9 +57,10 @@ import {
   topicChip,
 } from '../lib/ui';
 import { useApp } from '../store/AppStore';
+import type { DuelSettings } from '../lib/duel';
 import type { AnswerRecord, SubjectId, UserRole } from '../types';
 
-type AdminTab = 'overview' | 'activity' | 'learners' | 'learning' | 'exams' | 'practice';
+type AdminTab = 'overview' | 'activity' | 'learners' | 'learning' | 'exams' | 'practice' | 'duels';
 
 const EVENT_LABELS: Record<string, string> = {
   account_created: 'Account created',
@@ -79,6 +84,13 @@ const EVENT_LABELS: Record<string, string> = {
   admin_action: 'Admin action',
   admin_claimed: 'Admin set up',
   role_changed: 'Role changed',
+  duel_room_created: 'Duel room opened',
+  duel_invite_sent: 'Duel invite sent',
+  duel_invite_accepted: 'Duel invite accepted',
+  duel_invite_declined: 'Duel invite declined',
+  duel_started: 'Duel started',
+  duel_finished: 'Duel finished',
+  duel_settings_updated: 'Duel rules changed',
 };
 
 const EVENT_TONES: Record<string, string> = {
@@ -100,6 +112,13 @@ const EVENT_TONES: Record<string, string> = {
   admin_action: 'bg-yellow-soft',
   role_changed: 'bg-yellow-soft',
   admin_claimed: 'bg-yellow-soft',
+  duel_room_created: 'bg-purple-soft',
+  duel_invite_sent: 'bg-orange-soft',
+  duel_invite_accepted: 'bg-lime-soft',
+  duel_invite_declined: 'bg-surface-muted',
+  duel_started: 'bg-pink-soft',
+  duel_finished: 'bg-yellow-soft',
+  duel_settings_updated: 'bg-yellow-soft',
 };
 
 function fmtWhen(value?: string | null): string {
@@ -218,6 +237,157 @@ function EventRow({ event, username }: { event: AdminActivity; username: string 
         </details>
       ) : null}
     </div>
+  );
+}
+
+function DuelSettingsForm({ initial }: { initial: DuelSettings }) {
+  const { reload, trackEvent } = useApp();
+  const [subjects, setSubjects] = useState<SubjectId[]>(initial.enabledSubjects);
+  const [questionCount, setQuestionCount] = useState(String(initial.questionCount));
+  const [seconds, setSeconds] = useState(String(initial.secondsPerQuestion));
+  const [basePoints, setBasePoints] = useState(String(initial.basePoints));
+  const [speedBonus, setSpeedBonus] = useState(String(initial.speedBonus));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState('');
+
+  useEffect(() => {
+    setSubjects(initial.enabledSubjects);
+    setQuestionCount(String(initial.questionCount));
+    setSeconds(String(initial.secondsPerQuestion));
+    setBasePoints(String(initial.basePoints));
+    setSpeedBonus(String(initial.speedBonus));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial.questionCount, initial.secondsPerQuestion, initial.basePoints, initial.speedBonus, initial.enabledSubjects.join(',')]);
+
+  const toggleSubject = (id: SubjectId) => {
+    setSaved('');
+    setSubjects((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+  };
+
+  const save = async () => {
+    setSaving(true);
+    setError('');
+    setSaved('');
+    try {
+      const next = await updateDuelSettings({
+        enabledSubjects: subjects,
+        questionCount: Math.round(Number(questionCount)),
+        secondsPerQuestion: Math.round(Number(seconds)),
+        basePoints: Math.round(Number(basePoints)),
+        speedBonus: Math.round(Number(speedBonus)),
+      });
+      setSaved('Duel rules saved. New rooms will use these rules.');
+      void trackEvent('admin_action', 'Updated duel rules', { ...next });
+      reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the duel rules.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className={`${card} p-5 sm:p-6`}>
+      <div className={sectionHead}>
+        <div>
+          <span className={miniKicker}>
+            <Swords size={14} /> Duel rules
+          </span>
+          <h2 className={sectionTitle}>Subjects and game rules</h2>
+        </div>
+      </div>
+      <p className="text-sm font-semibold leading-normal text-ink-soft">
+        Every new duel room copies these rules. Pick the subjects hosts can choose, the number of questions, the time per
+        question, the points for a correct answer and the maximum speed bonus.
+      </p>
+
+      <div className="mt-4">
+        <span className={miniKicker}>Duel subjects ({subjects.length} selected)</span>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {SUBJECT_LIST.map((item) => {
+            const active = subjects.includes(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                className={`rounded-full border-2 px-3 py-1.5 font-display text-xs font-semibold transition-colors ${
+                  active
+                    ? 'border-ink bg-primary-soft text-ink shadow-hard-sm'
+                    : 'border-line bg-paper text-ink-soft hover:border-ink hover:text-ink'
+                }`}
+                onClick={() => toggleSubject(item.id)}
+              >
+                {item.shortName}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-[0.78rem] font-extrabold text-ink-soft">Questions per duel</span>
+          <input
+            className={input}
+            type="number"
+            min={3}
+            max={20}
+            value={questionCount}
+            onChange={(event) => setQuestionCount(event.target.value)}
+          />
+        </label>
+        <label className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-[0.78rem] font-extrabold text-ink-soft">Seconds per question</span>
+          <input
+            className={input}
+            type="number"
+            min={5}
+            max={60}
+            value={seconds}
+            onChange={(event) => setSeconds(event.target.value)}
+          />
+        </label>
+        <label className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-[0.78rem] font-extrabold text-ink-soft">Base points</span>
+          <input
+            className={input}
+            type="number"
+            min={100}
+            max={10000}
+            step={100}
+            value={basePoints}
+            onChange={(event) => setBasePoints(event.target.value)}
+          />
+        </label>
+        <label className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-[0.78rem] font-extrabold text-ink-soft">Max speed bonus</span>
+          <input
+            className={input}
+            type="number"
+            min={0}
+            max={5000}
+            step={100}
+            value={speedBonus}
+            onChange={(event) => setSpeedBonus(event.target.value)}
+          />
+        </label>
+      </div>
+
+      {error ? <p className={`${formError} mt-3`} role="alert">{error}</p> : null}
+      {saved ? <p className="mt-3 text-sm font-extrabold text-success">{saved}</p> : null}
+      <button
+        type="button"
+        className={`${btn('primary')} mt-4`}
+        disabled={saving || subjects.length === 0}
+        onClick={() => void save()}
+      >
+        <Save size={17} /> {saving ? 'Saving…' : 'Save duel rules'}
+      </button>
+    </section>
   );
 }
 
@@ -566,6 +736,12 @@ export function Admin() {
       label: 'Sparks & cards',
       icon: <Zap size={16} />,
       count: (data?.quizAttempts.length ?? 0) + (data?.flashcardSessions.length ?? 0),
+    },
+    {
+      id: 'duels',
+      label: 'Duels',
+      icon: <Swords size={16} />,
+      count: data?.duelResults.length ?? 0,
     },
   ];
 
@@ -1217,6 +1393,156 @@ export function Admin() {
                   ))}
                 </div>
                 {showMore(filteredFlashcards.length)}
+              </>
+            )}
+          </section>
+        </div>
+      ) : null}
+
+      {data && tab === 'duels' ? (
+        <div className="mt-4 flex flex-col gap-4">
+          <DuelSettingsForm initial={data.duelSettings} />
+
+          <div className="grid items-start gap-4 xl:grid-cols-2">
+            <section className={`${card} p-5 sm:p-6`}>
+              <div className={sectionHead}>
+                <div>
+                  <span className={miniKicker}>
+                    <Swords size={14} /> Duel rooms
+                  </span>
+                  <h2 className={sectionTitle}>Every duel room</h2>
+                </div>
+                <span className={howTime}>{data.duelRooms.length} rooms</span>
+              </div>
+              {data.duelRooms.length === 0 ? (
+                <EmptyAdmin title="No duel rooms yet." text="Rooms opened by learners will appear here with their players and status." />
+              ) : (
+                <div className="flex flex-col gap-2.5">
+                  {data.duelRooms.slice(0, visible).map((room) => {
+                    const roomPlayers = data.duelPlayers.filter((player) => player.roomId === room.id);
+                    const roomInvites = data.duelInvites.filter((invite) => invite.roomId === room.id);
+                    const roomResults = data.duelResults.filter((result) => result.roomId === room.id);
+                    return (
+                      <article className="rounded-2xl border-2 border-line bg-surface-soft p-3.5" key={room.id}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <strong className="font-display text-base font-semibold text-ink">Room {room.code}</strong>
+                            <SubjectChip subject={room.subject} subtle />
+                            <span
+                              className={`${badge} ${
+                                room.status === 'playing'
+                                  ? 'bg-pink-soft'
+                                  : room.status === 'finished'
+                                    ? 'bg-lime-soft'
+                                    : room.status === 'waiting'
+                                      ? 'bg-yellow-soft'
+                                      : 'bg-surface-muted'
+                              }`}
+                            >
+                              {room.status}
+                            </span>
+                          </div>
+                          <span className="text-xs font-bold text-ink-soft">{fmtWhen(room.createdAt)}</span>
+                        </div>
+                        <p className="mt-1.5 text-xs font-bold text-ink-soft">
+                          Host {displayUser(room.hostKey)} · {room.questionCount} questions ·{' '}
+                          {room.secondsPerQuestion}s each · {room.basePoints} base · {room.speedBonus} speed
+                        </p>
+                        <p className="mt-1.5 text-xs font-semibold text-ink">
+                          Players: {roomPlayers.length ? roomPlayers.map((player) => displayUser(player.usernameKey)).join(', ') : 'None'}
+                        </p>
+                        {roomInvites.length ? (
+                          <p className="mt-1 text-xs font-semibold text-ink-soft">
+                            Invites: {roomInvites.map((invite) => `${displayUser(invite.toKey)} (${invite.status})`).join(', ')}
+                          </p>
+                        ) : null}
+                        {roomResults.length ? (
+                          <p className="mt-1 text-xs font-semibold text-ink-soft">
+                            Results: {roomResults.map((result) => `${displayUser(result.usernameKey)} #${result.placement} · ${result.score}`).join(' | ')}
+                          </p>
+                        ) : null}
+                      </article>
+                    );
+                  })}
+                  {showMore(data.duelRooms.length)}
+                </div>
+              )}
+            </section>
+
+            <section className={`${card} p-5 sm:p-6`}>
+              <div className={sectionHead}>
+                <div>
+                  <span className={miniKicker}>
+                    <Trophy size={14} /> Duel results
+                  </span>
+                  <h2 className={sectionTitle}>Every finished duel result</h2>
+                </div>
+                <span className={howTime}>{data.duelResults.length} results</span>
+              </div>
+              {data.duelResults.length === 0 ? (
+                <EmptyAdmin title="No duel results yet." text="Finished duels will show each learner's score and placement here." />
+              ) : (
+                <div className="flex flex-col gap-2.5">
+                  {data.duelResults.slice(0, visible).map((result) => (
+                    <article className="rounded-2xl border-2 border-line bg-surface-soft p-3" key={result.id}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <strong className="font-display text-sm font-semibold text-ink">
+                            {displayUser(result.usernameKey)}
+                          </strong>
+                          <SubjectChip subject={result.subject} subtle />
+                          <span className={`${badge} ${result.placement === 1 ? 'bg-yellow-soft' : 'bg-paper'}`}>
+                            #{result.placement}
+                          </span>
+                        </div>
+                        <span className="text-xs font-bold text-ink-soft">{fmtWhen(result.playedAt)}</span>
+                      </div>
+                      <p className="mt-1 text-xs font-bold text-ink-soft">
+                        {result.score} points · {result.correct}/{result.total} correct
+                      </p>
+                    </article>
+                  ))}
+                  {showMore(data.duelResults.length)}
+                </div>
+              )}
+            </section>
+          </div>
+
+          <section className={`${card} p-5 sm:p-6`}>
+            <div className={sectionHead}>
+              <div>
+                <span className={miniKicker}>
+                  <CheckCircle2 size={14} /> Duel answers
+                </span>
+                <h2 className={sectionTitle}>Every duel answer</h2>
+              </div>
+              <span className={howTime}>{data.duelAnswers.length} answers</span>
+            </div>
+            {data.duelAnswers.length === 0 ? (
+              <EmptyAdmin title="No duel answers yet." text="Each answer will show the selected option, speed and points." />
+            ) : (
+              <>
+                <div className="flex flex-col gap-2">
+                  {data.duelAnswers.slice(0, visible).map((answer) => (
+                    <div
+                      className="flex flex-wrap items-center gap-2 rounded-2xl border-2 border-line bg-surface-soft p-2.5 text-xs font-bold text-ink-soft"
+                      key={`${answer.roomId}-${answer.usernameKey}-${answer.questionIndex}`}
+                    >
+                      <strong className="font-display text-sm font-semibold text-ink">
+                        {displayUser(answer.usernameKey)}
+                      </strong>
+                      <span>Q{answer.questionIndex + 1}</span>
+                      <span>{answer.selected === null ? 'Skipped' : `Option ${answer.selected + 1}`}</span>
+                      <span className={answer.correct ? 'text-success' : 'text-danger'}>
+                        {answer.correct ? 'Correct' : 'Wrong'}
+                      </span>
+                      <span>{answer.points} pts</span>
+                      <span>{answer.ms} ms</span>
+                      <span className="ml-auto">{fmtWhen(answer.createdAt)}</span>
+                    </div>
+                  ))}
+                </div>
+                {showMore(data.duelAnswers.length)}
               </>
             )}
           </section>

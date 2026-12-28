@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { AppProvider, useApp } from './store/AppStore';
 import { Admin } from './pages/Admin';
+import { Duel } from './pages/Duel';
 import { Exam } from './pages/Exam';
 import { ExamResult } from './pages/ExamResult';
 import { HomePage } from './pages/Home';
@@ -62,6 +63,7 @@ function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/learn" element={<Learn />} />
         <Route path="/aoc" element={<Aoc />} />
+        <Route path="/duel" element={<Duel />} />
         <Route path="/read-recommended" element={<ReadRecommended />} />
         <Route path="/flashcards" element={<Flashcards />} />
         <Route path="/exam" element={<Exam />} />
