@@ -789,18 +789,18 @@ declare
   v_key text := public.request_session_profile();
   v_settings public.duel_settings%rowtype;
   v_room_id uuid;
-  r record;
+  v_due record;
 begin
   if v_key is null then
     raise exception 'Log in first.';
   end if;
 
-  for r in
+  for v_due in
     select id from public.duel_rooms
     where status = 'playing' and started_at is not null
       and now() >= started_at + make_interval(secs => question_count * seconds_per_question)
   loop
-    perform public.duel_finalize_room(r.id);
+    perform public.duel_finalize_room(v_due.id);
   end loop;
 
   select * into v_settings from public.duel_settings where id = 1;
@@ -868,16 +868,16 @@ begin
       select jsonb_agg(to_jsonb(lb) order by lb."wins" desc, lb."totalScore" desc, lb."duels" asc)
       from (
         select
-          r.username_key as "usernameKey",
+          res.username_key as "usernameKey",
           p.username,
           p.avatar,
           count(*)::int as duels,
-          count(*) filter (where r.placement = 1)::int as wins,
-          coalesce(sum(r.score), 0)::int as "totalScore",
-          coalesce(max(r.score), 0)::int as "bestScore"
-        from public.duel_results r
-        join public.profiles p on p.username_key = r.username_key
-        group by r.username_key, p.username, p.avatar
+          count(*) filter (where res.placement = 1)::int as wins,
+          coalesce(sum(res.score), 0)::int as "totalScore",
+          coalesce(max(res.score), 0)::int as "bestScore"
+        from public.duel_results res
+        join public.profiles p on p.username_key = res.username_key
+        group by res.username_key, p.username, p.avatar
         order by wins desc, "totalScore" desc, duels asc
         limit 25
       ) lb
