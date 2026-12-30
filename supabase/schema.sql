@@ -227,7 +227,7 @@ create or replace function public.sign_up(
 returns text
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_display text := btrim(coalesce(p_username, ''));
@@ -272,7 +272,7 @@ create or replace function public.log_in(p_username text, p_pin text)
 returns text
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_key text := lower(btrim(coalesce(p_username, '')));
@@ -302,7 +302,7 @@ create or replace function public.log_out(p_token text)
 returns void
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_hash text := encode(digest(coalesce(p_token, ''), 'sha256'), 'hex');
@@ -323,7 +323,7 @@ returns text
 language sql
 stable
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
   select s.username_key
   from public.sessions s
@@ -344,7 +344,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
   select exists (
     select 1
@@ -360,7 +360,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
   select not exists (select 1 from public.profiles where role = 'admin');
 $$;
@@ -370,7 +370,7 @@ create or replace function public.claim_admin()
 returns boolean
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_key text := public.request_session_profile();
@@ -379,6 +379,9 @@ begin
   if v_key is null then
     raise exception 'Log in first.';
   end if;
+
+  -- Make the first-admin claim atomic so only one account can win it.
+  perform pg_advisory_xact_lock(hashtextextended('public.claim_admin', 0));
 
   select exists (select 1 from public.profiles where role = 'admin') into v_has_admin;
   if v_has_admin then
@@ -402,7 +405,7 @@ returns jsonb
 language plpgsql
 stable
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_payload jsonb;
@@ -539,7 +542,7 @@ create or replace function public.admin_set_role(p_username text, p_role text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_key text := lower(btrim(coalesce(p_username, '')));
@@ -548,7 +551,7 @@ begin
   if not public.is_admin() then
     raise exception 'Admin access only.' using errcode = '42501';
   end if;
-  if p_role not in ('learner', 'admin') then
+  if p_role is null or p_role not in ('learner', 'admin') then
     raise exception 'Role must be learner or admin.';
   end if;
   if v_key = v_caller and p_role = 'learner' then
@@ -579,7 +582,7 @@ create or replace function public.duel_finalize_room(p_room_id uuid)
 returns void
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_room public.duel_rooms%rowtype;
@@ -651,7 +654,7 @@ returns jsonb
 language plpgsql
 stable
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_room public.duel_rooms%rowtype;
@@ -664,6 +667,11 @@ declare
   v_my_answer jsonb;
   v_question_ids jsonb;
 begin
+  -- Only the RPCs that pass the caller's own session key may use this helper.
+  if p_key is null or p_key <> public.request_session_profile() then
+    raise exception 'Log in first.';
+  end if;
+
   select * into v_room from public.duel_rooms where id = p_room_id;
   if not found then
     return null;
@@ -765,7 +773,7 @@ create or replace function public.duel_state()
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_key text := public.request_session_profile();
@@ -865,7 +873,7 @@ create or replace function public.duel_create_room(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_key text := public.request_session_profile();
@@ -953,7 +961,7 @@ create or replace function public.duel_update_room_settings(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_key text := public.request_session_profile();
@@ -1002,7 +1010,7 @@ create or replace function public.duel_invite(p_room_id uuid, p_username text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_key text := public.request_session_profile();
@@ -1062,7 +1070,7 @@ create or replace function public.duel_respond_invite(p_invite_id uuid, p_accept
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_key text := public.request_session_profile();
@@ -1131,7 +1139,7 @@ create or replace function public.duel_leave_room(p_room_id uuid)
 returns void
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_key text := public.request_session_profile();
@@ -1176,12 +1184,13 @@ create or replace function public.duel_start_room(p_room_id uuid, p_questions js
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_key text := public.request_session_profile();
   v_room public.duel_rooms%rowtype;
   v_count integer;
+  v_questions jsonb;
 begin
   if v_key is null then
     raise exception 'Log in first.';
@@ -1214,13 +1223,23 @@ begin
   end if;
   if exists (
     select 1 from jsonb_array_elements(p_questions) e
-    where coalesce(e.value ->> 'id', '') = '' or (e.value ->> 'answer') !~ '^[0-3]$'
+    where jsonb_typeof(e.value) <> 'object'
+      or coalesce(jsonb_typeof(e.value -> 'id'), '') <> 'string'
+      or char_length(coalesce(e.value ->> 'id', '')) not between 1 and 120
+      or coalesce(e.value ->> 'answer', '') !~ '^[0-3]$'
   ) then
     raise exception 'Each question needs an id and an answer from 0 to 3.';
   end if;
 
+  select jsonb_agg(
+    jsonb_build_object('id', e.value ->> 'id', 'answer', (e.value ->> 'answer')::int)
+    order by e.ordinality
+  )
+  into v_questions
+  from jsonb_array_elements(p_questions) with ordinality as e(value, ordinality);
+
   update public.duel_rooms
-  set status = 'playing', started_at = now(), questions = p_questions, finished_at = null
+  set status = 'playing', started_at = now(), questions = v_questions, finished_at = null
   where id = p_room_id;
 
   insert into public.activity_events (id, username_key, event_type, summary, detail)
@@ -1239,7 +1258,7 @@ create or replace function public.duel_answer(p_room_id uuid, p_question_index i
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_key text := public.request_session_profile();
@@ -1375,14 +1394,35 @@ create policy "account reads activity events" on public.activity_events
 drop policy if exists "account adds activity events" on public.activity_events;
 create policy "account adds activity events" on public.activity_events
   for insert to anon, authenticated
-  with check (username_key = public.request_session_profile());
+  with check (
+    username_key = public.request_session_profile()
+    and (
+      event_type in (
+        'page_view', 'profile_updated', 'theme_changed', 'install_prompt_dismissed',
+        'learning_log', 'topic_attempt', 'exam_attempt', 'daily_quiz', 'flashcard_session',
+        'video_opened', 'video_watched', 'video_unwatched', 'playlist_opened',
+        'syllabus_opened', 'syllabus_downloaded', 'duel_room_created',
+        'duel_invite_sent', 'duel_started'
+      )
+      or (event_type = 'admin_action' and public.is_admin())
+    )
+  );
 
 -- ---------- API grants ----------
+-- Supabase default privileges can grant new objects to API roles. Start from no
+-- access, then grant only what each role needs. Tables also have RLS enabled,
+-- so a missed revoke still cannot open another account's rows.
 grant usage on schema public to anon, authenticated;
+revoke create on schema public from public, anon, authenticated;
+
+revoke all on public.profiles, public.sessions, public.learning_logs, public.topic_attempts,
+  public.exam_attempts, public.daily_quiz_attempts, public.flashcard_sessions,
+  public.activity_events, public.duel_rooms, public.duel_players, public.duel_invites,
+  public.duel_answers, public.duel_results
+  from public, anon, authenticated;
 
 -- Profiles: the client can read its own profile and update only these columns.
--- The PIN hash is never readable or writable through the API.
-revoke all on public.profiles from anon, authenticated;
+-- The PIN hash, role and username are never writable through the API.
 grant select (
   username_key,
   username,
@@ -1408,9 +1448,9 @@ grant update (
   updated_at
 ) on public.profiles to anon, authenticated;
 
--- Sessions are only reachable through the account functions.
-revoke all on public.sessions from anon, authenticated;
+-- Sessions have no API grants. They are reachable only through account functions.
 
+-- Learner records: each account can read and change only its own rows (RLS).
 grant select, insert, update, delete on public.learning_logs to anon, authenticated;
 grant select, insert, update, delete on public.topic_attempts to anon, authenticated;
 grant select, insert, update, delete on public.exam_attempts to anon, authenticated;
@@ -1418,30 +1458,28 @@ grant select, insert, update, delete on public.daily_quiz_attempts to anon, auth
 grant select, insert, update, delete on public.flashcard_sessions to anon, authenticated;
 grant select, insert on public.activity_events to anon, authenticated;
 
--- Duel tables are reached only through the duel functions below.
-revoke all on public.duel_rooms from anon, authenticated;
-revoke all on public.duel_players from anon, authenticated;
-revoke all on public.duel_invites from anon, authenticated;
-revoke all on public.duel_answers from anon, authenticated;
-revoke all on public.duel_results from anon, authenticated;
+-- Duel tables have no API grants. They are reached only through duel functions.
 
-revoke all on function public.sign_up(text, text, text, text[]) from public;
-revoke all on function public.log_in(text, text) from public;
-revoke all on function public.log_out(text) from public;
-revoke all on function public.request_session_profile() from public;
-revoke all on function public.is_admin() from public;
-revoke all on function public.admin_bootstrap_state() from public;
-revoke all on function public.claim_admin() from public;
-revoke all on function public.admin_overview() from public;
-revoke all on function public.admin_set_role(text, text) from public;
-revoke all on function public.duel_state() from public;
-revoke all on function public.duel_create_room(text, integer, integer, integer, integer) from public;
-revoke all on function public.duel_update_room_settings(uuid, integer, integer, integer, integer) from public;
-revoke all on function public.duel_invite(uuid, text) from public;
-revoke all on function public.duel_respond_invite(uuid, boolean) from public;
-revoke all on function public.duel_leave_room(uuid) from public;
-revoke all on function public.duel_start_room(uuid, jsonb) from public;
-revoke all on function public.duel_answer(uuid, integer, integer) from public;
+-- Function execute starts at zero for the API roles.
+revoke all on function public.sign_up(text, text, text, text[]) from public, anon, authenticated;
+revoke all on function public.log_in(text, text) from public, anon, authenticated;
+revoke all on function public.log_out(text) from public, anon, authenticated;
+revoke all on function public.request_session_profile() from public, anon, authenticated;
+revoke all on function public.is_admin() from public, anon, authenticated;
+revoke all on function public.admin_bootstrap_state() from public, anon, authenticated;
+revoke all on function public.claim_admin() from public, anon, authenticated;
+revoke all on function public.admin_overview() from public, anon, authenticated;
+revoke all on function public.admin_set_role(text, text) from public, anon, authenticated;
+revoke all on function public.duel_state() from public, anon, authenticated;
+revoke all on function public.duel_create_room(text, integer, integer, integer, integer) from public, anon, authenticated;
+revoke all on function public.duel_update_room_settings(uuid, integer, integer, integer, integer) from public, anon, authenticated;
+revoke all on function public.duel_invite(uuid, text) from public, anon, authenticated;
+revoke all on function public.duel_respond_invite(uuid, boolean) from public, anon, authenticated;
+revoke all on function public.duel_leave_room(uuid) from public, anon, authenticated;
+revoke all on function public.duel_start_room(uuid, jsonb) from public, anon, authenticated;
+revoke all on function public.duel_answer(uuid, integer, integer) from public, anon, authenticated;
+revoke all on function public.duel_room_json(uuid, text) from public, anon, authenticated;
+revoke all on function public.duel_finalize_room(uuid) from public, anon, authenticated;
 
 grant execute on function public.sign_up(text, text, text, text[]) to anon, authenticated;
 grant execute on function public.log_in(text, text) to anon, authenticated;
@@ -1462,8 +1500,6 @@ grant execute on function public.duel_start_room(uuid, jsonb) to anon, authentic
 grant execute on function public.duel_answer(uuid, integer, integer) to anon, authenticated;
 
 -- Internal helpers stay private: duel_room_json and duel_finalize_room.
-revoke all on function public.duel_room_json(uuid, text) from public;
-revoke all on function public.duel_finalize_room(uuid) from public;
 
 -- Note: accounts use a username + 6-digit PIN, not email. The PIN is short, so
 -- use this for low-stakes learning records, not for sensitive data.
