@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { Avatar, Confetti, ProgressBar, SubjectChip } from '../components/ui';
 import { BANK_BY_SUBJECT, QUESTION_MAP, sampleQuestions } from '../data/questions';
-import { SUBJECTS, SUBJECT_LIST } from '../data/subjects';
+import { SUBJECTS } from '../data/subjects';
 import {
   DUEL_DEFAULT_RULES,
   createDuelRoom,
@@ -293,8 +293,11 @@ export function Duel() {
   }, []);
 
   const duelSubjects = useMemo(
-    () => SUBJECT_LIST.filter((item) => (BANK_BY_SUBJECT[item.id]?.length ?? 0) >= 3),
-    [],
+    () =>
+      profile.subjects
+        .map((id) => SUBJECTS[id])
+        .filter((meta) => meta && (BANK_BY_SUBJECT[meta.id]?.length ?? 0) >= 3),
+    [profile.subjects],
   );
 
   useEffect(() => {
@@ -944,7 +947,7 @@ export function Duel() {
               ) : (
                 <>
                   <div className={field}>
-                    <span className={fieldLabel}>Pick a subject</span>
+                    <span className={fieldLabel}>Pick one of your 4 profile subjects</span>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                       {duelSubjects.map(({ id }) => {
                         const meta = SUBJECTS[id];

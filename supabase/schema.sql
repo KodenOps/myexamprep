@@ -884,6 +884,7 @@ declare
     'computer-studies', 'french', 'hausa', 'igbo', 'yoruba', 'arabic', 'music',
     'home-economics', 'physical-health-education'
   ];
+  v_subjects text[];
   v_id uuid := gen_random_uuid();
   v_code text;
   v_try integer := 0;
@@ -891,8 +892,15 @@ begin
   if v_key is null then
     raise exception 'Log in first.';
   end if;
+  select subjects into v_subjects from public.profiles where username_key = v_key;
+  if v_subjects is null then
+    raise exception 'Profile not found.';
+  end if;
   if not (coalesce(p_subject, '') = any(v_allowed)) then
     raise exception 'Pick a valid subject for the duel.';
+  end if;
+  if not (p_subject = any(v_subjects)) then
+    raise exception 'Pick one of your 4 profile subjects for the duel.';
   end if;
   if p_question_count is null or p_question_count < 3 or p_question_count > 20 then
     raise exception 'Questions per duel must be between 3 and 20.';
