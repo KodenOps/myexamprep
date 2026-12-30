@@ -9,7 +9,6 @@ import type {
   UserRole,
 } from '../types';
 import { getSupabaseClient } from './supabase';
-import { parseDuelSettings, type DuelSettings } from './duel';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
@@ -182,7 +181,6 @@ export interface AdminOverview {
   examAttempts: AdminExamAttempt[];
   quizAttempts: AdminQuizAttempt[];
   flashcardSessions: AdminFlashcardSession[];
-  duelSettings: DuelSettings;
   duelRooms: AdminDuelRoom[];
   duelPlayers: AdminDuelPlayer[];
   duelInvites: AdminDuelInvite[];
@@ -231,7 +229,6 @@ export async function fetchAdminOverview(): Promise<AdminOverview> {
     examAttempts: list<AdminExamAttempt>(payload.examAttempts),
     quizAttempts: list<AdminQuizAttempt>(payload.quizAttempts),
     flashcardSessions: list<AdminFlashcardSession>(payload.flashcardSessions),
-    duelSettings: parseDuelSettings(payload.duelSettings),
     duelRooms: list<AdminDuelRoom>(payload.duelRooms),
     duelPlayers: list<AdminDuelPlayer>(payload.duelPlayers),
     duelInvites: list<AdminDuelInvite>(payload.duelInvites),
@@ -252,19 +249,6 @@ export async function claimFirstAdmin(): Promise<boolean> {
   const { data, error } = await supabase.rpc('claim_admin');
   if (error) throw new Error(error.message);
   return Boolean(data);
-}
-
-export async function updateDuelSettings(settings: DuelSettings): Promise<DuelSettings> {
-  const supabase = requireClient();
-  const { data, error } = await supabase.rpc('admin_update_duel_settings', {
-    p_subjects: settings.enabledSubjects,
-    p_question_count: settings.questionCount,
-    p_seconds_per_question: settings.secondsPerQuestion,
-    p_base_points: settings.basePoints,
-    p_speed_bonus: settings.speedBonus,
-  });
-  if (error) throw new Error(error.message);
-  return parseDuelSettings(data);
 }
 
 export async function setUserRole(username: string, role: UserRole): Promise<{ usernameKey: string; role: UserRole }> {

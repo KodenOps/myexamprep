@@ -4,13 +4,19 @@ import { getSupabaseClient } from './supabase';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 
-export interface DuelSettings {
-  enabledSubjects: SubjectId[];
+export interface DuelRules {
   questionCount: number;
   secondsPerQuestion: number;
   basePoints: number;
   speedBonus: number;
 }
+
+export const DUEL_DEFAULT_RULES: DuelRules = {
+  questionCount: 8,
+  secondsPerQuestion: 15,
+  basePoints: 1000,
+  speedBonus: 500,
+};
 
 export interface DuelPlayer {
   usernameKey: string;
@@ -88,7 +94,6 @@ export interface DuelLeaderRow {
 export interface DuelState {
   me: string;
   serverNow: string;
-  settings: DuelSettings;
   room: DuelRoom | null;
   invites: DuelInvite[];
   leaderboard: DuelLeaderRow[];
@@ -111,17 +116,6 @@ function list<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
 }
 
-export function parseDuelSettings(value: unknown): DuelSettings {
-  const row = (value ?? {}) as Row;
-  return {
-    enabledSubjects: list<SubjectId>(row.enabledSubjects),
-    questionCount: Number(row.questionCount ?? 8),
-    secondsPerQuestion: Number(row.secondsPerQuestion ?? 15),
-    basePoints: Number(row.basePoints ?? 1000),
-    speedBonus: Number(row.speedBonus ?? 500),
-  };
-}
-
 export async function fetchDuelState(): Promise<DuelState> {
   const supabase = requireClient();
   const { data, error } = await supabase.rpc('duel_state');
@@ -130,16 +124,34 @@ export async function fetchDuelState(): Promise<DuelState> {
   return {
     me: String(payload.me ?? ''),
     serverNow: String(payload.serverNow ?? new Date().toISOString()),
-    settings: parseDuelSettings(payload.settings),
     room: (payload.room ?? null) as DuelRoom | null,
     invites: list<DuelInvite>(payload.invites),
     leaderboard: list<DuelLeaderRow>(payload.leaderboard),
   };
 }
 
-export async function createDuelRoom(subject: SubjectId): Promise<DuelRoom> {
+export async function createDuelRoom(subject: SubjectId, rules: DuelRules): Promise<DuelRoom> {
   const supabase = requireClient();
-  const { data, error } = await supabase.rpc('duel_create_room', { p_subject: subject });
+  const { data, error } = await supabase.rpc('duel_create_room', {
+    p_subject: subject,
+    p_question_count: rules.questionCount,
+    p_seconds_per_question: rules.secondsPerQuestion,
+    p_base_points: rules.basePoints,
+    p_speed_bonus: rules.speedBonus,
+  });
+  if (error) throw new Error(error.message);
+  return data as DuelRoom;
+}
+
+export async function updateDuelRoomSettings(roomId: string, rules: DuelRules): Promise<DuelRoom> {
+  const supabase = requireClient();
+  const { data, error } = await supabase.rpc('duel_update_room_settings', {
+    p_room_id: roomId,
+    p_question_count: rules.questionCount,
+    p_seconds_per_question: rules.secondsPerQuestion,
+    p_base_points: rules.basePoints,
+    p_speed_bonus: rules.speedBonus,
+  });
   if (error) throw new Error(error.message);
   return data as DuelRoom;
 }

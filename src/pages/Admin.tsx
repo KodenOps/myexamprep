@@ -10,7 +10,6 @@ import {
   Layers,
   Lock,
   RefreshCw,
-  Save,
   Search,
   ShieldCheck,
   Swords,
@@ -21,14 +20,13 @@ import {
   Zap,
 } from 'lucide-react';
 import { Avatar, SubjectChip } from '../components/ui';
-import { AVATAR_MAP, SUBJECT_LIST, SUBJECTS } from '../data/subjects';
+import { AVATAR_MAP, SUBJECTS } from '../data/subjects';
 import {
   canClaimFirstAdmin,
   claimFirstAdmin,
   fetchAdminOverview,
   normalizeMode,
   setUserRole,
-  updateDuelSettings,
   type AdminActivity,
   type AdminExamAttempt,
   type AdminLearningLog,
@@ -57,7 +55,6 @@ import {
   topicChip,
 } from '../lib/ui';
 import { useApp } from '../store/AppStore';
-import type { DuelSettings } from '../lib/duel';
 import type { AnswerRecord, SubjectId, UserRole } from '../types';
 
 type AdminTab = 'overview' | 'activity' | 'learners' | 'learning' | 'exams' | 'practice' | 'duels';
@@ -237,157 +234,6 @@ function EventRow({ event, username }: { event: AdminActivity; username: string 
         </details>
       ) : null}
     </div>
-  );
-}
-
-function DuelSettingsForm({ initial }: { initial: DuelSettings }) {
-  const { reload, trackEvent } = useApp();
-  const [subjects, setSubjects] = useState<SubjectId[]>(initial.enabledSubjects);
-  const [questionCount, setQuestionCount] = useState(String(initial.questionCount));
-  const [seconds, setSeconds] = useState(String(initial.secondsPerQuestion));
-  const [basePoints, setBasePoints] = useState(String(initial.basePoints));
-  const [speedBonus, setSpeedBonus] = useState(String(initial.speedBonus));
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [saved, setSaved] = useState('');
-
-  useEffect(() => {
-    setSubjects(initial.enabledSubjects);
-    setQuestionCount(String(initial.questionCount));
-    setSeconds(String(initial.secondsPerQuestion));
-    setBasePoints(String(initial.basePoints));
-    setSpeedBonus(String(initial.speedBonus));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initial.questionCount, initial.secondsPerQuestion, initial.basePoints, initial.speedBonus, initial.enabledSubjects.join(',')]);
-
-  const toggleSubject = (id: SubjectId) => {
-    setSaved('');
-    setSubjects((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    );
-  };
-
-  const save = async () => {
-    setSaving(true);
-    setError('');
-    setSaved('');
-    try {
-      const next = await updateDuelSettings({
-        enabledSubjects: subjects,
-        questionCount: Math.round(Number(questionCount)),
-        secondsPerQuestion: Math.round(Number(seconds)),
-        basePoints: Math.round(Number(basePoints)),
-        speedBonus: Math.round(Number(speedBonus)),
-      });
-      setSaved('Duel rules saved. New rooms will use these rules.');
-      void trackEvent('admin_action', 'Updated duel rules', { ...next });
-      reload();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save the duel rules.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <section className={`${card} p-5 sm:p-6`}>
-      <div className={sectionHead}>
-        <div>
-          <span className={miniKicker}>
-            <Swords size={14} /> Duel rules
-          </span>
-          <h2 className={sectionTitle}>Subjects and game rules</h2>
-        </div>
-      </div>
-      <p className="text-sm font-semibold leading-normal text-ink-soft">
-        Every new duel room copies these rules. Pick the subjects hosts can choose, the number of questions, the time per
-        question, the points for a correct answer and the maximum speed bonus.
-      </p>
-
-      <div className="mt-4">
-        <span className={miniKicker}>Duel subjects ({subjects.length} selected)</span>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {SUBJECT_LIST.map((item) => {
-            const active = subjects.includes(item.id);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={active}
-                className={`rounded-full border-2 px-3 py-1.5 font-display text-xs font-semibold transition-colors ${
-                  active
-                    ? 'border-ink bg-primary-soft text-ink shadow-hard-sm'
-                    : 'border-line bg-paper text-ink-soft hover:border-ink hover:text-ink'
-                }`}
-                onClick={() => toggleSubject(item.id)}
-              >
-                {item.shortName}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-[0.78rem] font-extrabold text-ink-soft">Questions per duel</span>
-          <input
-            className={input}
-            type="number"
-            min={3}
-            max={20}
-            value={questionCount}
-            onChange={(event) => setQuestionCount(event.target.value)}
-          />
-        </label>
-        <label className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-[0.78rem] font-extrabold text-ink-soft">Seconds per question</span>
-          <input
-            className={input}
-            type="number"
-            min={5}
-            max={60}
-            value={seconds}
-            onChange={(event) => setSeconds(event.target.value)}
-          />
-        </label>
-        <label className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-[0.78rem] font-extrabold text-ink-soft">Base points</span>
-          <input
-            className={input}
-            type="number"
-            min={100}
-            max={10000}
-            step={100}
-            value={basePoints}
-            onChange={(event) => setBasePoints(event.target.value)}
-          />
-        </label>
-        <label className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-[0.78rem] font-extrabold text-ink-soft">Max speed bonus</span>
-          <input
-            className={input}
-            type="number"
-            min={0}
-            max={5000}
-            step={100}
-            value={speedBonus}
-            onChange={(event) => setSpeedBonus(event.target.value)}
-          />
-        </label>
-      </div>
-
-      {error ? <p className={`${formError} mt-3`} role="alert">{error}</p> : null}
-      {saved ? <p className="mt-3 text-sm font-extrabold text-success">{saved}</p> : null}
-      <button
-        type="button"
-        className={`${btn('primary')} mt-4`}
-        disabled={saving || subjects.length === 0}
-        onClick={() => void save()}
-      >
-        <Save size={17} /> {saving ? 'Saving…' : 'Save duel rules'}
-      </button>
-    </section>
   );
 }
 
@@ -1401,8 +1247,6 @@ export function Admin() {
 
       {data && tab === 'duels' ? (
         <div className="mt-4 flex flex-col gap-4">
-          <DuelSettingsForm initial={data.duelSettings} />
-
           <div className="grid items-start gap-4 xl:grid-cols-2">
             <section className={`${card} p-5 sm:p-6`}>
               <div className={sectionHead}>

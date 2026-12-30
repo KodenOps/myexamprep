@@ -123,17 +123,10 @@ create table if not exists public.flashcard_sessions (
 );
 
 -- ---------- Duel (live quiz rooms) ----------
--- One row of rules that an admin edits. Every new room copies these values.
-create table if not exists public.duel_settings (
-  id integer primary key check (id = 1),
-  enabled_subjects text[] not null default array['english', 'mathematics', 'physics', 'chemistry', 'biology', 'economics', 'government', 'literature']::text[],
-  question_count integer not null default 8 check (question_count between 3 and 20),
-  seconds_per_question integer not null default 15 check (seconds_per_question between 5 and 60),
-  base_points integer not null default 1000 check (base_points between 100 and 10000),
-  speed_bonus integer not null default 500 check (speed_bonus between 0 and 5000),
-  updated_at timestamptz not null default now()
-);
-insert into public.duel_settings (id) values (1) on conflict (id) do nothing;
+-- The room host chooses the subject, question count, timer and points for each room.
+drop function if exists public.duel_create_room(text);
+drop function if exists public.admin_update_duel_settings(text[], integer, integer, integer, integer);
+drop table if exists public.duel_settings;
 
 create table if not exists public.duel_rooms (
   id uuid primary key,
@@ -500,17 +493,6 @@ begin
         from public.flashcard_sessions
       ) f
     ), '[]'::jsonb),
-    'duelSettings', coalesce((
-      select jsonb_build_object(
-        'enabledSubjects', ds.enabled_subjects,
-        'questionCount', ds.question_count,
-        'secondsPerQuestion', ds.seconds_per_question,
-        'basePoints', ds.base_points,
-        'speedBonus', ds.speed_bonus,
-        'updatedAt', ds.updated_at
-      )
-      from public.duel_settings ds where ds.id = 1
-    ), '{}'::jsonb),
     'duelRooms', coalesce((
       select jsonb_agg(to_jsonb(r) order by r."createdAt" desc)
       from (
@@ -787,7 +769,6 @@ set search_path = public, extensions
 as $$
 declare
   v_key text := public.request_session_profile();
-  v_settings public.duel_settings%rowtype;
   v_room_id uuid;
   v_due record;
 begin
@@ -802,12 +783,6 @@ begin
   loop
     perform public.duel_finalize_room(v_due.id);
   end loop;
-
-  select * into v_settings from public.duel_settings where id = 1;
-  if v_settings.id is null then
-    insert into public.duel_settings (id) values (1) on conflict (id) do nothing;
-    select * into v_settings from public.duel_settings where id = 1;
-  end if;
 
   select d.id into v_room_id
   from public.duel_players p
@@ -830,13 +805,6 @@ begin
   return jsonb_build_object(
     'me', v_key,
     'serverNow', now(),
-    'settings', jsonb_build_object(
-      'enabledSubjects', v_settings.enabled_subjects,
-      'questionCount', v_settings.question_count,
-      'secondsPerQuestion', v_settings.seconds_per_question,
-      'basePoints', v_settings.base_points,
-      'speedBonus', v_settings.speed_bonus
-    ),
     'room', case when v_room_id is null then null else public.duel_room_json(v_room_id, v_key) end,
     'invites', coalesce((
       select jsonb_agg(to_jsonb(i) order by i."createdAt" desc)
@@ -886,8 +854,14 @@ begin
 end;
 $$;
 
--- Host creates a room using the admin rules and becomes its first player.
-create or replace function public.duel_create_room(p_subject text)
+-- Host creates a room with their chosen rules and becomes its first player.
+create or replace function public.duel_create_room(
+  p_subject text,
+  p_question_count integer,
+  p_seconds_per_question integer,
+  p_base_points integer,
+  p_speed_bonus integer
+)
 returns jsonb
 language plpgsql
 security definer
@@ -895,7 +869,13 @@ set search_path = public, extensions
 as $$
 declare
   v_key text := public.request_session_profile();
-  v_settings public.duel_settings%rowtype;
+  v_allowed text[] := array[
+    'english', 'mathematics', 'physics', 'chemistry', 'biology', 'economics', 'government',
+    'literature', 'commerce', 'principles-of-accounts', 'christian-religious-studies',
+    'islamic-studies', 'geography', 'history', 'agricultural-science', 'fine-arts',
+    'computer-studies', 'french', 'hausa', 'igbo', 'yoruba', 'arabic', 'music',
+    'home-economics', 'physical-health-education'
+  ];
   v_id uuid := gen_random_uuid();
   v_code text;
   v_try integer := 0;
@@ -903,14 +883,20 @@ begin
   if v_key is null then
     raise exception 'Log in first.';
   end if;
-
-  select * into v_settings from public.duel_settings where id = 1;
-  if v_settings.id is null then
-    insert into public.duel_settings (id) values (1) on conflict (id) do nothing;
-    select * into v_settings from public.duel_settings where id = 1;
+  if not (coalesce(p_subject, '') = any(v_allowed)) then
+    raise exception 'Pick a valid subject for the duel.';
   end if;
-  if not (coalesce(p_subject, '') = any(v_settings.enabled_subjects)) then
-    raise exception 'That subject is not open for duels right now.';
+  if p_question_count is null or p_question_count < 3 or p_question_count > 20 then
+    raise exception 'Questions per duel must be between 3 and 20.';
+  end if;
+  if p_seconds_per_question is null or p_seconds_per_question < 5 or p_seconds_per_question > 60 then
+    raise exception 'Seconds per question must be between 5 and 60.';
+  end if;
+  if p_base_points is null or p_base_points < 100 or p_base_points > 10000 then
+    raise exception 'Base points must be between 100 and 10,000.';
+  end if;
+  if p_speed_bonus is null or p_speed_bonus < 0 or p_speed_bonus > 5000 then
+    raise exception 'Speed bonus must be between 0 and 5,000.';
   end if;
 
   if exists (
@@ -928,8 +914,8 @@ begin
       insert into public.duel_rooms (
         id, code, host_key, subject, question_count, seconds_per_question, base_points, speed_bonus
       ) values (
-        v_id, v_code, v_key, p_subject, v_settings.question_count, v_settings.seconds_per_question,
-        v_settings.base_points, v_settings.speed_bonus
+        v_id, v_code, v_key, p_subject, p_question_count, p_seconds_per_question,
+        p_base_points, p_speed_bonus
       );
       exit;
     exception when unique_violation then
@@ -945,10 +931,69 @@ begin
   values (
     gen_random_uuid(), v_key, 'duel_room_created',
     'Opened a duel room in ' || p_subject || ' (code ' || v_code || ')',
-    jsonb_build_object('roomId', v_id, 'code', v_code, 'subject', p_subject)
+    jsonb_build_object(
+      'roomId', v_id, 'code', v_code, 'subject', p_subject,
+      'questionCount', p_question_count, 'secondsPerQuestion', p_seconds_per_question,
+      'basePoints', p_base_points, 'speedBonus', p_speed_bonus
+    )
   );
 
   return public.duel_room_json(v_id, v_key);
+end;
+$$;
+
+-- Host changes the rules of a waiting room.
+create or replace function public.duel_update_room_settings(
+  p_room_id uuid,
+  p_question_count integer,
+  p_seconds_per_question integer,
+  p_base_points integer,
+  p_speed_bonus integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_key text := public.request_session_profile();
+  v_room public.duel_rooms%rowtype;
+begin
+  if v_key is null then
+    raise exception 'Log in first.';
+  end if;
+
+  select * into v_room from public.duel_rooms where id = p_room_id for update;
+  if not found then
+    raise exception 'Room not found.';
+  end if;
+  if v_room.host_key <> v_key then
+    raise exception 'Only the host can change the room rules.';
+  end if;
+  if v_room.status <> 'waiting' then
+    raise exception 'Room rules cannot be changed after the duel starts.';
+  end if;
+  if p_question_count is null or p_question_count < 3 or p_question_count > 20 then
+    raise exception 'Questions per duel must be between 3 and 20.';
+  end if;
+  if p_seconds_per_question is null or p_seconds_per_question < 5 or p_seconds_per_question > 60 then
+    raise exception 'Seconds per question must be between 5 and 60.';
+  end if;
+  if p_base_points is null or p_base_points < 100 or p_base_points > 10000 then
+    raise exception 'Base points must be between 100 and 10,000.';
+  end if;
+  if p_speed_bonus is null or p_speed_bonus < 0 or p_speed_bonus > 5000 then
+    raise exception 'Speed bonus must be between 0 and 5,000.';
+  end if;
+
+  update public.duel_rooms
+  set question_count = p_question_count,
+      seconds_per_question = p_seconds_per_question,
+      base_points = p_base_points,
+      speed_bonus = p_speed_bonus
+  where id = p_room_id;
+
+  return public.duel_room_json(p_room_id, v_key);
 end;
 $$;
 
@@ -1265,100 +1310,6 @@ begin
 end;
 $$;
 
--- Admin-only update of the rules and subjects every new room uses.
-create or replace function public.admin_update_duel_settings(
-  p_subjects text[],
-  p_question_count integer,
-  p_seconds_per_question integer,
-  p_base_points integer,
-  p_speed_bonus integer
-)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_key text := public.request_session_profile();
-  v_allowed text[] := array[
-    'english', 'mathematics', 'physics', 'chemistry', 'biology', 'economics', 'government',
-    'literature', 'commerce', 'principles-of-accounts', 'christian-religious-studies',
-    'islamic-studies', 'geography', 'history', 'agricultural-science', 'fine-arts',
-    'computer-studies', 'french', 'hausa', 'igbo', 'yoruba', 'arabic', 'music',
-    'home-economics', 'physical-health-education'
-  ];
-  v_subjects text[];
-  v_settings public.duel_settings%rowtype;
-begin
-  if not public.is_admin() then
-    raise exception 'Admin access only.' using errcode = '42501';
-  end if;
-
-  select coalesce(array_agg(distinct lower(btrim(s))), '{}'::text[])
-  into v_subjects
-  from unnest(coalesce(p_subjects, '{}'::text[])) as s
-  where btrim(coalesce(s, '')) <> '';
-
-  if coalesce(array_length(v_subjects, 1), 0) = 0 then
-    raise exception 'Pick at least one subject for duels.';
-  end if;
-  if exists (select 1 from unnest(v_subjects) s where not (s = any(v_allowed))) then
-    raise exception 'One of the subjects is not valid.';
-  end if;
-  if p_question_count is null or p_question_count < 3 or p_question_count > 20 then
-    raise exception 'Questions per duel must be between 3 and 20.';
-  end if;
-  if p_seconds_per_question is null or p_seconds_per_question < 5 or p_seconds_per_question > 60 then
-    raise exception 'Seconds per question must be between 5 and 60.';
-  end if;
-  if p_base_points is null or p_base_points < 100 or p_base_points > 10000 then
-    raise exception 'Base points must be between 100 and 10,000.';
-  end if;
-  if p_speed_bonus is null or p_speed_bonus < 0 or p_speed_bonus > 5000 then
-    raise exception 'Speed bonus must be between 0 and 5,000.';
-  end if;
-
-  update public.duel_settings
-  set enabled_subjects = v_subjects,
-      question_count = p_question_count,
-      seconds_per_question = p_seconds_per_question,
-      base_points = p_base_points,
-      speed_bonus = p_speed_bonus,
-      updated_at = now()
-  where id = 1
-  returning * into v_settings;
-
-  if v_settings.id is null then
-    insert into public.duel_settings (
-      id, enabled_subjects, question_count, seconds_per_question, base_points, speed_bonus, updated_at
-    ) values (
-      1, v_subjects, p_question_count, p_seconds_per_question, p_base_points, p_speed_bonus, now()
-    ) returning * into v_settings;
-  end if;
-
-  insert into public.activity_events (id, username_key, event_type, summary, detail)
-  values (
-    gen_random_uuid(), v_key, 'duel_settings_updated',
-    'Updated duel rules: ' || p_question_count || ' questions, ' || p_seconds_per_question || 's each',
-    jsonb_build_object(
-      'subjects', v_subjects,
-      'questionCount', p_question_count,
-      'secondsPerQuestion', p_seconds_per_question,
-      'basePoints', p_base_points,
-      'speedBonus', p_speed_bonus
-    )
-  );
-
-  return jsonb_build_object(
-    'enabledSubjects', v_settings.enabled_subjects,
-    'questionCount', v_settings.question_count,
-    'secondsPerQuestion', v_settings.seconds_per_question,
-    'basePoints', v_settings.base_points,
-    'speedBonus', v_settings.speed_bonus
-  );
-end;
-$$;
-
 -- ---------- Row-level security ----------
 alter table public.profiles enable row level security;
 alter table public.sessions enable row level security;
@@ -1410,7 +1361,6 @@ create policy "account owns flashcard sessions" on public.flashcard_sessions
   with check (username_key = public.request_session_profile());
 
 alter table public.activity_events enable row level security;
-alter table public.duel_settings enable row level security;
 alter table public.duel_rooms enable row level security;
 alter table public.duel_players enable row level security;
 alter table public.duel_invites enable row level security;
@@ -1469,7 +1419,6 @@ grant select, insert, update, delete on public.flashcard_sessions to anon, authe
 grant select, insert on public.activity_events to anon, authenticated;
 
 -- Duel tables are reached only through the duel functions below.
-revoke all on public.duel_settings from anon, authenticated;
 revoke all on public.duel_rooms from anon, authenticated;
 revoke all on public.duel_players from anon, authenticated;
 revoke all on public.duel_invites from anon, authenticated;
@@ -1486,13 +1435,13 @@ revoke all on function public.claim_admin() from public;
 revoke all on function public.admin_overview() from public;
 revoke all on function public.admin_set_role(text, text) from public;
 revoke all on function public.duel_state() from public;
-revoke all on function public.duel_create_room(text) from public;
+revoke all on function public.duel_create_room(text, integer, integer, integer, integer) from public;
+revoke all on function public.duel_update_room_settings(uuid, integer, integer, integer, integer) from public;
 revoke all on function public.duel_invite(uuid, text) from public;
 revoke all on function public.duel_respond_invite(uuid, boolean) from public;
 revoke all on function public.duel_leave_room(uuid) from public;
 revoke all on function public.duel_start_room(uuid, jsonb) from public;
 revoke all on function public.duel_answer(uuid, integer, integer) from public;
-revoke all on function public.admin_update_duel_settings(text[], integer, integer, integer, integer) from public;
 
 grant execute on function public.sign_up(text, text, text, text[]) to anon, authenticated;
 grant execute on function public.log_in(text, text) to anon, authenticated;
@@ -1504,13 +1453,13 @@ grant execute on function public.claim_admin() to anon, authenticated;
 grant execute on function public.admin_overview() to anon, authenticated;
 grant execute on function public.admin_set_role(text, text) to anon, authenticated;
 grant execute on function public.duel_state() to anon, authenticated;
-grant execute on function public.duel_create_room(text) to anon, authenticated;
+grant execute on function public.duel_create_room(text, integer, integer, integer, integer) to anon, authenticated;
+grant execute on function public.duel_update_room_settings(uuid, integer, integer, integer, integer) to anon, authenticated;
 grant execute on function public.duel_invite(uuid, text) to anon, authenticated;
 grant execute on function public.duel_respond_invite(uuid, boolean) to anon, authenticated;
 grant execute on function public.duel_leave_room(uuid) to anon, authenticated;
 grant execute on function public.duel_start_room(uuid, jsonb) to anon, authenticated;
 grant execute on function public.duel_answer(uuid, integer, integer) to anon, authenticated;
-grant execute on function public.admin_update_duel_settings(text[], integer, integer, integer, integer) to anon, authenticated;
 
 -- Internal helpers stay private: duel_room_json and duel_finalize_room.
 revoke all on function public.duel_room_json(uuid, text) from public;

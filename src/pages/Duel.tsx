@@ -20,8 +20,9 @@ import {
 } from 'lucide-react';
 import { Avatar, Confetti, ProgressBar, SubjectChip } from '../components/ui';
 import { BANK_BY_SUBJECT, QUESTION_MAP, sampleQuestions } from '../data/questions';
-import { SUBJECTS } from '../data/subjects';
+import { SUBJECTS, SUBJECT_LIST } from '../data/subjects';
 import {
+  DUEL_DEFAULT_RULES,
   createDuelRoom,
   fetchDuelState,
   inviteToDuel,
@@ -29,8 +30,10 @@ import {
   respondToDuelInvite,
   startDuelRoom,
   submitDuelAnswer,
+  updateDuelRoomSettings,
   type DuelLeaderRow,
   type DuelRoom,
+  type DuelRules,
   type DuelState,
 } from '../lib/duel';
 import {
@@ -78,6 +81,75 @@ function placementLabel(place: number): string {
   if (place === 2) return '2nd';
   if (place === 3) return '3rd';
   return `${place}th`;
+}
+
+type RuleDraft = Record<keyof DuelRules, string>;
+
+const DEFAULT_RULE_DRAFT: RuleDraft = {
+  questionCount: String(DUEL_DEFAULT_RULES.questionCount),
+  secondsPerQuestion: String(DUEL_DEFAULT_RULES.secondsPerQuestion),
+  basePoints: String(DUEL_DEFAULT_RULES.basePoints),
+  speedBonus: String(DUEL_DEFAULT_RULES.speedBonus),
+};
+
+function draftFromRoom(room: DuelRoom): RuleDraft {
+  return {
+    questionCount: String(room.questionCount),
+    secondsPerQuestion: String(room.secondsPerQuestion),
+    basePoints: String(room.basePoints),
+    speedBonus: String(room.speedBonus),
+  };
+}
+
+function rulesFromDraft(draft: RuleDraft): DuelRules {
+  return {
+    questionCount: Math.round(Number(draft.questionCount)),
+    secondsPerQuestion: Math.round(Number(draft.secondsPerQuestion)),
+    basePoints: Math.round(Number(draft.basePoints)),
+    speedBonus: Math.round(Number(draft.speedBonus)),
+  };
+}
+
+function RuleFields({
+  draft,
+  onChange,
+  disabled,
+}: {
+  draft: RuleDraft;
+  onChange: (next: RuleDraft) => void;
+  disabled?: boolean;
+}) {
+  const fields: {
+    key: keyof DuelRules;
+    label: string;
+    min: number;
+    max: number;
+    step: number;
+  }[] = [
+    { key: 'questionCount', label: 'Questions', min: 3, max: 20, step: 1 },
+    { key: 'secondsPerQuestion', label: 'Seconds each', min: 5, max: 60, step: 1 },
+    { key: 'basePoints', label: 'Base points', min: 100, max: 10000, step: 100 },
+    { key: 'speedBonus', label: 'Speed bonus', min: 0, max: 5000, step: 100 },
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {fields.map((item) => (
+        <label className="flex min-w-0 flex-col gap-1" key={item.key}>
+          <span className="text-[0.7rem] font-extrabold text-ink-soft">{item.label}</span>
+          <input
+            className={input}
+            type="number"
+            min={item.min}
+            max={item.max}
+            step={item.step}
+            value={draft[item.key]}
+            disabled={disabled}
+            onChange={(event) => onChange({ ...draft, [item.key]: event.target.value })}
+          />
+        </label>
+      ))}
+    </div>
+  );
 }
 
 function InviteCard({
@@ -180,6 +252,8 @@ export function Duel() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState('');
   const [subjectChoice, setSubjectChoice] = useState<SubjectId | ''>('');
+  const [createRules, setCreateRules] = useState<RuleDraft>(DEFAULT_RULE_DRAFT);
+  const [roomRules, setRoomRules] = useState<RuleDraft>(DEFAULT_RULE_DRAFT);
   const [inviteName, setInviteName] = useState('');
   const [dismissedRoomId, setDismissedRoomId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -218,20 +292,25 @@ export function Duel() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const settings = data?.settings;
-  const enabledSubjects = useMemo(
-    () => (settings?.enabledSubjects ?? []).filter((id) => SUBJECTS[id]),
-    [settings?.enabledSubjects],
+  const duelSubjects = useMemo(
+    () => SUBJECT_LIST.filter((item) => (BANK_BY_SUBJECT[item.id]?.length ?? 0) >= 3),
+    [],
   );
 
   useEffect(() => {
-    if (subjectChoice && enabledSubjects.includes(subjectChoice)) return;
-    setSubjectChoice(enabledSubjects[0] ?? '');
-  }, [enabledSubjects, subjectChoice]);
+    if (subjectChoice && duelSubjects.some((item) => item.id === subjectChoice)) return;
+    setSubjectChoice(duelSubjects[0]?.id ?? '');
+  }, [duelSubjects, subjectChoice]);
 
   const room = data?.room && data.room.id !== dismissedRoomId ? data.room : null;
   const activeRoom: DuelRoom | null = room && room.status !== 'finished' ? room : null;
   const finishedRoom: DuelRoom | null = room && room.status === 'finished' ? room : null;
+  const waitingRoomId = activeRoom?.status === 'waiting' ? activeRoom.id : null;
+
+  useEffect(() => {
+    if (waitingRoomId && activeRoom) setRoomRules(draftFromRoom(activeRoom));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waitingRoomId]);
 
   const currentIndex = room?.status === 'playing' ? (room.currentIndex ?? null) : null;
   const questionId =
@@ -278,7 +357,7 @@ export function Duel() {
     const chosen = subjectChoice;
     if (!chosen) return;
     void run('create', async () => {
-      await createDuelRoom(chosen);
+      await createDuelRoom(chosen, rulesFromDraft(createRules));
       setDismissedRoomId(null);
       void trackEvent('duel_room_created', `Opened a ${SUBJECTS[chosen].shortName} duel room`, {
         subject: chosen,
@@ -318,13 +397,22 @@ export function Duel() {
     });
   };
 
+  const handleSaveRules = () => {
+    if (!activeRoom) return;
+    void run('rules', async () => {
+      await updateDuelRoomSettings(activeRoom.id, rulesFromDraft(roomRules));
+      setNotice('Room rules saved.');
+      await load(true);
+    });
+  };
+
   const handleStart = () => {
     if (!activeRoom) return;
     void run('start', async () => {
       const pool = BANK_BY_SUBJECT[activeRoom.subject] ?? [];
       if (pool.length < activeRoom.questionCount) {
         throw new Error(
-          `${SUBJECTS[activeRoom.subject].shortName} has only ${pool.length} questions. Ask an admin to lower questions per duel.`,
+          `${SUBJECTS[activeRoom.subject].shortName} has only ${pool.length} questions. Open a room with fewer questions.`,
         );
       }
       const picked = sampleQuestions(pool, activeRoom.questionCount).map((item) => ({
@@ -392,8 +480,8 @@ export function Duel() {
           </span>
           <h1 className={pageTitle}>Quiz your friends. First to the podium wins.</h1>
           <p className={pageSub}>
-            Open a room for up to 4 learners, invite them by username, and play live questions with a speed bonus. An
-            admin sets the subjects, question count, timer and points.
+            Open a room for up to 4 learners, invite them by username, and play live questions with a speed bonus. The
+            room host sets the subject, question count, timer and points.
           </p>
         </div>
         <button type="button" className={btn('paper', 'sm')} onClick={() => void load()} disabled={loading}>
@@ -638,19 +726,40 @@ export function Duel() {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {[
-                { label: 'Questions', value: activeRoom.questionCount },
-                { label: 'Seconds each', value: activeRoom.secondsPerQuestion },
-                { label: 'Base points', value: fmtPoints(activeRoom.basePoints) },
-                { label: 'Speed bonus', value: fmtPoints(activeRoom.speedBonus) },
-              ].map((item) => (
-                <div className="rounded-2xl border-2 border-line bg-surface-soft px-2.5 py-2 text-center" key={item.label}>
-                  <strong className="block font-display text-lg font-bold leading-none text-ink">{item.value}</strong>
-                  <span className="mt-1 block text-[0.68rem] font-extrabold text-ink-soft">{item.label}</span>
+            {isHost ? (
+              <div className="mt-4 rounded-2xl border-2 border-line bg-surface-soft p-3.5">
+                <h3 className="font-display text-base font-semibold text-ink">Room rules</h3>
+                <p className="mt-0.5 text-xs font-bold text-ink-soft">
+                  You are the host. Set the questions, timer and points before you start.
+                </p>
+                <div className="mt-3">
+                  <RuleFields draft={roomRules} onChange={setRoomRules} disabled={busy === 'rules'} />
                 </div>
-              ))}
-            </div>
+                <button
+                  type="button"
+                  className={`${btn('primary', 'sm')} mt-3`}
+                  disabled={busy === 'rules' || busy === 'start'}
+                  onClick={handleSaveRules}
+                >
+                  {busy === 'rules' ? 'Saving…' : 'Save rules'}
+                </button>
+                {notice ? <p className="mt-2 text-sm font-extrabold text-success">{notice}</p> : null}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[
+                  { label: 'Questions', value: activeRoom.questionCount },
+                  { label: 'Seconds each', value: activeRoom.secondsPerQuestion },
+                  { label: 'Base points', value: fmtPoints(activeRoom.basePoints) },
+                  { label: 'Speed bonus', value: fmtPoints(activeRoom.speedBonus) },
+                ].map((item) => (
+                  <div className="rounded-2xl border-2 border-line bg-surface-soft px-2.5 py-2 text-center" key={item.label}>
+                    <strong className="block font-display text-lg font-bold leading-none text-ink">{item.value}</strong>
+                    <span className="mt-1 block text-[0.68rem] font-extrabold text-ink-soft">{item.label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <h3 className="mt-5 font-display text-base font-semibold text-ink">
               Players ({activeRoom.players.length}/4)
@@ -828,16 +937,16 @@ export function Duel() {
                   <h2 className={sectionTitle}>Create a duel room</h2>
                 </div>
               </div>
-              {enabledSubjects.length === 0 ? (
+              {duelSubjects.length === 0 ? (
                 <div className="rounded-2xl border-2 border-dashed border-line bg-surface-soft p-5 text-center text-sm font-bold text-ink-soft">
-                  No subjects are open for duels right now. Ask an admin to enable subjects in the Admin panel.
+                  No subjects are ready for duels right now.
                 </div>
               ) : (
                 <>
                   <div className={field}>
                     <span className={fieldLabel}>Pick a subject</span>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {enabledSubjects.map((id) => {
+                      {duelSubjects.map(({ id }) => {
                         const meta = SUBJECTS[id];
                         const active = subjectChoice === id;
                         return (
@@ -863,26 +972,15 @@ export function Duel() {
                     </div>
                   </div>
 
-                  {settings ? (
-                    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {[
-                        { label: 'Questions', value: settings.questionCount },
-                        { label: 'Seconds each', value: settings.secondsPerQuestion },
-                        { label: 'Base points', value: fmtPoints(settings.basePoints) },
-                        { label: 'Speed bonus', value: fmtPoints(settings.speedBonus) },
-                      ].map((item) => (
-                        <div
-                          className="rounded-2xl border-2 border-line bg-surface-soft px-2.5 py-2 text-center"
-                          key={item.label}
-                        >
-                          <strong className="block font-display text-lg font-bold leading-none text-ink">
-                            {item.value}
-                          </strong>
-                          <span className="mt-1 block text-[0.68rem] font-extrabold text-ink-soft">{item.label}</span>
-                        </div>
-                      ))}
+                  <div className="mt-4">
+                    <span className={fieldLabel}>Question rules</span>
+                    <p className="mt-0.5 text-xs font-bold text-ink-soft">
+                      You control these rules as the room host. You can change them in the waiting room.
+                    </p>
+                    <div className="mt-3">
+                      <RuleFields draft={createRules} onChange={setCreateRules} disabled={busy === 'create'} />
                     </div>
-                  ) : null}
+                  </div>
 
                   <button
                     type="button"
